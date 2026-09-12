@@ -1,5 +1,5 @@
 
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DOODLES } from '../constants';
@@ -13,6 +13,7 @@ export interface FeaturedProject {
   built: string[];
   stack: string[];
   image: string;
+  snapshots?: string[];
   projectUrl?: string;
   repoLink?: string;
   link: string; // for article modal or README
@@ -22,6 +23,231 @@ export interface FeaturedProject {
 interface SectionProjectsProps {
   onOpenProject: (project: WritingLink) => void;
 }
+
+interface ProjectCardProps {
+  project: FeaturedProject;
+  idx: number;
+  onOpenProject: (project: WritingLink) => void;
+}
+
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }) => {
+  const images = (project.snapshots && project.snapshots.length > 0)
+    ? project.snapshots
+    : [project.image];
+  
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isMobileActive, setIsMobileActive] = useState(false);
+
+  const projectStarDoodles = [DOODLES.WobbleStar, DOODLES.BurstStar, DOODLES.SparkleStar, DOODLES.Star];
+  const StarIcon = projectStarDoodles[idx % projectStarDoodles.length];
+
+  const isPlaying = (isHovered || isMobileActive) && images.length > 1;
+
+  useEffect(() => {
+    if (!isPlaying) {
+      setCurrentImageIndex(0);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % images.length);
+    }, 1500);
+
+    return () => clearInterval(timer);
+  }, [isPlaying, images.length]);
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    // If click originated from interactive elements (buttons, links), don't toggle mobile slideshow
+    if ((e.target as HTMLElement).closest('button, a')) {
+      return;
+    }
+
+    // Toggle active slideshow mode for mobile / touch devices
+    if ('ontouchstart' in window || window.matchMedia('(pointer: coarse)').matches) {
+      setIsMobileActive((prev) => !prev);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={idx >= 3 ? { height: 0, opacity: 0, marginTop: 0 } : false}
+      animate={{ 
+        height: 'auto', 
+        opacity: 1, 
+        marginTop: idx === 0 ? 0 : 48 
+      }}
+      exit={{ height: 0, opacity: 0, marginTop: 0 }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className="pt-4 overflow-hidden"
+    >
+      <div 
+        onClick={handleCardClick}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className="group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl p-6 sm:p-8 md:p-10 shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center relative cursor-pointer"
+      >
+        {/* Doodle Pin Accent */}
+        <div className="absolute -top-3 left-8 sm:left-12 bg-white px-2 py-0.5 rounded-full border border-zinc-200 flex items-center gap-1.5 z-20">
+          <DOODLES.Pin className="w-3.5 h-3.5 text-zinc-800" />
+          <span className="text-[10px] font-mono uppercase text-zinc-500 font-bold tracking-widest">
+            CASE NO. 0{idx + 1}
+          </span>
+        </div>
+
+        {/* Image Preview Column with Active Slideshow */}
+        <div className="lg:col-span-5 w-full flex flex-col justify-center">
+          <div className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none">
+            <AnimatePresence mode="wait">
+              <motion.img 
+                key={images[currentImageIndex]}
+                src={images[currentImageIndex]} 
+                alt={`${project.name} preview ${currentImageIndex + 1}`}
+                initial={{ opacity: 0.8 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0.8 }}
+                transition={{ duration: 0.3 }}
+                className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+            </AnimatePresence>
+
+            <div className="absolute top-3 left-3 bg-zinc-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full backdrop-blur-sm flex items-center gap-1.5 z-10">
+              <StarIcon className="w-3.5 h-3.5 text-zinc-300" />
+              <span>{isPlaying ? `Snap ${currentImageIndex + 1} / ${images.length}` : `${images.length} Snaps`}</span>
+            </div>
+
+            {/* Slideshow Progress Bar & Dots - Only visible during active slideshow */}
+            {isPlaying && images.length > 1 && (
+              <div className="absolute bottom-3 left-3 right-3 flex justify-center items-center gap-1.5 z-10 bg-zinc-900/60 backdrop-blur-md py-1.5 px-3 rounded-full w-max mx-auto transition-opacity duration-300">
+                {images.map((_, dotIdx) => (
+                  <div 
+                    key={dotIdx} 
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      dotIdx === currentImageIndex 
+                        ? 'w-4 bg-white' 
+                        : 'w-1.5 bg-white/40'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Details Column */}
+        <div className="lg:col-span-7 flex flex-col justify-between h-full">
+          <div>
+            {/* Title & Tagline */}
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/60 pb-4 mb-4">
+              <div className="relative inline-grid grid-cols-1 grid-rows-1">
+                <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight invisible italic col-start-1 row-start-1 select-none pointer-events-none" aria-hidden="true">
+                  {project.name}
+                </h3>
+                <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight col-start-1 row-start-1 transition-all duration-300 group-hover:italic">
+                  {project.name}
+                </h3>
+              </div>
+              <span className="text-xs italic text-zinc-500 font-serif">
+                {project.tagline}
+              </span>
+            </div>
+
+            {/* Problem Statement */}
+            <div className="mb-5">
+              <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5 flex items-center gap-2">
+                <span>The Operational Problem</span>
+                <DOODLES.Wave className="w-8 h-2 text-zinc-300" />
+              </h4>
+              <p className="text-zinc-700 text-sm sm:text-base leading-relaxed">
+                {project.problem}
+              </p>
+            </div>
+
+            {/* What Was Built */}
+            <div className="mb-6">
+              <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-2">
+                Key Features & Engineering
+              </h4>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-zinc-600">
+                {project.built.map((item, bIdx) => (
+                  <li key={bIdx} className="flex items-start gap-2">
+                    <span className="text-zinc-400 font-bold">•</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Tech Stack Badges */}
+            <div className="mb-8 flex flex-wrap items-center gap-2">
+              <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mr-2">
+                Stack:
+              </span>
+              {project.stack.map((tech, sIdx) => (
+                <span 
+                  key={sIdx}
+                  className="px-2.5 py-1 bg-zinc-50 text-zinc-800 text-[11px] font-medium rounded-md border border-dashed border-zinc-300 font-mono"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-zinc-200/60">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenProject({
+                  name: project.name,
+                  description: project.problem,
+                  date: "2024",
+                  link: project.link,
+                  repoLink: project.repoLink,
+                  projectUrl: project.projectUrl,
+                  isMD: true,
+                  isLiveAvail: project.isLiveAvail,
+                  type: 'project',
+                  image: project.image
+                });
+              }}
+              className="px-5 py-2.5 bg-zinc-900 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-800 transition-colors flex items-center gap-2 group/btn cursor-pointer z-10"
+            >
+              <span>Read Architecture Case Study</span>
+              <DOODLES.Wave className="w-8 h-2 text-zinc-400 transition-transform duration-300 group-hover/btn:translate-x-1 hidden sm:inline-block" />
+            </button>
+
+            {project.projectUrl && (
+              <a
+                href={project.projectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="px-5 py-2.5 bg-zinc-100 text-zinc-800 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-200 transition-colors border border-zinc-200 z-10"
+              >
+                Live Demo ↗
+              </a>
+            )}
+
+            {project.repoLink && (
+              <a
+                href={project.repoLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="text-xs text-zinc-500 hover:text-zinc-900 font-medium underline underline-offset-4 ml-auto z-10"
+              >
+                Source Code
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -66,7 +292,12 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "Engineered for low-end hardware & touch POS terminals"
       ],
       stack: ["Flutter", "FastAPI", "SQLite", "Python"],
-      image: "https://picsum.photos/seed/hisabpro/800/500",
+      image: "https://picsum.photos/seed/hisabpro1/800/500",
+      snapshots: [
+        "https://picsum.photos/seed/hisabpro1/800/500",
+        "https://picsum.photos/seed/hisabpro2/800/500",
+        "https://picsum.photos/seed/hisabpro3/800/500"
+      ],
       projectUrl: "https://react.dev",
       repoLink: "https://github.com",
       link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
@@ -84,7 +315,12 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "Automated digital ticketing & time-elapsed fare calculator"
       ],
       stack: ["React", "Node.js", "FastAPI", "SQLite", "Google Maps API"],
-      image: "https://picsum.photos/seed/parkhere/800/500",
+      image: "https://picsum.photos/seed/parkhere1/800/500",
+      snapshots: [
+        "https://picsum.photos/seed/parkhere1/800/500",
+        "https://picsum.photos/seed/parkhere2/800/500",
+        "https://picsum.photos/seed/parkhere3/800/500"
+      ],
       projectUrl: "https://framer.com/motion",
       repoLink: "https://github.com",
       link: "https://raw.githubusercontent.com/framer/motion/main/README.md",
@@ -102,7 +338,12 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "Memory-efficient model runner for standard 8GB RAM laptops"
       ],
       stack: ["Python", "FastAPI", "ONNX Runtime", "SQLite", "React"],
-      image: "https://picsum.photos/seed/localai/800/500",
+      image: "https://picsum.photos/seed/localai1/800/500",
+      snapshots: [
+        "https://picsum.photos/seed/localai1/800/500",
+        "https://picsum.photos/seed/localai2/800/500",
+        "https://picsum.photos/seed/localai3/800/500"
+      ],
       projectUrl: "https://zustand-demo.pmnd.rs/",
       repoLink: "https://github.com",
       link: "https://raw.githubusercontent.com/pmndrs/zustand/main/README.md",
@@ -120,7 +361,12 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "Pixel-perfect PDF preview renderer matching thermal paper dimensions"
       ],
       stack: ["Python", "FastAPI", "SQLite", "ESC/POS", "Flutter"],
-      image: "https://picsum.photos/seed/thermalprint/800/500",
+      image: "https://picsum.photos/seed/thermalprint1/800/500",
+      snapshots: [
+        "https://picsum.photos/seed/thermalprint1/800/500",
+        "https://picsum.photos/seed/thermalprint2/800/500",
+        "https://picsum.photos/seed/thermalprint3/800/500"
+      ],
       projectUrl: "https://react.dev",
       repoLink: "https://github.com",
       link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
@@ -138,7 +384,12 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "SQLite trigger-based change-log tracker requiring zero app overhead"
       ],
       stack: ["SQLite", "C++", "Python", "FastAPI", "Node.js"],
-      image: "https://picsum.photos/seed/deltasync/800/500",
+      image: "https://picsum.photos/seed/deltasync1/800/500",
+      snapshots: [
+        "https://picsum.photos/seed/deltasync1/800/500",
+        "https://picsum.photos/seed/deltasync2/800/500",
+        "https://picsum.photos/seed/deltasync3/800/500"
+      ],
       projectUrl: "https://framer.com/motion",
       repoLink: "https://github.com",
       link: "https://raw.githubusercontent.com/framer/motion/main/README.md",
@@ -171,156 +422,14 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         {/* Large Case Study Project Cards */}
         <div>
           <AnimatePresence initial={false}>
-            {visibleProjects.map((project, idx) => {
-              const projectStarDoodles = [DOODLES.WobbleStar, DOODLES.BurstStar, DOODLES.SparkleStar, DOODLES.Star];
-              const StarIcon = projectStarDoodles[idx % projectStarDoodles.length];
-
-              return (
-                <motion.div
-                  key={project.id}
-                  initial={idx >= 3 ? { height: 0, opacity: 0, marginTop: 0 } : false}
-                  animate={{ 
-                    height: 'auto', 
-                    opacity: 1, 
-                    marginTop: idx === 0 ? 0 : 48 
-                  }}
-                  exit={{ height: 0, opacity: 0, marginTop: 0 }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="pt-4 overflow-hidden"
-                >
-                  <div className="group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl p-6 sm:p-8 md:p-10 shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center relative">
-                    {/* Doodle Pin Accent */}
-                    <div className="absolute -top-3 left-8 sm:left-12 bg-white px-2 py-0.5 rounded-full border border-zinc-200 flex items-center gap-1.5 z-20">
-                      <DOODLES.Pin className="w-3.5 h-3.5 text-zinc-800" />
-                      <span className="text-[10px] font-mono uppercase text-zinc-500 font-bold tracking-widest">
-                        CASE NO. 0{idx + 1}
-                      </span>
-                    </div>
-
-                    {/* Image Preview Column */}
-                    <div className="lg:col-span-5 w-full flex flex-col justify-center">
-                      <div className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10]">
-                        <img 
-                          src={project.image} 
-                          alt={project.name}
-                          className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105"
-                          referrerPolicy="no-referrer"
-                        />
-                        <div className="absolute top-3 left-3 bg-zinc-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full backdrop-blur-sm flex items-center gap-1.5 z-10">
-                          <StarIcon className="w-3.5 h-3.5 text-zinc-300" />
-                          <span>Architecture Study</span>
-                        </div>
-                      </div>
-                    </div>
-
-                  {/* Details Column */}
-                  <div className="lg:col-span-7 flex flex-col justify-between h-full">
-                    <div>
-                      {/* Title & Tagline with width-preserving italic hover */}
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/60 pb-4 mb-4">
-                        <div className="relative inline-grid grid-cols-1 grid-rows-1">
-                          <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight invisible italic col-start-1 row-start-1 select-none pointer-events-none" aria-hidden="true">
-                            {project.name}
-                          </h3>
-                          <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight col-start-1 row-start-1 transition-all duration-300 group-hover:italic">
-                            {project.name}
-                          </h3>
-                        </div>
-                        <span className="text-xs italic text-zinc-500 font-serif">
-                          {project.tagline}
-                        </span>
-                      </div>
-
-                      {/* Problem Statement */}
-                      <div className="mb-5">
-                        <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5 flex items-center gap-2">
-                          <span>The Operational Problem</span>
-                          <DOODLES.Wave className="w-8 h-2 text-zinc-300" />
-                        </h4>
-                        <p className="text-zinc-700 text-sm sm:text-base leading-relaxed">
-                          {project.problem}
-                        </p>
-                      </div>
-
-                      {/* What Was Built */}
-                      <div className="mb-6">
-                        <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-2">
-                          Key Features & Engineering
-                        </h4>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-zinc-600">
-                          {project.built.map((item, bIdx) => (
-                            <li key={bIdx} className="flex items-start gap-2">
-                              <span className="text-zinc-400 font-bold">•</span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Tech Stack Badges */}
-                      <div className="mb-8 flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mr-2">
-                          Stack:
-                        </span>
-                        {project.stack.map((tech, sIdx) => (
-                          <span 
-                            key={sIdx}
-                            className="px-2.5 py-1 bg-zinc-50 text-zinc-800 text-[11px] font-medium rounded-md border border-dashed border-zinc-300 font-mono"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Actions with Doodle Link Effect */}
-                    <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-zinc-200/60">
-                      <button
-                        onClick={() => onOpenProject({
-                          name: project.name,
-                          description: project.problem,
-                          date: "2024",
-                          link: project.link,
-                          repoLink: project.repoLink,
-                          projectUrl: project.projectUrl,
-                          isMD: true,
-                          isLiveAvail: project.isLiveAvail,
-                          type: 'project',
-                          image: project.image
-                        })}
-                        className="px-5 py-2.5 bg-zinc-900 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-800 transition-colors flex items-center gap-2 group/btn cursor-pointer"
-                      >
-                        <span>Read Architecture Case Study</span>
-                        <DOODLES.Wave className="w-8 h-2 text-zinc-400 transition-transform duration-300 group-hover/btn:translate-x-1 hidden sm:inline-block" />
-                      </button>
-
-                      {project.projectUrl && (
-                        <a
-                          href={project.projectUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-5 py-2.5 bg-zinc-100 text-zinc-800 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-200 transition-colors border border-zinc-200"
-                        >
-                          Live Demo ↗
-                        </a>
-                      )}
-
-                      {project.repoLink && (
-                        <a
-                          href={project.repoLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-zinc-500 hover:text-zinc-900 font-medium underline underline-offset-4 ml-auto"
-                        >
-                          Source Code
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+            {visibleProjects.map((project, idx) => (
+              <ProjectCard 
+                key={project.id} 
+                project={project} 
+                idx={idx} 
+                onOpenProject={onOpenProject} 
+              />
+            ))}
           </AnimatePresence>
         </div>
 
