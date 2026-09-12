@@ -1,0 +1,272 @@
+
+import React, { useState, useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DOODLES } from '../constants';
+
+// Register ScrollTrigger
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+interface NavbarProps {
+  isHidden?: boolean;
+}
+
+const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
+  const menuLinksRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const linksContainerRef = useRef<HTMLDivElement>(null);
+
+  // GSAP Scroll Animation for Navbar
+  useEffect(() => {
+    const introDelay = 0;
+
+    const mm = gsap.matchMedia();
+
+    // Entrance Animation (All devices)
+    mm.add("(all)", () => {
+      gsap.set(navRef.current, { y: -20, opacity: 0 });
+
+      gsap.to(navRef.current, 
+        { y: 0, opacity: 1, duration: 1.0, ease: "power3.out", delay: introDelay }
+      );
+    });
+
+    // Desktop & Tablet Landscape Scroll Animation (Pill)
+    mm.add("(min-width: 1024px), (min-width: 768px) and (orientation: landscape)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#hero",
+          start: "top top",
+          end: "70% top",
+          scrub: 1,
+        }
+      });
+
+      tl.to(containerRef.current, {
+        width: "1080px",
+        padding: "12px 36px",
+        backgroundColor: "rgba(255, 255, 255, 0.85)",
+        backdropFilter: "blur(24px)",
+        borderRadius: "9999px",
+        border: "1px solid rgba(212, 212, 216, 0.6)",
+        boxShadow: "0 20px 50px rgba(0, 0, 0, 0.05)",
+        marginTop: "24px",
+        ease: "none"
+      }, 0);
+    });
+
+    // Mobile & Tablet Portrait Scroll Animation (Blur only, no pill)
+    mm.add("(max-width: 1023px) and (orientation: portrait), (max-width: 767px)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#hero",
+          start: "top top",
+          end: "70% top",
+          scrub: 1,
+        }
+      });
+
+      tl.to(containerRef.current, {
+        backgroundColor: "rgba(255, 255, 255, 0.8)",
+        backdropFilter: "blur(24px)",
+        borderBottom: "1px solid rgba(212, 212, 216, 0.5)",
+        padding: "8px 24px",
+        ease: "none"
+      }, 0);
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+      
+      const footer = document.getElementById('footer');
+      if (footer) {
+        const rect = footer.getBoundingClientRect();
+        setIsFooterVisible(rect.top < window.innerHeight * 0.7);
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // Initial check
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    const body = document.body;
+    
+    if (isMenuOpen) {
+      body.style.overflow = 'hidden';
+      body.style.touchAction = 'none';
+      
+      // Animate mobile links
+      const links = menuLinksRef.current?.querySelectorAll('a');
+      if (links) {
+        gsap.fromTo(links, 
+          { opacity: 0, y: 30, rotate: -3 },
+          { 
+            opacity: 1, 
+            y: 0, 
+            rotate: 0, 
+            duration: 0.6, 
+            stagger: 0.08, 
+            ease: 'expo.out',
+            delay: 0.3
+          }
+        );
+      }
+    } else {
+      body.style.overflow = '';
+      body.style.touchAction = '';
+    }
+
+    return () => {
+      body.style.overflow = '';
+      body.style.touchAction = '';
+    };
+  }, [isMenuOpen]);
+
+  // Close menu on resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024 && isMenuOpen) {
+        setIsMenuOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMenuOpen]);
+
+  const navLinks = [
+    { name: 'About', href: '#about' },
+    { name: 'Featured Projects', href: '#projects' },
+    { name: 'How I Build', href: '#principles' },
+    { name: 'Capabilities', href: '#skills' },
+    { name: 'Focus', href: '#focus' },
+    { name: 'Writings', href: '#writings' },
+    { name: 'Education', href: '#education' },
+  ];
+
+  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+  return (
+    <>
+      <nav 
+        ref={navRef}
+        className={`fixed top-0 left-0 w-full z-[100] flex justify-center ${
+          isHidden || (isFooterVisible && !isMenuOpen) ? 'opacity-0 -translate-y-10 pointer-events-none' : 'opacity-100 translate-y-0'
+        } transition-all duration-700 ease-in-out`}
+      >
+        <div 
+          ref={containerRef}
+          className={`flex items-center justify-between relative z-[110] ${
+            isMenuOpen
+              ? 'w-full px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-2 bg-transparent border-transparent shadow-none'
+              : 'w-full px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-2 sm:py-2.5 lg:py-3 max-lg:landscape:py-1 bg-transparent'
+          }`}
+        >
+          <a 
+            href="#hero" 
+            className="group relative flex items-center gap-2.5 transition-all duration-500" 
+            onClick={() => setIsMenuOpen(false)}
+            aria-label="Home"
+          >
+            <DOODLES.Logo className={`${isScrolled ? 'w-8 h-8 lg:w-9 lg:h-9' : 'w-10 h-10 lg:w-12 lg:h-12'} text-zinc-900 transition-all duration-500 group-hover:scale-110`} />
+          </a>
+
+          {/* Desktop Nav */}
+          <div ref={linksContainerRef} className="hidden lg:flex md:landscape:flex items-center gap-3 xl:gap-6 2xl:gap-8">
+            {navLinks.map((link) => (
+              <a 
+                key={link.name} 
+                href={link.href}
+                className="text-[9px] xl:text-[10px] font-bold uppercase tracking-[0.16em] xl:tracking-[0.25em] text-zinc-400 hover:text-zinc-900 transition-all duration-500 relative group whitespace-nowrap"
+              >
+                {link.name}
+                <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-zinc-900 transition-all duration-500 group-hover:w-full" />
+              </a>
+            ))}
+          </div>
+
+          {/* Mobile/Tablet Menu Button */}
+          <button 
+            className="lg:hidden md:landscape:hidden flex flex-col gap-1.5 items-end p-2 group relative z-[120]"
+            onClick={toggleMenu}
+            aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
+            aria-expanded={isMenuOpen}
+          >
+            <div className={`h-[2px] bg-zinc-900 transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 rotate-45 translate-y-[8px]' : (isScrolled ? 'w-5' : 'w-6')}`} />
+            <div className={`h-[2px] bg-zinc-900 transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'opacity-0 w-0' : (isScrolled ? 'w-3' : 'w-4')}`} />
+            <div className={`h-[2px] bg-zinc-900 transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 -rotate-45 -translate-y-[8px]' : (isScrolled ? 'w-4' : 'w-5')}`} />
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile/Tablet Menu Overlay - Minimalist Editorial Grid */}
+      <div 
+        className={`fixed inset-0 transition-all duration-700 cubic-bezier(0.16, 1, 0.3, 1) lg:hidden md:landscape:hidden z-[95] ${
+          isMenuOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-full pointer-events-none'
+        }`}
+      >
+        {/* Atmospheric Background Layers */}
+        <div className="absolute inset-0 bg-white" />
+        
+        {/* Subtle Split-tone / Spotlight Effect */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(244,244,245,0.4)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/50 via-transparent to-zinc-100/30" />
+        
+        {/* Soft Atmospheric Glows */}
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-zinc-50 rounded-full blur-[120px] opacity-60" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-zinc-100 rounded-full blur-[120px] opacity-40" />
+
+        <div className="relative h-full w-full flex flex-col justify-center px-8 sm:px-12 backdrop-blur-sm">
+          {/* Header space for the S.P. logo to stay visible */}
+          <div className="h-24 flex-shrink-0" />
+
+          <div 
+            ref={menuLinksRef} 
+            className="flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 max-md:landscape:grid-cols-2 gap-y-3 sm:gap-y-4 md:gap-y-6 gap-x-6 sm:gap-x-12">
+              {navLinks.map((link, idx) => (
+                <a 
+                  key={link.name} 
+                  href={link.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="group flex items-baseline gap-3 sm:gap-4 transition-all duration-500"
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-zinc-400 group-hover:text-zinc-900 transition-colors shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="serif text-2xl sm:text-3xl md:text-4xl italic text-zinc-900 group-hover:translate-x-3 transition-transform duration-500 relative whitespace-nowrap">
+                    {link.name}
+                    <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-zinc-900 transition-all duration-500 group-hover:w-full" />
+                  </h3>
+                </a>
+              ))}
+            </div>
+          </div>
+          
+          {/* Decorative Doodle - Positioned to balance the layout in landscape */}
+          <div className="h-32 flex-shrink-0 flex items-center justify-between max-md:landscape:h-20">
+            <div className="flex items-center gap-4 opacity-40">
+              <DOODLES.Star className="w-6 h-6 text-zinc-400" />
+              <span className="text-[8px] uppercase tracking-[0.5em] font-bold text-zinc-500">Navigation</span>
+            </div>
+            <DOODLES.Wave className="w-24 text-zinc-200 max-md:landscape:w-16" />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Navbar;

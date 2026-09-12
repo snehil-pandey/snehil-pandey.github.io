@@ -1,0 +1,355 @@
+
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { motion, AnimatePresence } from 'framer-motion';
+import { DOODLES } from '../constants';
+import { WritingLink } from '../writingLinks';
+
+export interface FeaturedProject {
+  id: string;
+  name: string;
+  tagline: string;
+  problem: string;
+  built: string[];
+  stack: string[];
+  image: string;
+  projectUrl?: string;
+  repoLink?: string;
+  link: string; // for article modal or README
+  isLiveAvail?: boolean;
+}
+
+interface SectionProjectsProps {
+  onOpenProject: (project: WritingLink) => void;
+}
+
+const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const buttonContainerRef = useRef<HTMLDivElement>(null);
+  const prevExpanded = useRef(false);
+  const [showAllProjects, setShowAllProjects] = useState(false);
+
+  useLayoutEffect(() => {
+    // Only scroll if we were expanded and now we are not
+    if (prevExpanded.current && !showAllProjects && buttonContainerRef.current) {
+      // Dynamic scroll tracking to follow the button as it moves up
+      const targetOffset = window.innerHeight * 0.8;
+      
+      gsap.to({}, {
+        duration: 0.8,
+        ease: 'expo.out',
+        onUpdate: function() {
+          if (buttonContainerRef.current) {
+            const rect = buttonContainerRef.current.getBoundingClientRect();
+            const absoluteY = window.scrollY + rect.top;
+            window.scrollTo({
+              top: absoluteY - targetOffset,
+              behavior: 'auto'
+            });
+          }
+        }
+      });
+    }
+    prevExpanded.current = showAllProjects;
+  }, [showAllProjects]);
+
+  const featuredProjects: FeaturedProject[] = [
+    {
+      id: "hisab-pro",
+      name: "HisabPro",
+      tagline: "Offline-first ERP & POS for Small Retail Businesses",
+      problem: "Small retail shops need fast GST invoicing, stock tracking, and supplier billing without expensive cloud software or constant internet.",
+      built: [
+        "GST-compliant instant PDF invoicing & custom receipt layout designer",
+        "Offline-first SQLite local engine with zero checkout latency",
+        "Real-time inventory stock alerts & purchase history logs",
+        "Engineered for low-end hardware & touch POS terminals"
+      ],
+      stack: ["Flutter", "FastAPI", "SQLite", "Python"],
+      image: "https://picsum.photos/seed/hisabpro/800/500",
+      projectUrl: "https://react.dev",
+      repoLink: "https://github.com",
+      link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
+      isLiveAvail: true
+    },
+    {
+      id: "park-here",
+      name: "Park Here",
+      tagline: "Real-Time Urban Smart Parking & Navigation System",
+      problem: "Drivers in congested cities waste fuel searching for open parking spots without real-time occupancy updates.",
+      built: [
+        "Interactive live spot map with spatial index queries for sub-100ms searches",
+        "WebSocket streaming for instant occupancy updates upon check-in/out",
+        "Lightweight mobile interface optimized for low-spec devices & spotty 3G",
+        "Automated digital ticketing & time-elapsed fare calculator"
+      ],
+      stack: ["React", "Node.js", "FastAPI", "SQLite", "Google Maps API"],
+      image: "https://picsum.photos/seed/parkhere/800/500",
+      projectUrl: "https://framer.com/motion",
+      repoLink: "https://github.com",
+      link: "https://raw.githubusercontent.com/framer/motion/main/README.md",
+      isLiveAvail: true
+    },
+    {
+      id: "local-ai-assistant",
+      name: "Local AI Knowledge Base",
+      tagline: "Privacy-Preserving On-Device Document Assistant",
+      problem: "Offices handling private legal or financial files need AI search without uploading sensitive documents to cloud services.",
+      built: [
+        "On-device CPU vector search requiring zero GPU acceleration",
+        "Instant PDF/Doc parser with local SQLite vector indexing",
+        "Contextual search with zero outbound external network requests",
+        "Memory-efficient model runner for standard 8GB RAM laptops"
+      ],
+      stack: ["Python", "FastAPI", "ONNX Runtime", "SQLite", "React"],
+      image: "https://picsum.photos/seed/localai/800/500",
+      projectUrl: "https://zustand-demo.pmnd.rs/",
+      repoLink: "https://github.com",
+      link: "https://raw.githubusercontent.com/pmndrs/zustand/main/README.md",
+      isLiveAvail: true
+    },
+    {
+      id: "thermal-print-engine",
+      name: "Declo Thermal Print Engine",
+      tagline: "Declarative Receipt Printing Engine for ESC/POS Printers",
+      problem: "Legacy thermal POS printers crash or produce garbled receipts when handling custom fonts, dynamic GST tables, or multi-language invoices.",
+      built: [
+        "JSON-to-ESC/POS byte stream compiler for 58mm & 80mm thermal printers",
+        "Declarative layout syntax with auto-wrapping tables & alignment grids",
+        "Hardware fallback mode for low-memory POS micro-controllers",
+        "Pixel-perfect PDF preview renderer matching thermal paper dimensions"
+      ],
+      stack: ["Python", "FastAPI", "SQLite", "ESC/POS", "Flutter"],
+      image: "https://picsum.photos/seed/thermalprint/800/500",
+      projectUrl: "https://react.dev",
+      repoLink: "https://github.com",
+      link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
+      isLiveAvail: true
+    },
+    {
+      id: "delta-sync-engine",
+      name: "Relay Sync Protocol",
+      tagline: "Bandwidth-Aware SQLite Local Replication Engine",
+      problem: "Field workers in remote areas encounter patchy 2G/3G connections, causing data loss or duplicate entries during cloud database sync.",
+      built: [
+        "Conflict-free replicated data types (CRDT) for offline local state merge",
+        "Bandwidth-aware delta compression reducing sync payload by up to 80%",
+        "Automatic retry queue with exponential backoff & battery preservation",
+        "SQLite trigger-based change-log tracker requiring zero app overhead"
+      ],
+      stack: ["SQLite", "C++", "Python", "FastAPI", "Node.js"],
+      image: "https://picsum.photos/seed/deltasync/800/500",
+      projectUrl: "https://framer.com/motion",
+      repoLink: "https://github.com",
+      link: "https://raw.githubusercontent.com/framer/motion/main/README.md",
+      isLiveAvail: true
+    }
+  ];
+
+  const visibleProjects = showAllProjects ? featuredProjects : featuredProjects.slice(0, 3);
+
+  const handleToggleProjects = () => {
+    setShowAllProjects(!showAllProjects);
+  };
+
+  return (
+    <section id="projects" ref={sectionRef} className="py-20 md:py-28 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 bg-[#fafafa] relative overflow-hidden scroll-mt-20">
+      <div className="max-w-7xl mx-auto relative z-10">
+        
+        {/* Section Header */}
+        <div className="mb-14 md:mb-20 text-center md:text-left max-md:landscape:text-center">
+          <div className="flex items-center justify-center md:justify-start max-md:landscape:justify-center gap-3 text-zinc-400 mb-3">
+            <span className="text-xs font-bold tracking-[0.25em] uppercase">Built for reality</span>
+            <DOODLES.Wave className="w-10 h-3" />
+          </div>
+          <h2 className="serif text-4xl sm:text-5xl md:text-6xl italic text-zinc-900">Featured Projects.</h2>
+          <p className="mt-3 text-zinc-500 text-sm md:text-base max-w-xl mx-auto md:mx-0 max-md:landscape:mx-auto">
+            Real software built to solve actual workflow friction, low-hardware limits, and offline requirements.
+          </p>
+        </div>
+
+        {/* Large Case Study Project Cards */}
+        <div>
+          <AnimatePresence initial={false}>
+            {visibleProjects.map((project, idx) => {
+              const projectStarDoodles = [DOODLES.WobbleStar, DOODLES.BurstStar, DOODLES.SparkleStar, DOODLES.Star];
+              const StarIcon = projectStarDoodles[idx % projectStarDoodles.length];
+
+              return (
+                <motion.div
+                  key={project.id}
+                  initial={idx >= 3 ? { height: 0, opacity: 0, marginTop: 0 } : false}
+                  animate={{ 
+                    height: 'auto', 
+                    opacity: 1, 
+                    marginTop: idx === 0 ? 0 : 48 
+                  }}
+                  exit={{ height: 0, opacity: 0, marginTop: 0 }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="pt-4 overflow-hidden"
+                >
+                  <div className="group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl p-6 sm:p-8 md:p-10 shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center relative">
+                    {/* Doodle Pin Accent */}
+                    <div className="absolute -top-3 left-8 sm:left-12 bg-white px-2 py-0.5 rounded-full border border-zinc-200 flex items-center gap-1.5 z-20">
+                      <DOODLES.Pin className="w-3.5 h-3.5 text-zinc-800" />
+                      <span className="text-[10px] font-mono uppercase text-zinc-500 font-bold tracking-widest">
+                        CASE NO. 0{idx + 1}
+                      </span>
+                    </div>
+
+                    {/* Image Preview Column */}
+                    <div className="lg:col-span-5 w-full flex flex-col justify-center">
+                      <div className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10]">
+                        <img 
+                          src={project.image} 
+                          alt={project.name}
+                          className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute top-3 left-3 bg-zinc-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full backdrop-blur-sm flex items-center gap-1.5 z-10">
+                          <StarIcon className="w-3.5 h-3.5 text-zinc-300" />
+                          <span>Architecture Study</span>
+                        </div>
+                      </div>
+                    </div>
+
+                  {/* Details Column */}
+                  <div className="lg:col-span-7 flex flex-col justify-between h-full">
+                    <div>
+                      {/* Title & Tagline with width-preserving italic hover */}
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/60 pb-4 mb-4">
+                        <div className="relative inline-grid grid-cols-1 grid-rows-1">
+                          <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight invisible italic col-start-1 row-start-1 select-none pointer-events-none" aria-hidden="true">
+                            {project.name}
+                          </h3>
+                          <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight col-start-1 row-start-1 transition-all duration-300 group-hover:italic">
+                            {project.name}
+                          </h3>
+                        </div>
+                        <span className="text-xs italic text-zinc-500 font-serif">
+                          {project.tagline}
+                        </span>
+                      </div>
+
+                      {/* Problem Statement */}
+                      <div className="mb-5">
+                        <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5 flex items-center gap-2">
+                          <span>The Operational Problem</span>
+                          <DOODLES.Wave className="w-8 h-2 text-zinc-300" />
+                        </h4>
+                        <p className="text-zinc-700 text-sm sm:text-base leading-relaxed">
+                          {project.problem}
+                        </p>
+                      </div>
+
+                      {/* What Was Built */}
+                      <div className="mb-6">
+                        <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-2">
+                          Key Features & Engineering
+                        </h4>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-zinc-600">
+                          {project.built.map((item, bIdx) => (
+                            <li key={bIdx} className="flex items-start gap-2">
+                              <span className="text-zinc-400 font-bold">•</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Tech Stack Badges */}
+                      <div className="mb-8 flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mr-2">
+                          Stack:
+                        </span>
+                        {project.stack.map((tech, sIdx) => (
+                          <span 
+                            key={sIdx}
+                            className="px-2.5 py-1 bg-zinc-50 text-zinc-800 text-[11px] font-medium rounded-md border border-dashed border-zinc-300 font-mono"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Actions with Doodle Link Effect */}
+                    <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-zinc-200/60">
+                      <button
+                        onClick={() => onOpenProject({
+                          name: project.name,
+                          description: project.problem,
+                          date: "2024",
+                          link: project.link,
+                          repoLink: project.repoLink,
+                          projectUrl: project.projectUrl,
+                          isMD: true,
+                          isLiveAvail: project.isLiveAvail,
+                          type: 'project',
+                          image: project.image
+                        })}
+                        className="px-5 py-2.5 bg-zinc-900 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-800 transition-colors flex items-center gap-2 group/btn cursor-pointer"
+                      >
+                        <span>Read Architecture Case Study</span>
+                        <DOODLES.Wave className="w-8 h-2 text-zinc-400 transition-transform duration-300 group-hover/btn:translate-x-1 hidden sm:inline-block" />
+                      </button>
+
+                      {project.projectUrl && (
+                        <a
+                          href={project.projectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-5 py-2.5 bg-zinc-100 text-zinc-800 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-200 transition-colors border border-zinc-200"
+                        >
+                          Live Demo ↗
+                        </a>
+                      )}
+
+                      {project.repoLink && (
+                        <a
+                          href={project.repoLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-zinc-500 hover:text-zinc-900 font-medium underline underline-offset-4 ml-auto"
+                        >
+                          Source Code
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+          </AnimatePresence>
+        </div>
+
+        {/* See More Projects Toggle Button */}
+        {featuredProjects.length > 3 && (
+          <div ref={buttonContainerRef} className="flex justify-center mt-20">
+            <button 
+              onClick={handleToggleProjects}
+              className="group flex flex-col items-center gap-4 transition-all duration-500 cursor-pointer"
+            >
+              <div className="relative overflow-hidden px-8 py-4 border border-zinc-200 bg-white rounded-full hover:border-zinc-800 transition-colors duration-500">
+                <span className="serif text-xl italic text-zinc-900 relative z-10">
+                  {showAllProjects ? 'See Less' : 'See More'}
+                </span>
+                <div className="absolute inset-0 bg-zinc-50 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+              </div>
+              
+              <div className={`transition-transform duration-500 ${showAllProjects ? 'rotate-180' : ''} hidden sm:block`}>
+                <DOODLES.Wave className="w-12 text-zinc-300 group-hover:text-zinc-800 transition-colors" />
+              </div>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Decorative Elements */}
+      <DOODLES.DotCluster className="absolute top-1/2 -left-12 w-32 text-zinc-100 opacity-50 z-0" />
+    </section>
+  );
+};
+
+export default SectionProjects;

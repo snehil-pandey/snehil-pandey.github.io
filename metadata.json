@@ -1,0 +1,6 @@
+{
+  "name": "Doodle-Driven Portfolio",
+  "description": "A lightweight, smooth, and mature portfolio using child-like abstract shapes with restraint, built with React, GSAP, and Tailwind CSS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

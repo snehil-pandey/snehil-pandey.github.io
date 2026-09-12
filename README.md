@@ -1,98 +1,54 @@
-<div align="center">
-  <img src="https://images.weserv.nl/?url=https://avatars.githubusercontent.com/u/76873947?s=400&u=dee7d615e6c699251b4dcfd3f44ff71a75a2eff5&v=4h=300&w=300&fit=cover&mask=circle&maxage=7d" alt="3D-avatar" width="200px"/> 
-</div>
+# Snehil Pandey - Engineering Portfolio
 
-
-<h1 align="center">Hi, I'm Snehil 👋</h1>
-<h3 align="center">Full-Stack Developer • Cloud & Security Learner • AI Generalist</h3>
+A digital workspace designed with technical rigor, structural intent, and an editorial aesthetic. This project balances high-performance web architecture with human-centered interaction design, avoiding decorative noise in favor of functional clarity.
 
 ---
 
-## 🧠 About Me  
-- 🎓 BTech CSE (Core) Student
-- 🌱 Learned many languages over 7 years while figuring out what suits me and how different styles of programming work.  
-- 💻 Experience with **15+ languages**, with production-level mastery in 5  
-- 🌐 **Full-Stack Web Developer**  
-- 🐍 Full-stack **Python Developer**  
-- ☕ Java developer &mdash; learning **Spring Boot**  
-- 🗄 SQL/NoSQL: MySQL • Firebase • MongoDB (in progress)  
-- 🔐 New to cybersecurity &mdash; learning fundamentals + cloud security  
-- 🤖 ML basics: classical ML + neural networks foundations  
-- 🛠 Practicing low-level Linux, shell scripting & tooling  
-- 📚 Hobbyist writer & occasional digital art creator  
+## Design and Architectural Philosophy
 
-I aim to grow as a **generalist with specialist depth** across software engineering, cloud, security, and AI.
+The core architectural principle behind this portfolio is Somatic Utility and Intentional Rhythm. Rather than relying on generic dashboard templates or trend-chasing visual clutter, every layout decision is rooted in classical typography, cognitive ergonomics, and fluid kinetic feedback.
+
+### Key Philosophical Pillars
+
+1. **Function-Driven Aesthetics**: Clarity precedes decoration. High-contrast typography pairs Instrument Serif with Inter to establish clean visual hierarchy, maximum legibility, and effortless scannability.
+2. **Context-Preserving Depth**: Deep-dive project documentation and engineering notebooks open in an overlay reader ([`MarkdownReader.tsx`](./components/MarkdownReader.tsx)) with zero context loss, preventing unnecessary external site transitions.
+3. **Kinetic Feedback Without Distraction**: Micro-animations powered by GSAP and Framer Motion use physical easing curves (`power2.out`, `sine.inOut`) to acknowledge user input without inducing motion fatigue.
 
 ---
 
-## 🔧 Tech Stack
+## Applied Laws of UI/UX
 
-### **Core Languages**
-```
-Python • JavaScript • SQL • Java  
-HTML   • TypeScript • CSS
-```
+This application explicitly incorporates foundational UI/UX laws and cognitive interaction principles throughout its codebase:
 
+### Fitts's Law
+*Target acquisition speed is a function of distance and size.*
+Implemented in [`Navbar.tsx`](./components/Navbar.tsx) and the Back-to-Top trigger. The floating navbar morphs into a fixed, high-contrast blurred bar with generous touch and click targets across breakpoints, minimizing cursor travel distance.
 
-### **Languages I Use Occasionally**
-```
-Go • Ruby    • R  • C
-C# • Swift 4 • C++ (Mostly DSA)
-```
+### Hick's Law
+*Decision time increases logarithmically with the number and complexity of choices.*
+Implemented in [`SectionProjects.tsx`](./components/SectionProjects.tsx) and [`SectionWritings.tsx`](./components/SectionWritings.tsx). Progressive disclosure limits initial project and article views to three items, eliminating choice paralysis while enabling complete expansion on demand.
 
+### Miller's Law and Chunking
+*The average person can hold 7 (plus or minus 2) items in working memory.*
+Implemented in [`SectionSkills.tsx`](./components/SectionSkills.tsx). Technical skill sets and project specifications are grouped into small, structured bullet points and distinct domain buckets (Languages, Frameworks, Core CS).
 
-### **Frameworks & Tools**
-- **Web Dev:** HTML, CSS, JS, React  
-- **Python Dev:** Flask, FastAPI, scripting, automation  
-- **Java:** Swing basics, Spring Boot (learning)  
-- **Backend:** REST APIs, JSON, Node basics  
-- **Database:** MySQL, Firebase Realtime DB, MongoDB (learning)  
-- **DevOps:** Linux, Shell, Git, Environment Management  
-- **Cloud:** Google Cloud (Security track), AWS basics, Azure fundamentals  
-- **ML/AI:** Scikit-Learn, TensorFlow basics, NumPy, Pandas  
+### Doherty Threshold
+*System responsiveness under 400ms keeps user attention and increases productivity.*
+Implemented in [`MarkdownReader.tsx`](./components/MarkdownReader.tsx) and [`PageIntro.tsx`](./components/PageIntro.tsx). Raw Markdown and KaTeX math render asynchronously with immediate loading indicators and zero-blocking layout calculations using `requestAnimationFrame`.
 
----
+### Law of Proximity and Common Region
+*Elements positioned near each other or sharing a defined boundary are perceived as a single group.*
+Implemented in [`SectionFocus.tsx`](./components/SectionFocus.tsx) and [`SectionEducation.tsx`](./components/SectionEducation.tsx). Clear visual containers with subtle borders explicitly separate engineering principles, timeline events, and academic background.
 
-## 🌱 Currently Learning
-- 🏁 Re-mastering basics (from start)
-- 🔐 **Google Cloud Security** (on pause)  
-- 🌩️ AWS Solutions Architect (next goal)  
-- ☕ **Spring Boot** (future goal)
-- 🧱 System Design Fundamentals (in progress)  
-- 🤖 Deeper ML concepts (in progress) 
-- 🍃 MongoDB patterns (in progress)
-
-## 🏆 Achievements
-- [Protect Sensitive Data with Data Loss Prevention Skill Badge](https://www.credly.com/badges/9ee63afc-304c-4257-97bb-bc207347e1de/public_url)
-
-## 🧠 Competitive Programming Profiles
-
-### 🔥 Codewars
-![Codewars](https://www.codewars.com/users/snehil-pandey/badges/large)
-
-### 🟡 LeetCode
-![LeetCode Stats](https://leetcard.jacoblin.cool/snehil-pandey?theme=catppuccinMocha)
+### Serial Position Effect
+*Users best remember the first and last items in a series.*
+Implemented in [`App.tsx`](./App.tsx). Primary identity and capability statements are positioned at the top in the Hero and About sections, while primary contact actions land at the bottom in the Footer.
 
 ---
 
-## 🔗 Connect With Me
-<p>
-😅 Still Building...
-</p>
+## Technology Stack
 
----
-
-## 📈 GitHub Stats  
-<p align="center">
-<img src="https://github-readme-stats.vercel.app/api?username=snehil-pandey&show_icons=true&theme=tokyonight" height="150"/>
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=snehil-pandey&layout=compact&theme=tokyonight" height="150"/>
-</p>
-
-## 🏆 GitHub Trophies
-<p align="center">
-  <img src="https://github-profile-trophy.vercel.app/?username=snehil-pandey&theme=tokyonight&no-frame=true&no-bg=false&margin-w=10"/>
-</p>
-
----
-
-<p align="center">~ Thanks for visiting ~<br/>Always learning, always building.</p>
+- **Core Framework**: React 19, TypeScript, Vite 6
+- **Animation Systems**: GSAP 3 (ScrollTrigger, matchMedia), Framer Motion (AnimatePresence)
+- **Rendering Engine**: react-markdown, remark-gfm, remark-math, rehype-katex (KaTeX), mermaid.js
+- **Styling**: Tailwind CSS, lucide-react, Custom SVG Vectors ([`constants.tsx`](./constants.tsx))
