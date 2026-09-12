@@ -39,6 +39,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }
   const [isHovered, setIsHovered] = useState(false);
   const [isMobileActive, setIsMobileActive] = useState(false);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
   const projectStarDoodles = [DOODLES.WobbleStar, DOODLES.BurstStar, DOODLES.SparkleStar, DOODLES.Star];
   const StarIcon = projectStarDoodles[idx % projectStarDoodles.length];
 
@@ -56,6 +59,18 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }
 
     return () => clearInterval(timer);
   }, [isPlaying, images.length]);
+
+  // GSAP Smooth Slide Animation on Image Change
+  useEffect(() => {
+    if (trackRef.current) {
+      gsap.to(trackRef.current, {
+        xPercent: -currentImageIndex * 100,
+        duration: 0.6,
+        ease: 'power3.out',
+        overwrite: 'auto'
+      });
+    }
+  }, [currentImageIndex]);
 
   const handleCardClick = (e: React.MouseEvent) => {
     // If click originated from interactive elements (buttons, links), don't toggle mobile slideshow
@@ -95,22 +110,22 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }
           </span>
         </div>
 
-        {/* Image Preview Column with Active Slideshow */}
+        {/* Image Preview Column with GSAP Slide Effect */}
         <div className="lg:col-span-5 w-full flex flex-col justify-center">
-          <div className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none">
-            <AnimatePresence mode="wait">
-              <motion.img 
-                key={images[currentImageIndex]}
-                src={images[currentImageIndex]} 
-                alt={`${project.name} preview ${currentImageIndex + 1}`}
-                initial={{ opacity: 0.8 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0.8 }}
-                transition={{ duration: 0.3 }}
-                className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
-            </AnimatePresence>
+          <div ref={containerRef} className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none">
+            {/* GSAP Sliding Track */}
+            <div ref={trackRef} className="flex h-full w-full">
+              {images.map((imgSrc, imgIdx) => (
+                <div key={imgIdx} className="w-full h-full min-w-full shrink-0 overflow-hidden">
+                  <img 
+                    src={imgSrc} 
+                    alt={`${project.name} preview ${imgIdx + 1}`}
+                    className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105 transform-gpu"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              ))}
+            </div>
 
             <div className="absolute top-3 left-3 bg-zinc-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full backdrop-blur-sm flex items-center gap-1.5 z-10">
               <StarIcon className="w-3.5 h-3.5 text-zinc-300" />
