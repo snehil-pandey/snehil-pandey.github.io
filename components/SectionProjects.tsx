@@ -130,24 +130,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
   // Determine grid column spans based on layoutVariant
   const isHeroLayout = layoutVariant === 'hero';
-  const isWideLayout = layoutVariant === 'wide';
-  const isCompactLayout = layoutVariant === 'compact';
 
-  const imageColSpan = isHeroLayout 
-    ? 'lg:col-span-7' 
-    : isWideLayout 
-    ? 'lg:col-span-7' 
-    : isCompactLayout 
-    ? 'lg:col-span-12' 
-    : 'lg:col-span-5';
-
-  const detailsColSpan = isHeroLayout 
-    ? 'lg:col-span-5' 
-    : isWideLayout 
-    ? 'lg:col-span-5' 
-    : isCompactLayout 
-    ? 'lg:col-span-12' 
-    : 'lg:col-span-7';
+  // For all cards after the 1st hero card (e.g. Park Here and Root Analyser),
+  // they display as equal 6-col width (equal width & height) with stacked preview & details.
+  const imageColSpan = isHeroLayout ? 'lg:col-span-7' : 'col-span-12';
+  const detailsColSpan = isHeroLayout ? 'lg:col-span-5' : 'col-span-12';
 
   return (
     <motion.div
@@ -159,26 +146,22 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       }}
       exit={{ height: 0, opacity: 0, marginTop: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`pt-4 overflow-hidden ${
+      className={`pt-4 overflow-hidden flex flex-col ${
         isHeroLayout 
           ? 'col-span-12' 
-          : isWideLayout 
-          ? 'col-span-12 lg:col-span-7' 
-          : isCompactLayout 
-          ? 'col-span-12 lg:col-span-5' 
-          : 'col-span-12'
+          : 'col-span-12 lg:col-span-6'
       }`}
     >
       <div 
         onClick={handleCardClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 md:gap-10 items-center relative cursor-pointer h-full ${
+        className={`group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl shadow-xs hover:shadow-md grid grid-cols-1 ${
+          isHeroLayout ? 'lg:grid-cols-12' : 'grid-cols-1'
+        } gap-6 sm:gap-8 md:gap-10 items-stretch relative cursor-pointer h-full ${
           isHeroLayout 
             ? 'p-6 sm:p-8 md:p-12 border-zinc-300' 
-            : isCompactLayout 
-            ? 'p-6 sm:p-7' 
-            : 'p-6 sm:p-8 md:p-10'
+            : 'p-6 sm:p-8 flex flex-col justify-between'
         }`}
       >
         {/* Doodle Pin Accent */}
@@ -471,7 +454,9 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
       stack: ["React", "TypeScript", "Recharts", "Vite", "TailwindCSS"],
       image: "/projects/root-analyser/preview.png",
       snapshots: [
-        "/projects/root-analyser/preview.png"
+        "/projects/root-analyser/preview.png",
+        "/projects/root-analyser/snap_1.jpg",
+        "/projects/root-analyser/snap_2.jpg"
       ],
       projectUrl: "https://root-analyser.vercel.app/",
       repoLink: "https://github.com/snehil-pandey/root-analyser",
