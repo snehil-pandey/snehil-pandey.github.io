@@ -286,15 +286,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
 
             {project.statusBadge ? (
               <div 
-                className="group/badge relative px-4 py-2 bg-amber-50 text-amber-800 border border-dashed border-amber-300/80 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 z-10 select-none cursor-default"
+                className="group/badge relative px-4 py-2 bg-zinc-100 text-zinc-700 border border-dashed border-zinc-300 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 z-10 select-none cursor-default"
                 title={project.statusHoverText || "Public app will be available soon"}
               >
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 animate-pulse shrink-0" />
                 <span className="transition-all duration-300">
-                  <span className="group-hover/badge:hidden inline">
+                  <span className="group-hover/badge:hidden inline text-zinc-600">
                     {project.statusBadge}
                   </span>
-                  <span className="hidden group-hover/badge:inline text-amber-900 font-semibold">
+                  <span className="hidden group-hover/badge:inline text-zinc-900 font-medium">
                     {project.statusHoverText || "Public app will be available soon"}
                   </span>
                 </span>
