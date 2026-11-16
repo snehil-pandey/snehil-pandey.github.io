@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DOODLES } from '../constants';
 import { WritingLink } from '../writingLinks';
+import ProjectGalleryModal from './ProjectGalleryModal';
 
 export interface FeaturedProject {
   id: string;
@@ -28,9 +29,10 @@ interface ProjectCardProps {
   project: FeaturedProject;
   idx: number;
   onOpenProject: (project: WritingLink) => void;
+  onOpenGallery?: (images: string[], initialIndex: number, projectName: string) => void;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, onOpenGallery }) => {
   const images = (project.snapshots && project.snapshots.length > 0)
     ? project.snapshots
     : [project.image];
@@ -55,7 +57,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }
 
     const timer = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }, 1500);
+    }, 1800);
 
     return () => clearInterval(timer);
   }, [isPlaying, images.length]);
@@ -73,14 +75,32 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }
   }, [currentImageIndex]);
 
   const handleCardClick = (e: React.MouseEvent) => {
-    // If click originated from interactive elements (buttons, links), don't toggle mobile slideshow
-    if ((e.target as HTMLElement).closest('button, a')) {
+    // If click originated from interactive elements (buttons, links, or image container), don't toggle mobile slideshow
+    if ((e.target as HTMLElement).closest('button, a, [data-prevent-card-toggle]')) {
       return;
     }
 
     // Toggle active slideshow mode for mobile / touch devices
     if ('ontouchstart' in window || window.matchMedia('(pointer: coarse)').matches) {
       setIsMobileActive((prev) => !prev);
+    }
+  };
+
+  const handleImageClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    // Condition: Open gallery ONLY for laptop or tablet (min-width: 768px), not mobile phones
+    // Regardless of landscape or portrait orientation on phones.
+    const isMobileDevice = window.matchMedia('(max-width: 767px)').matches;
+    if (isMobileDevice) {
+      // On mobile, just toggle timed slideshow playback on tap
+      setIsMobileActive((prev) => !prev);
+      return;
+    }
+
+    // On laptop or tablet, open the manual gallery modal
+    if (onOpenGallery) {
+      onOpenGallery(images, currentImageIndex, project.name);
     }
   };
 
@@ -112,7 +132,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }
 
         {/* Image Preview Column with GSAP Slide Effect */}
         <div className="lg:col-span-5 w-full flex flex-col justify-center">
-          <div ref={containerRef} className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none">
+          <div 
+            ref={containerRef} 
+            data-prevent-card-toggle="true"
+            onClick={handleImageClick}
+            className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none cursor-pointer group/image transition-all hover:border-zinc-400"
+            title="Click to view full gallery (Laptop & Tablet only)"
+          >
             {/* GSAP Sliding Track */}
             <div ref={trackRef} className="flex h-full w-full">
               {images.map((imgSrc, imgIdx) => (
@@ -130,6 +156,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject }
             <div className="absolute top-3 left-3 bg-zinc-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full backdrop-blur-sm flex items-center gap-1.5 z-10">
               <StarIcon className="w-3.5 h-3.5 text-zinc-300" />
               <span>{isPlaying ? `Snap ${currentImageIndex + 1} / ${images.length}` : `${images.length} Snaps`}</span>
+            </div>
+
+            {/* Click to expand badge on hover for tablet/desktop */}
+            <div className="hidden md:flex absolute top-3 right-3 bg-zinc-900/70 hover:bg-zinc-900 text-white text-[9px] uppercase tracking-wider font-mono px-2.5 py-1 rounded-full backdrop-blur-sm items-center gap-1 opacity-0 group-hover/image:opacity-100 transition-opacity z-10 border border-white/20">
+              <span>View Gallery</span>
             </div>
 
             {/* Slideshow Progress Bar & Dots - Only visible during active slideshow */}
@@ -298,24 +329,27 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
     {
       id: "hisab-pro",
       name: "HisabPro",
-      tagline: "Offline-first ERP & POS for Small Retail Businesses",
-      problem: "Small retail shops need fast GST invoicing, stock tracking, and supplier billing without expensive cloud software or constant internet.",
+      tagline: "Offline-First Enterprise ERP & POS Desktop Engine",
+      problem: "Small-to-medium retail and wholesale merchants require instantaneous point-of-sale checkout, GST-compliant invoicing, and inventory tracking without cloud reliance, subscription costs, or internet latency.",
       built: [
-        "GST-compliant instant PDF invoicing & custom receipt layout designer",
-        "Offline-first SQLite local engine with zero checkout latency",
-        "Real-time inventory stock alerts & purchase history logs",
-        "Engineered for low-end hardware & touch POS terminals"
+        "Offline-first SQLite local engine running in WAL mode with <15ms atomic commits",
+        "Authoritative 28-precision fixed Decimal financial engine for zero tax & discount rounding errors",
+        "Statutory Indian GST compliance engine generating automated GSTR-1, GSTR-3B, & HSN registers",
+        "Declarative JSON invoice designer with live preview and hardware thermal receipt spooling"
       ],
-      stack: ["Flutter", "FastAPI", "SQLite", "Python"],
-      image: "https://picsum.photos/seed/hisabpro1/800/500",
+      stack: ["Python", "PyQt6", "SQLite", "SQLAlchemy 2.0", "FastAPI"],
+      image: "/projects/hisab-pro/main.png",
       snapshots: [
-        "https://picsum.photos/seed/hisabpro1/800/500",
-        "https://picsum.photos/seed/hisabpro2/800/500",
-        "https://picsum.photos/seed/hisabpro3/800/500"
+        "/projects/hisab-pro/main.png",
+        "/projects/hisab-pro/checkout_invoice.gif",
+        "/projects/hisab-pro/inventory_management.gif",
+        "/projects/hisab-pro/money_ledger.gif",
+        "/projects/hisab-pro/invoice_designer.gif",
+        "/projects/hisab-pro/gst_report.gif"
       ],
-      projectUrl: "https://react.dev",
+      projectUrl: "https://github.com",
       repoLink: "https://github.com",
-      link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
+      link: "/docs/hisab-pro-architecture.md",
       isLiveAvail: true
     },
     {
@@ -418,6 +452,31 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
     setShowAllProjects(!showAllProjects);
   };
 
+  const [galleryState, setGalleryState] = useState<{
+    isOpen: boolean;
+    images: string[];
+    initialIndex: number;
+    projectName: string;
+  }>({
+    isOpen: false,
+    images: [],
+    initialIndex: 0,
+    projectName: ''
+  });
+
+  const handleOpenGallery = (images: string[], initialIndex: number, projectName: string) => {
+    setGalleryState({
+      isOpen: true,
+      images,
+      initialIndex,
+      projectName
+    });
+  };
+
+  const handleCloseGallery = () => {
+    setGalleryState((prev) => ({ ...prev, isOpen: false }));
+  };
+
   return (
     <section id="projects" ref={sectionRef} className="py-20 md:py-28 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 bg-[#fafafa] relative overflow-hidden scroll-mt-20">
       <div className="max-w-7xl mx-auto relative z-10">
@@ -443,6 +502,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                 project={project} 
                 idx={idx} 
                 onOpenProject={onOpenProject} 
+                onOpenGallery={handleOpenGallery}
               />
             ))}
           </AnimatePresence>
@@ -472,6 +532,15 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
 
       {/* Decorative Elements */}
       <DOODLES.DotCluster className="absolute top-1/2 -left-12 w-32 text-zinc-100 opacity-50 z-0" />
+
+      {/* Manual Sliding Image Gallery Modal (Desktop & Tablet only) */}
+      <ProjectGalleryModal
+        isOpen={galleryState.isOpen}
+        onClose={handleCloseGallery}
+        images={galleryState.images}
+        initialIndex={galleryState.initialIndex}
+        projectName={galleryState.projectName}
+      />
     </section>
   );
 };
