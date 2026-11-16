@@ -1,10 +1,10 @@
 # Engineering Portfolio & Systems Showcase — Production Specification & Architecture
 
-A digital engineering workspace built with mathematical rigor, structural intent, editorial craftsmanship, and human nuance. This project balances high-performance web systems with minimal designer aesthetics, avoiding decorative noise while demonstrating proof of implementation across accessibility, Core Web Vitals, security, resilience, and cognitive ergonomics.
+A digital engineering workspace built with mathematical rigor, structural intent, editorial craftsmanship, and operational proof. This project balances high-performance web systems with minimal designer aesthetics, avoiding decorative noise while demonstrating proof of implementation across accessibility, Core Web Vitals, security, supply-chain resilience, CI/CD release gates, and cognitive ergonomics.
 
 ---
 
-## 1. High-Level Application Architecture
+## 1. High-Level Multi-Tier Application Architecture
 
 ```mermaid
 graph TD
@@ -22,15 +22,15 @@ graph TD
     end
 
     subgraph Layer_Interaction ["3. Interaction & Kinetic Engine Layer"]
-        GSAPEngine[GSAP 3 Hardware Acceleration & Timelines]
-        MotionOrch[Framer Motion Declarative Mounts]
+        GSAPEngine[GSAP 3: Continuous Timelines & Slide Tracks]
+        MotionOrch[Framer Motion: Declarative Component Mount/Exit]
         Lifecycle[State & Lifecycle Management: Zero-Stale Caching]
-        Portals[Isolated React Portals: z-[999999] Top-Layer Overlays]
+        Portals[React Portals: Isolated Top-Layer Mounts]
     end
 
     subgraph Layer_Data ["4. Content & Data Pipeline Layer"]
-        ConfigContracts[Typed Project & Article Data Contracts]
-        MarkdownEngine[Dual-Pass Markdown Parser & KaTeX Engine]
+        SchemaValidation[Content Schema Validation: Zod / Strict Types]
+        MarkdownEngine[Dual-Pass Markdown Parser & Local KaTeX Engine]
         Sanitizer[Security Sanitizer & Safe Anchor Parser]
         MediaPipeline[Local Assets: WebP/PNG/GIF Optimized Payloads]
     end
@@ -42,17 +42,25 @@ graph TD
         AuditMatrix[E2E & Unit Test Matrices]
     end
 
+    subgraph Layer_Operations ["6. Production Operations & CI/CD Layer"]
+        CICD[Automated CI/CD Release Gates]
+        SupplyChain[Dependency Audits & Lockfile Integrity]
+        RUM[Real-User Monitoring & Privacy Telemetry]
+        Rollback[Zero-Downtime Rollback Strategies]
+    end
+
     Layer_Input --> Layer_Presentation
     Layer_Presentation --> Layer_Interaction
     Layer_Interaction --> Layer_Data
     Layer_Data --> Layer_Quality
+    Layer_Quality --> Layer_Operations
 ```
 
 ---
 
 ## 2. Accessibility Engineering (WCAG 2.2 AA Compliance)
 
-Accessibility is treated as an architectural invariant, not an afterthought.
+Accessibility is treated as an architectural invariant across mouse, keyboard, and touch interfaces:
 
 ### 2.1 Semantic Landmark Hierarchy & Focus Architecture
 - **Semantic Structure**: Proper use of `<header>`, `<main>`, `<nav>`, `<section>`, `<article>`, and modal dialog roles (`role="dialog"`, `aria-modal="true"`).
@@ -73,31 +81,37 @@ Accessibility is treated as an architectural invariant, not an afterthought.
 
 ### 3.1 Measurable Performance Budget & Targets
 
-| Metric | Target Budget | Engineering Strategy |
-| :--- | :--- | :--- |
-| **LCP (Largest Contentful Paint)** | $\le 2.5\text{s}$ (Target: $<1.2\text{s}$) | Hero image preloaded with `fetchpriority="high"`, selective responsive `srcset`. |
-| **INP (Interaction to Next Paint)** | $\le 200\text{ms}$ (Target: $<60\text{ms}$) | GSAP `requestAnimationFrame` transforms decoupled from React render loops. |
-| **CLS (Cumulative Layout Shift)** | $\le 0.1$ (Target: $0.00$) | Explicit `aspect-[16/10]` containers, reserved typography bounding boxes, zero layout bleed. |
-| **Initial JS Payload** | $\le 180\text{kB}$ (gzip) | Dynamic imports for heavy viewers (`MarkdownReader`, KaTeX math, Mermaid diagrams). |
-| **Frame Stability** | $\ge 58\text{ FPS}$ | Transforms isolated to `transform` and `opacity`, avoiding trigger reflows. |
+| Metric | Acceptance Threshold (CWV 75th %) | Aspirational Target | Engineering Strategy |
+| :--- | :--- | :--- | :--- |
+| **LCP (Largest Contentful Paint)** | $\le 2.5\text{s}$ | $< 1.2\text{s}$ | Hero image preloaded with `fetchpriority="high"`, selective responsive `srcset`. |
+| **INP (Interaction to Next Paint)** | $\le 200\text{ms}$ | $< 60\text{ms}$ | GSAP `requestAnimationFrame` transforms decoupled from React render loops. |
+| **CLS (Cumulative Layout Shift)** | $\le 0.1$ | $< 0.02$ | Explicit `aspect-[16/10]` containers, reserved typography bounding boxes, zero layout bleed. |
+| **Initial JS Payload** | $\le 200\text{kB}$ (gzip) | $< 150\text{kB}$ | Dynamic imports for heavy viewers (`MarkdownReader`, local KaTeX math, Mermaid diagrams). |
+| **Frame Stability** | $\ge 55\text{ FPS}$ | $60\text{ FPS}$ | Transforms isolated to `transform` and `opacity`, avoiding trigger reflows. |
 
 ### 3.2 Compositing Layers & Asset Optimization
 - **Measured Hardware Acceleration**: Prevents excessive GPU compositing layer overhead by applying `transform-gpu` only to animated inner slides, not whole document tree nodes.
 - **Font Subsetting**: Preloads essential Latin glyphs for `Instrument Serif` and `Inter`, preventing FOIT (Flash of Invisible Text) and layout snaps.
 - **Responsive Image Breakpoints**: Sourced in formats matching client DPI scaling with fallback placeholders.
+- **Animation Ownership Rule**:
+  - **GSAP**: Owns continuous timelines, scrub animations, and multi-frame sliding tracks.
+  - **Framer Motion**: Owns declarative component mount/exit transitions (`AnimatePresence`).
+  - *Invariant*: Neither library animates the same CSS property on the same element concurrently.
 
 ---
 
-## 4. Security, Content Sanitization & Data Integrity
+## 4. Security Threat Model, Content Sanitization & Data Integrity
 
-1. **Dynamic Markdown Sanitization**:
-   - Technical architecture files rendered via `react-markdown` pass through strict schema validators, stripping unverified scripts, `<iframe>` embeds, or untrusted handlers (`javascript:` links).
-2. **Hardened External Hyperlinks**:
-   - All outgoing URLs enforce `rel="noopener noreferrer"` with `target="_blank"`, mitigating reverse tab-nabbing vulnerabilities.
-3. **Zero Secrets in Client Bundles**:
-   - Zero private API keys, database connection strings, or cloud tokens exist in client distributions. Static assets are served via secure immutable endpoints.
-4. **Content Security Policy (CSP)**:
-   - Restricts script origins to local bundle hashes and explicitly whitelisted mathematical stylesheet domains (`katex.min.css`).
+### 4.1 Threat Model & Mitigation Matrix
+
+| Threat | Risk Level | Architectural Mitigation |
+| :--- | :--- | :--- |
+| **Stored XSS** | Critical | Dual-pass Markdown parser strips raw unverified HTML tags, `<iframe>`, and arbitrary `<script>` injections. |
+| **DOM-based XSS** | High | Strict URL scheme validation rejecting non-HTTP protocols (`javascript:`, `data:`). |
+| **Reverse Tab-nabbing** | Medium | Mandatory `rel="noopener noreferrer"` injected into all outgoing anchor tags. |
+| **Supply-Chain Attacks** | Critical | Strict npm lockfile integrity enforcement (`package-lock.json`), automated CVE scanning via `npm audit`. |
+| **Credential Exfiltration** | Critical | Zero runtime API keys or private tokens bundled; static client bundle audits. |
+| **Clickjacking** | Medium | Content Security Policy enforcing `frame-ancestors 'none'`. |
 
 ---
 
@@ -174,3 +188,51 @@ An information architecture audit ensuring non-assisted answers within 30 second
 3. **What real-world engineering problems did they solve?** $\to$ *Air-gapped transactions, zero round-trip checkout latencies, statutory tax splits.*
 4. **Where can their code/architecture be audited?** $\to$ *In-app architectural notes reader and repository links.*
 5. **How can they be contacted?** $\to$ *Direct, single-click footer communications.*
+
+---
+
+## 9. Production Operations, Deployment & Continuous Verification
+
+True engineering quality is proven at runtime through automated pipelines and resilient operations.
+
+```mermaid
+flowchart LR
+    A[Code Push / PR] --> B[Static Analysis: tsc + ESLint]
+    B --> C[Unit & Component Tests: Vitest]
+    C --> D[A11y & E2E: Playwright + axe]
+    D --> E[Vite Production Build & Budget Check]
+    E --> F[Lighthouse CI & CSP Verification]
+    F --> G[Atomic Preview / Production Release]
+    G --> H[Smoke Tests & Instant Rollback Gate]
+```
+
+### 9.1 CI/CD Pipeline & Automated Release Gates
+Every code push to feature branches and `main` must pass automated release gates:
+1. **Static Analysis & Type Verification**: `tsc --noEmit` verifies strict zero-error TypeScript contracts.
+2. **Unit & Logic Matrix**: Ensures conditional link hiding, status badges, and data schemas pass before bundling.
+3. **Automated Bundle Size Budget Gate**: Build fails if initial compressed bundle size exceeds $200\text{kB}$.
+4. **Automated Accessibility Gate**: Zero critical or serious axe-core violations permitted.
+5. **Atomic Production Deployment**: Static hosting on edge infrastructure with instant atomic rollback capability in under 30 seconds.
+
+### 9.2 Browser Support Matrix & Progressive Enhancement
+
+| Browser Engine | Support Scope | Verification Criteria |
+| :--- | :--- | :--- |
+| **Chromium (Chrome, Edge, Brave)** | Current & Previous Major | Verified with hardware-accelerated GSAP transforms and DevTools CWV traces. |
+| **Gecko (Firefox)** | Current & Previous Major | Custom scrollbar CSS fallbacks and SVG filter rendering verified. |
+| **WebKit (Safari macOS & iOS)** | Current & Previous Major (iOS 16+) | Dual overflow body-scroll locking and viewport dynamic unit (`100dvh`) validated. |
+
+- **Progressive Feature Detection**: Employs `window.matchMedia()` and `CSS.supports()` to selectively enhance interfaces rather than assuming browser capabilities based on viewport width alone.
+
+### 9.3 Observability, Real-User Monitoring (RUM) & Privacy
+- **Synthetic vs. Field Telemetry**:
+  - *Synthetic Monitoring*: Automated Lighthouse CI runs on staging environments.
+  - *Real-User Monitoring (RUM)*: Uses the lightweight `web-vitals` library to report real-world LCP, INP, and CLS percentiles from real user interactions.
+- **Privacy-First Architecture**: Zero cookies, zero personal fingerprinting, zero session recordings. RUM aggregates anonymous timing metrics only.
+
+### 9.4 Content Schema Validation (Build-Time Contract Invariants)
+All projects must satisfy structural schema contracts validated at compile time:
+- **Unique Project Identifiers**: Project `id` strings must be globally distinct.
+- **Gallery Invariant**: Projects with `enableGallery: true` must supply an array of valid snapshot URIs (`snapshots.length > 0`).
+- **Safe Protocol Invariant**: URLs must start strictly with `https://` or valid local absolute paths (`/docs/...`).
+- **Conditional Link Suppression**: Empty or omitted `repoLink` / `projectUrl` values automatically suppress their respective UI action elements, preventing dead buttons or broken links.
