@@ -19,6 +19,7 @@ export interface FeaturedProject {
   repoLink?: string;
   link: string; // for article modal or README
   isLiveAvail?: boolean;
+  statusBadge?: string;
 }
 
 interface SectionProjectsProps {
@@ -261,11 +262,16 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
               }}
               className="px-5 py-2.5 bg-zinc-900 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-800 transition-colors flex items-center gap-2 group/btn cursor-pointer z-10"
             >
-              <span>Read Architecture Case Study</span>
+              <span>Read Architectural Notes</span>
               <DOODLES.Wave className="w-8 h-2 text-zinc-400 transition-transform duration-300 group-hover/btn:translate-x-1 hidden sm:inline-block" />
             </button>
 
-            {project.projectUrl && (
+            {project.statusBadge ? (
+              <span className="px-4 py-2 bg-amber-50 text-amber-800 border border-dashed border-amber-300/80 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 z-10 select-none">
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                {project.statusBadge}
+              </span>
+            ) : project.projectUrl ? (
               <a
                 href={project.projectUrl}
                 target="_blank"
@@ -275,7 +281,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
               >
                 Live Demo ↗
               </a>
-            )}
+            ) : null}
 
             {project.repoLink && (
               <a
@@ -347,10 +353,11 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "/projects/hisab-pro/invoice_designer.gif",
         "/projects/hisab-pro/gst_report.gif"
       ],
-      projectUrl: "https://github.com",
+      projectUrl: "",
       repoLink: "https://github.com",
       link: "/docs/hisab-pro-architecture.md",
-      isLiveAvail: true
+      isLiveAvail: false,
+      statusBadge: "On-demand project · Public app will be available soon"
     },
     {
       id: "park-here",

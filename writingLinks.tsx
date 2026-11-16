@@ -22,12 +22,12 @@ export interface WritingLink {
 
 export const writingLinks: WritingLink[] = [
   {
-    image: "/projects/hisab-pro/main.png",
+    image: "https://picsum.photos/seed/journal1/800/600",
     date: "April 2024",
     name: "Why I Chose SQLite for an Offline Retail ERP",
     description: "An analysis of ACID compliance, zero-configuration local persistence, and background sync strategies for Kirana shop checkout systems.",
-    link: "/docs/hisab-pro-architecture.md",
-    repoLink: "https://github.com",
+    link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
+    repoLink: "https://github.com/facebook/react",
     isMD: true,
     isBunch: false,
     type: 'writing'

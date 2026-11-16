@@ -71,50 +71,51 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: 0.2 }}
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-zinc-950/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 md:p-10 select-none"
+        className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex flex-col justify-between items-center select-none"
+        style={{ margin: 0, padding: 0 }}
       >
-        {/* Top Bar Header */}
-        <div 
+        {/* Top Floating Bar Header */}
+        <header 
           onClick={(e) => e.stopPropagation()} 
-          className="absolute top-4 left-6 right-6 flex items-center justify-between text-white z-60"
+          className="w-full max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-white shrink-0 z-10"
         >
           <div className="flex items-center gap-3">
             <span className="serif text-xl sm:text-2xl font-normal text-zinc-100">
               {projectName}
             </span>
-            <span className="text-xs font-mono uppercase bg-zinc-800/80 px-2.5 py-1 rounded-full text-zinc-400 border border-zinc-700">
-              Gallery · {currentIndex + 1} / {images.length}
+            <span className="text-xs font-mono uppercase bg-zinc-800/90 px-3 py-1 rounded-full text-zinc-300 border border-zinc-700">
+              {currentIndex + 1} / {images.length}
             </span>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-colors border border-zinc-700 cursor-pointer shadow-lg"
+            className="p-2.5 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-all border border-zinc-700 cursor-pointer shadow-lg hover:scale-105"
             aria-label="Close Gallery"
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
+        </header>
 
-        {/* Gallery Content Area */}
+        {/* Center Main Stage Area */}
         <div 
           onClick={(e) => e.stopPropagation()} 
-          className="relative max-w-5xl w-full h-[75vh] flex flex-col items-center justify-center"
+          className="relative w-full max-w-6xl flex-1 flex items-center justify-center px-4 sm:px-8 py-2 min-h-0"
         >
-          {/* Main Image Slider with manual transition only */}
-          <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60 shadow-2xl">
+          {/* Main Visual Display */}
+          <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950/80 shadow-2xl">
             <AnimatePresence mode="wait">
               <motion.img
                 key={currentIndex}
                 src={images[currentIndex]}
                 alt={`${projectName} snapshot ${currentIndex + 1}`}
-                initial={{ opacity: 0.6, scale: 0.98 }}
+                initial={{ opacity: 0.7, scale: 0.99 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.6, scale: 0.98 }}
-                transition={{ duration: 0.25, ease: 'easeOut' }}
-                className="max-w-full max-h-full object-contain pointer-events-auto"
+                exit={{ opacity: 0.7, scale: 0.99 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className="w-full h-full object-contain pointer-events-auto"
               />
             </AnimatePresence>
 
@@ -125,7 +126,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
                   e.stopPropagation();
                   handlePrev();
                 }}
-                className="absolute left-4 p-3 rounded-full bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer shadow-xl z-20"
+                className="absolute left-4 p-3 rounded-full bg-zinc-900/85 hover:bg-zinc-800 text-white border border-zinc-700/80 backdrop-blur-sm transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20"
                 aria-label="Previous Snapshot"
               >
                 <ChevronLeft className="w-6 h-6" />
@@ -139,40 +140,43 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
                   e.stopPropagation();
                   handleNext();
                 }}
-                className="absolute right-4 p-3 rounded-full bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 backdrop-blur-sm transition-all hover:scale-105 cursor-pointer shadow-xl z-20"
+                className="absolute right-4 p-3 rounded-full bg-zinc-900/85 hover:bg-zinc-800 text-white border border-zinc-700/80 backdrop-blur-sm transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20"
                 aria-label="Next Snapshot"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
             )}
           </div>
-
-          {/* Bottom Thumbnail Strip for manual jump */}
-          {images.length > 1 && (
-            <div className="mt-4 flex items-center justify-center gap-2 overflow-x-auto max-w-full py-1 px-2">
-              {images.map((imgSrc, idx) => (
-                <button
-                  key={idx}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setCurrentIndex(idx);
-                  }}
-                  className={`relative shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-                    idx === currentIndex
-                      ? 'border-white scale-105 shadow-md'
-                      : 'border-zinc-700/80 opacity-50 hover:opacity-100 hover:border-zinc-500'
-                  }`}
-                >
-                  <img
-                    src={imgSrc}
-                    alt={`Thumbnail ${idx + 1}`}
-                    className="w-16 h-11 sm:w-20 sm:h-14 object-cover"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
+
+        {/* Bottom Thumbnail Dock */}
+        {images.length > 1 && (
+          <footer 
+            onClick={(e) => e.stopPropagation()} 
+            className="w-full max-w-4xl mx-auto px-4 py-3 shrink-0 flex items-center justify-center gap-2.5 overflow-x-auto z-10"
+          >
+            {images.map((imgSrc, idx) => (
+              <button
+                key={idx}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCurrentIndex(idx);
+                }}
+                className={`relative shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
+                  idx === currentIndex
+                    ? 'border-white scale-105 shadow-xl ring-2 ring-white/30'
+                    : 'border-zinc-800 opacity-40 hover:opacity-100 hover:border-zinc-500'
+                }`}
+              >
+                <img
+                  src={imgSrc}
+                  alt={`Thumbnail ${idx + 1}`}
+                  className="w-16 h-10 sm:w-20 sm:h-12 object-cover"
+                />
+              </button>
+            ))}
+          </footer>
+        )}
       </motion.div>
     </AnimatePresence>
   );
