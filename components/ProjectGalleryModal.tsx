@@ -22,6 +22,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [mounted, setMounted] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -60,24 +61,40 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, handlePrev, handleNext, onClose]);
 
-  // Touch swipe support for tablets/laptops with touchscreens
+  // Touch gesture support: distinguishes horizontal swipe from vertical scroll/diagonal gestures, supports touch cancellation
   const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length > 1) {
+      // Ignore multi-touch gestures (pinch-zoom, multi-finger taps)
+      touchStartXRef.current = null;
+      touchStartYRef.current = null;
+      return;
+    }
     touchStartXRef.current = e.touches[0].clientX;
+    touchStartYRef.current = e.touches[0].clientY;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartXRef.current === null) return;
+    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
     const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartXRef.current - touchEndX;
+    const touchEndY = e.changedTouches[0].clientY;
+    const deltaX = touchStartXRef.current - touchEndX;
+    const deltaY = touchStartYRef.current - touchEndY;
 
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) {
+    // Enforce horizontal intent: horizontal delta must exceed vertical delta and pass threshold (50px)
+    if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+      if (deltaX > 0) {
         handleNext();
       } else {
         handlePrev();
       }
     }
     touchStartXRef.current = null;
+    touchStartYRef.current = null;
+  };
+
+  const handleTouchCancel = () => {
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
   };
 
   // Lock scroll completely on body & html when open
@@ -154,6 +171,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
           onClick={(e) => e.stopPropagation()} 
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchCancel}
           className="relative w-full max-w-6xl flex-1 flex items-center justify-center px-4 sm:px-8 py-2 min-h-0"
         >
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950/80 shadow-2xl">
