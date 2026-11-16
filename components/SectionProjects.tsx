@@ -20,6 +20,7 @@ export interface FeaturedProject {
   link: string; // for article modal or README
   isLiveAvail?: boolean;
   statusBadge?: string;
+  statusHoverText?: string;
 }
 
 interface SectionProjectsProps {
@@ -267,10 +268,20 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
             </button>
 
             {project.statusBadge ? (
-              <span className="px-4 py-2 bg-amber-50 text-amber-800 border border-dashed border-amber-300/80 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 z-10 select-none">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                {project.statusBadge}
-              </span>
+              <div 
+                className="group/badge relative px-4 py-2 bg-amber-50 text-amber-800 border border-dashed border-amber-300/80 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 z-10 select-none cursor-default"
+                title={project.statusHoverText || "Public app will be available soon"}
+              >
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                <span className="transition-all duration-300">
+                  <span className="group-hover/badge:hidden inline">
+                    {project.statusBadge}
+                  </span>
+                  <span className="hidden group-hover/badge:inline text-amber-900 font-semibold">
+                    {project.statusHoverText || "Public app will be available soon"}
+                  </span>
+                </span>
+              </div>
             ) : project.projectUrl ? (
               <a
                 href={project.projectUrl}
@@ -355,7 +366,8 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
       ],
       link: "/docs/hisab-pro-architecture.md",
       isLiveAvail: false,
-      statusBadge: "On-demand project · Public app will be available soon"
+      statusBadge: "On-demand project",
+      statusHoverText: "Public app will be available soon"
     },
     {
       id: "park-here",
