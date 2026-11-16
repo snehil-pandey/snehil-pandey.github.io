@@ -433,26 +433,29 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
       statusHoverText: "Public app will be available soon"
     },
     {
-      id: "vyxen",
-      name: "Vyxen Live Engine",
-      tagline: "Adaptive Scene Recreation Wallpaper Engine",
-      problem: "Standard wallpaper engines consume excessive GPU power through unoptimized continuous 3D renders or generic particle overlays without analyzing the underlying artwork.",
+      id: "park-here",
+      name: "Park Here",
+      tagline: "Smart Parking Occupancy & Routing System",
+      problem: "Drivers in congested institutional and urban campuses circle endlessly for open slots without real-time sensor occupancy maps, space reservation, or live navigation.",
       built: [
-        "Local image analyzer extracting subject-aware depth layers and scene motifs",
-        "Tauri desktop shell with asynchronous Rust background analyzer & TypeScript frontend",
-        "Zero-cloud offline architecture caching mapping JSON and motif atlases locally",
-        "Optimized resource manager halting playback when applications run full-screen"
+        "Distributed IoT camera & hardware sensor occupancy detection with sub-100ms sync",
+        "Interactive live spot routing engine with geospatial maps and automatic bay reservations",
+        "Cross-platform Flutter application with real-time Firebase & local offline fallback cache",
+        "Automated gate ticketing with time-elapsed fare calculations and QR pass generation"
       ],
-      stack: ["Rust", "Tauri", "TypeScript", "Vite", "SQLite"],
-      image: "/projects/vyxen/vyxen_architecture.png",
+      stack: ["Flutter", "Dart", "Python", "OpenCV", "Firebase", "FastAPI"],
+      image: "/projects/park-here/stream_overview.jpg",
       snapshots: [
-        "/projects/vyxen/vyxen_architecture.png",
-        "/projects/vyxen/icon.png"
+        "/projects/park-here/stream_overview.jpg",
+        "/projects/park-here/occupancy_flow_1.jpg",
+        "/projects/park-here/occupancy_flow_2.jpg",
+        "/projects/park-here/hardware_sensor_setup.png"
       ],
-      link: "/docs/vyxen-architecture.md",
+      link: "/docs/park-here-architecture.md",
+      repoLink: "https://github.com/snehil-pandey",
       isLiveAvail: false,
-      statusBadge: "In Development",
-      statusHoverText: "In-app preview renderer active"
+      statusBadge: "Verified System",
+      statusHoverText: "Full engineering report available"
     },
     {
       id: "root-analyser",
@@ -471,8 +474,31 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "/projects/root-analyser/preview.png"
       ],
       projectUrl: "https://root-analyser.vercel.app/",
+      repoLink: "https://github.com/snehil-pandey/root-analyser",
       link: "/docs/root-analyser-doc.md",
       isLiveAvail: true
+    },
+    {
+      id: "md-renderer",
+      name: "Declarative MD Engine",
+      tagline: "Dynamic Theme-Driven Markdown Reader Service",
+      problem: "Technical writers and storytellers need a zero-bundle markdown rendering pipeline that converts raw text into themed, interactive reading layouts with KaTeX, Mermaid, and custom typographic schemas.",
+      built: [
+        "Custom JSON-driven theme engine (poem, story, scientific-doc, ancient-script)",
+        "Unified server-side and client-side AST pipeline supporting GFM and mathematical syntax",
+        "Dynamic layout generation with zero client overhead and hot-reload theme switching",
+        "Integrated diagram compiler for automated Mermaid flowchart & sequence generation"
+      ],
+      stack: ["Node.js", "Express", "Markdown-it", "Highlight.js", "KaTeX"],
+      image: "/projects/hisab-pro/invoice_designer.gif",
+      snapshots: [
+        "/projects/hisab-pro/invoice_designer.gif",
+        "/projects/hisab-pro/main.png",
+        "/projects/hisab-pro/checkout_invoice.gif"
+      ],
+      link: "/docs/md-renderer-doc.md",
+      repoLink: "https://github.com/snehil-pandey",
+      isLiveAvail: false
     },
     {
       id: "thermal-print-engine",
