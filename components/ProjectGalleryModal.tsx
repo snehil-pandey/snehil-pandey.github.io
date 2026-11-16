@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface ProjectGalleryModalProps {
+export interface ProjectGalleryModalProps {
   isOpen: boolean;
   onClose: () => void;
   images: string[];
@@ -18,13 +18,16 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
   initialIndex = 0,
   projectName
 }) => {
+  // Always reset directly from initialIndex without caching previous slide
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [mounted, setMounted] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  // When modal opens or initialIndex changes, always force to initialIndex (no sticky cache)
   useEffect(() => {
     if (isOpen) {
       setCurrentIndex(initialIndex);
@@ -39,7 +42,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
     setCurrentIndex((prev) => (prev + 1) % images.length);
   }, [images.length]);
 
-  // Keyboard navigation (arrows + Escape)
+  // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return;
 
@@ -57,18 +60,45 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, handlePrev, handleNext, onClose]);
 
-  // Lock scroll completely when modal is open
+  // Touch swipe support for tablets/laptops with touchscreens
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchStartXRef.current - touchEndX;
+
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+    touchStartXRef.current = null;
+  };
+
+  // Lock scroll completely on body & html when open
   useEffect(() => {
     if (isOpen) {
-      const originalOverflow = document.body.style.overflow;
+      const prevBodyOverflow = document.body.style.overflow;
+      const prevHtmlOverflow = document.documentElement.style.overflow;
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+
       return () => {
-        document.body.style.overflow = originalOverflow;
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
       };
     }
   }, [isOpen]);
 
   if (!mounted || !isOpen || images.length === 0) return null;
+
+  // Safe index clamping
+  const activeIndex = Math.min(Math.max(0, currentIndex), images.length - 1);
 
   const modalContent = (
     <AnimatePresence>
@@ -79,10 +109,20 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
         onClick={onClose}
-        className="fixed inset-0 top-0 left-0 right-0 bottom-0 w-screen h-screen z-[999999] bg-black/95 backdrop-blur-md flex flex-col justify-between items-center select-none"
-        style={{ margin: 0, padding: 0 }}
+        className="fixed inset-0 z-[999999] bg-black/95 backdrop-blur-md flex flex-col justify-between items-center select-none"
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          width: '100vw',
+          height: '100vh',
+          margin: 0,
+          padding: 0
+        }}
       >
-        {/* Top Floating Bar Header */}
+        {/* Top Header Bar */}
         <header 
           onClick={(e) => e.stopPropagation()} 
           className="w-full max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-white shrink-0 z-[1000000]"
@@ -92,7 +132,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
               {projectName}
             </span>
             <span className="text-xs font-mono uppercase bg-zinc-800/90 px-3 py-1 rounded-full text-zinc-300 border border-zinc-700">
-              {currentIndex + 1} / {images.length}
+              {activeIndex + 1} / {images.length}
             </span>
           </div>
 
@@ -109,27 +149,28 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
           </button>
         </header>
 
-        {/* Center Main Stage Area */}
+        {/* Center Viewing Stage */}
         <div 
           onClick={(e) => e.stopPropagation()} 
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           className="relative w-full max-w-6xl flex-1 flex items-center justify-center px-4 sm:px-8 py-2 min-h-0"
         >
-          {/* Main Visual Display */}
           <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950/80 shadow-2xl">
             <AnimatePresence mode="wait">
               <motion.img
-                key={currentIndex}
-                src={images[currentIndex]}
-                alt={`${projectName} snapshot ${currentIndex + 1}`}
-                initial={{ opacity: 0.7, scale: 0.99 }}
+                key={activeIndex}
+                src={images[activeIndex]}
+                alt={`${projectName} snapshot ${activeIndex + 1}`}
+                initial={{ opacity: 0.6, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.7, scale: 0.99 }}
+                exit={{ opacity: 0.6, scale: 0.98 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
                 className="w-full h-full object-contain pointer-events-auto"
               />
             </AnimatePresence>
 
-            {/* Left Prev Arrow Button */}
+            {/* Left Previous Button */}
             {images.length > 1 && (
               <button
                 onClick={(e) => {
@@ -143,7 +184,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
               </button>
             )}
 
-            {/* Right Next Arrow Button */}
+            {/* Right Next Button */}
             {images.length > 1 && (
               <button
                 onClick={(e) => {
@@ -159,7 +200,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
           </div>
         </div>
 
-        {/* Bottom Thumbnail Dock */}
+        {/* Bottom Thumbnail Strip */}
         {images.length > 1 && (
           <footer 
             onClick={(e) => e.stopPropagation()} 
@@ -173,7 +214,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
                   setCurrentIndex(idx);
                 }}
                 className={`relative shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-                  idx === currentIndex
+                  idx === activeIndex
                     ? 'border-white scale-105 shadow-xl ring-2 ring-white/30'
                     : 'border-zinc-800 opacity-40 hover:opacity-100 hover:border-zinc-500'
                 }`}

@@ -21,6 +21,9 @@ export interface FeaturedProject {
   isLiveAvail?: boolean;
   statusBadge?: string;
   statusHoverText?: string;
+  primaryActionLabel?: string;
+  slideshowIntervalMs?: number;
+  enableGallery?: boolean;
 }
 
 interface SectionProjectsProps {
@@ -50,6 +53,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
   const StarIcon = projectStarDoodles[idx % projectStarDoodles.length];
 
   const isPlaying = (isHovered || isMobileActive) && images.length > 1;
+  const slideDuration = project.slideshowIntervalMs ?? 1800;
+  const isGalleryEnabled = project.enableGallery !== false;
 
   useEffect(() => {
     if (!isPlaying) {
@@ -59,10 +64,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
 
     const timer = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }, 1800);
+    }, slideDuration);
 
     return () => clearInterval(timer);
-  }, [isPlaying, images.length]);
+  }, [isPlaying, images.length, slideDuration]);
 
   // GSAP Smooth Slide Animation on Image Change
   useEffect(() => {
@@ -91,6 +96,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
   const handleImageClick = (e: React.MouseEvent) => {
     e.stopPropagation();
 
+    // If gallery is disabled for this project, just toggle mobile slideshow if touch
+    if (!isGalleryEnabled) {
+      if ('ontouchstart' in window || window.matchMedia('(pointer: coarse)').matches) {
+        setIsMobileActive((prev) => !prev);
+      }
+      return;
+    }
+
     // Condition: Open gallery ONLY for laptop or tablet (min-width: 768px), not mobile phones
     // Regardless of landscape or portrait orientation on phones.
     const isMobileDevice = window.matchMedia('(max-width: 767px)').matches;
@@ -100,7 +113,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
       return;
     }
 
-    // On laptop or tablet, open the manual gallery modal
+    // On laptop or tablet, open the manual gallery modal without caching previous slides
     if (onOpenGallery) {
       onOpenGallery(images, currentImageIndex, project.name);
     }
@@ -138,8 +151,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
             ref={containerRef} 
             data-prevent-card-toggle="true"
             onClick={handleImageClick}
-            className="relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none cursor-pointer group/image transition-all hover:border-zinc-400"
-            title="Click to view full gallery (Laptop & Tablet only)"
+            className={`relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none ${
+              isGalleryEnabled ? 'cursor-pointer group/image transition-all hover:border-zinc-400' : ''
+            }`}
+            title={isGalleryEnabled ? "Click to view full gallery (Laptop & Tablet only)" : undefined}
           >
             {/* GSAP Sliding Track */}
             <div ref={trackRef} className="flex h-full w-full">
@@ -161,9 +176,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
             </div>
 
             {/* Click to expand badge on hover for tablet/desktop */}
-            <div className="hidden md:flex absolute top-3 right-3 bg-zinc-900/70 hover:bg-zinc-900 text-white text-[9px] uppercase tracking-wider font-mono px-2.5 py-1 rounded-full backdrop-blur-sm items-center gap-1 opacity-0 group-hover/image:opacity-100 transition-opacity z-10 border border-white/20">
-              <span>View Gallery</span>
-            </div>
+            {isGalleryEnabled && images.length > 1 && (
+              <div className="hidden md:flex absolute top-3 right-3 bg-zinc-900/70 hover:bg-zinc-900 text-white text-[9px] uppercase tracking-wider font-mono px-2.5 py-1 rounded-full backdrop-blur-sm items-center gap-1 opacity-0 group-hover/image:opacity-100 transition-opacity z-10 border border-white/20">
+                <span>View Gallery</span>
+              </div>
+            )}
 
             {/* Slideshow Progress Bar & Dots - Only visible during active slideshow */}
             {isPlaying && images.length > 1 && (
@@ -263,7 +280,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
               }}
               className="px-5 py-2.5 bg-zinc-900 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-800 transition-colors flex items-center gap-2 group/btn cursor-pointer z-10"
             >
-              <span>Read Architectural Notes</span>
+              <span>{project.primaryActionLabel || "Read Architectural Notes"}</span>
               <DOODLES.Wave className="w-8 h-2 text-zinc-400 transition-transform duration-300 group-hover/btn:translate-x-1 hidden sm:inline-block" />
             </button>
 
