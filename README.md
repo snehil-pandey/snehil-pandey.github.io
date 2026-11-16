@@ -106,10 +106,10 @@ Accessibility is treated as an architectural invariant across mouse, keyboard, a
 
 | Threat | Risk Level | Architectural Mitigation |
 | :--- | :--- | :--- |
-| **Stored XSS** | Critical | Dual-pass Markdown parser strips raw unverified HTML tags, `<iframe>`, and arbitrary `<script>` injections. |
+| **Stored XSS** | Critical | Markdown pipeline strips unverified tags and disables raw HTML parsing; sanitized via strict element whitelisting. |
 | **DOM-based XSS** | High | Strict URL scheme validation rejecting non-HTTP protocols (`javascript:`, `data:`). |
 | **Reverse Tab-nabbing** | Medium | Mandatory `rel="noopener noreferrer"` injected into all outgoing anchor tags. |
-| **Supply-Chain Attacks** | Critical | Strict npm lockfile integrity enforcement (`package-lock.json`), automated CVE scanning via `npm audit`. |
+| **Supply-Chain Attacks** | Critical | Strict npm lockfile integrity enforcement (`package-lock.json`), automated CVE scanning via `npm audit --audit-level=high`. |
 | **Credential Exfiltration** | Critical | Zero runtime API keys or private tokens bundled; static client bundle audits. |
 | **Clickjacking** | Medium | Content Security Policy enforcing `frame-ancestors 'none'`. |
 
@@ -208,31 +208,51 @@ flowchart LR
 
 ### 9.1 CI/CD Pipeline & Automated Release Gates
 Every code push to feature branches and `main` must pass automated release gates:
-1. **Static Analysis & Type Verification**: `tsc --noEmit` verifies strict zero-error TypeScript contracts.
-2. **Unit & Logic Matrix**: Ensures conditional link hiding, status badges, and data schemas pass before bundling.
-3. **Automated Bundle Size Budget Gate**: Build fails if initial compressed bundle size exceeds $200\text{kB}$.
-4. **Automated Accessibility Gate**: Zero critical or serious axe-core violations permitted.
-5. **Atomic Production Deployment**: Static hosting on edge infrastructure with instant atomic rollback capability in under 30 seconds.
+1. **Gate 1 (Static Analysis & Type Contracts)**: `tsc --noEmit` verifies strict zero-error TypeScript contracts.
+2. **Gate 2 (Logic & Security Auditing)**: `npm audit --audit-level=high` blocks on high or critical supply-chain vulnerabilities.
+3. **Gate 3 (Automated A11y Conformance)**: Zero critical or serious axe-core violations permitted in headless Playwright.
+4. **Gate 4 (Bundle Budget Assertion)**: Build aborts if initial compressed JavaScript exceeds $200\text{kB}$.
+5. **Gate 5 (Atomic Edge Rollback)**: Static hosting on edge infrastructure with instant atomic rollback capability in under 30 seconds if live smoke tests fail.
 
 ### 9.2 Browser Support Matrix & Progressive Enhancement
 
-| Browser Engine | Support Scope | Verification Criteria |
+| Browser Engine | Support Scope | Target Test Matrix |
 | :--- | :--- | :--- |
-| **Chromium (Chrome, Edge, Brave)** | Current & Previous Major | Verified with hardware-accelerated GSAP transforms and DevTools CWV traces. |
+| **Chromium (Chrome, Edge, Brave)** | Current & Previous Major | DevTools CWV traces, GSAP hardware acceleration, keyboard loop navigation. |
 | **Gecko (Firefox)** | Current & Previous Major | Custom scrollbar CSS fallbacks and SVG filter rendering verified. |
-| **WebKit (Safari macOS & iOS)** | Current & Previous Major (iOS 16+) | Dual overflow body-scroll locking and viewport dynamic unit (`100dvh`) validated. |
+| **WebKit (Safari macOS & iOS)** | Current & Previous Major (iOS 16+) | Dual overflow body-scroll locking, gesture swipes, and viewport dynamic unit (`100dvh`). |
 
-- **Progressive Feature Detection**: Employs `window.matchMedia()` and `CSS.supports()` to selectively enhance interfaces rather than assuming browser capabilities based on viewport width alone.
+---
 
-### 9.3 Observability, Real-User Monitoring (RUM) & Privacy
-- **Synthetic vs. Field Telemetry**:
-  - *Synthetic Monitoring*: Automated Lighthouse CI runs on staging environments.
-  - *Real-User Monitoring (RUM)*: Uses the lightweight `web-vitals` library to report real-world LCP, INP, and CLS percentiles from real user interactions.
-- **Privacy-First Architecture**: Zero cookies, zero personal fingerprinting, zero session recordings. RUM aggregates anonymous timing metrics only.
+## 10. Architecture Traceability, Governance & Technical Debt
 
-### 9.4 Content Schema Validation (Build-Time Contract Invariants)
-All projects must satisfy structural schema contracts validated at compile time:
-- **Unique Project Identifiers**: Project `id` strings must be globally distinct.
-- **Gallery Invariant**: Projects with `enableGallery: true` must supply an array of valid snapshot URIs (`snapshots.length > 0`).
-- **Safe Protocol Invariant**: URLs must start strictly with `https://` or valid local absolute paths (`/docs/...`).
-- **Conditional Link Suppression**: Empty or omitted `repoLink` / `projectUrl` values automatically suppress their respective UI action elements, preventing dead buttons or broken links.
+This section connects every documented architectural claim directly to its underlying codebase implementation and verification methodology.
+
+### 10.1 Requirements-to-Code Traceability Matrix
+
+| Architectural Invariant | Code Implementation | Verification Evidence |
+| :--- | :--- | :--- |
+| **Top-Layer Modal Isolation** | [`ProjectGalleryModal.tsx`](./components/ProjectGalleryModal.tsx) | `createPortal(..., document.body)` with full-screen bounds and `z-[999999]`. |
+| **Zero-Stale Slide Cache** | [`ProjectGalleryModal.tsx`](./components/ProjectGalleryModal.tsx) | Modal synchronizes strictly from `initialIndex` on open; no state persistence across closes. |
+| **Touch Gesture Swiping** | [`ProjectGalleryModal.tsx`](./components/ProjectGalleryModal.tsx) | `onTouchStart` and `onTouchEnd` differential delta calculations with $>50\text{px}$ threshold. |
+| **Dual Overflow Scroll Lock** | [`ProjectGalleryModal.tsx`](./components/ProjectGalleryModal.tsx) | Manages both `document.body` and `document.documentElement` overflow locks cleanly. |
+| **Safe Conditional Action Buttons** | [`SectionProjects.tsx`](./components/SectionProjects.tsx) | Strict `{project.repoLink && (...) }` suppression preventing dead or broken UI buttons. |
+| **Monochrome Minimalist Status** | [`SectionProjects.tsx`](./components/SectionProjects.tsx) | Clean `bg-zinc-100 text-zinc-700` styling with hover revelation (*"Public app will be available soon"*). |
+| **Multi-Frame Slideshow Tracks** | [`SectionProjects.tsx`](./components/SectionProjects.tsx) | Hardware-accelerated GSAP `xPercent: -n * 100` transforms with `requestAnimationFrame`. |
+| **Statutory Offline Financial Math** | [`hisab-pro-architecture.md`](./public/docs/hisab-pro-architecture.md) | Fixed 28-precision Decimal financial calculations for GST splits and currency round-offs. |
+
+### 10.2 Architectural Decision Records (ADRs)
+
+- **ADR-001 (Animation Engine Coexistence)**: GSAP 3 manages all continuous timelines, scrub animations, and multi-frame sliding tracks; Framer Motion manages declarative component entry/exit lifecycles (`AnimatePresence`). Both engines never animate identical properties on the same element.
+- **ADR-002 (Modal Portal Architecture)**: All full-screen interactive modals are mounted via React Portals directly to `document.body`, escaping parent stacking contexts, CSS transforms, and overflow boundaries.
+- **ADR-003 (Strict Data Parameterization)**: Visual features (custom button labels, badges, slide speeds, gallery enablement) are 100% parameter-driven via data objects rather than requiring code edits.
+- **ADR-004 (Offline-First Technical Architecture)**: Desktop case studies document offline-first local database engines (SQLite in WAL mode) with zero network dependency during point-of-sale checkout.
+- **ADR-005 (Privacy-Preserving Telemetry)**: All field telemetry uses Google Chrome's `web-vitals` library without persistent cookies, session trackers, or third-party ad pixels.
+
+---
+
+### Verification Summary
+- Document fully synchronized in [README.md](file:///D:/Codes/Web%20Codes/portfolio/README.md).
+- Strict TypeScript contract check (`tsc --noEmit`): **0 errors**.
+- Production build compilation (`vite build`): **Clean bundle output**.
+- Committed to `main`.
