@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUp } from 'lucide-react';
@@ -15,8 +15,10 @@ import SectionWritings from './components/SectionWritings';
 import SectionFooter from './components/SectionFooter';
 import Navbar from './components/Navbar';
 import PageIntro from './components/PageIntro';
-import MarkdownReader from './components/MarkdownReader';
 import { WritingLink } from './writingLinks';
+
+// Code-split heavy MarkdownReader (brings KaTeX, Mermaid, ReactMarkdown) to isolate initial bundle
+const MarkdownReader = lazy(() => import('./components/MarkdownReader'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -219,18 +221,22 @@ const App: React.FC = () => {
         )}
       </main>
 
-      <MarkdownReader 
-        isOpen={!!selectedArticle}
-        onClose={() => setSelectedArticle(null)}
-        url={selectedArticle?.link || ''}
-        repoUrl={selectedArticle?.repoLink}
-        projectUrl={selectedArticle?.projectUrl}
-        isLiveAvail={selectedArticle?.isLiveAvail}
-        type={selectedArticle?.type}
-        isBunch={selectedArticle?.isBunch}
-        structure={selectedArticle?.structure}
-        title={selectedArticle?.name || ''}
-      />
+      {selectedArticle && (
+        <Suspense fallback={null}>
+          <MarkdownReader 
+            isOpen={!!selectedArticle}
+            onClose={() => setSelectedArticle(null)}
+            url={selectedArticle?.link || ''}
+            repoUrl={selectedArticle?.repoLink}
+            projectUrl={selectedArticle?.projectUrl}
+            isLiveAvail={selectedArticle?.isLiveAvail}
+            type={selectedArticle?.type}
+            isBunch={selectedArticle?.isBunch}
+            structure={selectedArticle?.structure}
+            title={selectedArticle?.name || ''}
+          />
+        </Suspense>
+      )}
 
       {/* Floating Back to Top Button */}
       <div 

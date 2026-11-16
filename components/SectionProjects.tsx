@@ -1,10 +1,12 @@
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react';
 import { gsap } from 'gsap';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DOODLES } from '../constants';
 import { WritingLink } from '../writingLinks';
-import ProjectGalleryModal from './ProjectGalleryModal';
+
+// Lazy-load modal to avoid mounting full-screen portal and gesture handlers in initial render
+const ProjectGalleryModal = lazy(() => import('./ProjectGalleryModal'));
 
 export interface FeaturedProject {
   id: string;
@@ -567,14 +569,18 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
       {/* Decorative Elements */}
       <DOODLES.DotCluster className="absolute top-1/2 -left-12 w-32 text-zinc-100 opacity-50 z-0" />
 
-      {/* Manual Sliding Image Gallery Modal (Desktop & Tablet only) */}
-      <ProjectGalleryModal
-        isOpen={galleryState.isOpen}
-        onClose={handleCloseGallery}
-        images={galleryState.images}
-        initialIndex={galleryState.initialIndex}
-        projectName={galleryState.projectName}
-      />
+      {/* Manual Sliding Image Gallery Modal (Desktop & Tablet only - lazy loaded on open) */}
+      {galleryState.isOpen && (
+        <Suspense fallback={null}>
+          <ProjectGalleryModal
+            isOpen={galleryState.isOpen}
+            onClose={handleCloseGallery}
+            images={galleryState.images}
+            initialIndex={galleryState.initialIndex}
+            projectName={galleryState.projectName}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };
