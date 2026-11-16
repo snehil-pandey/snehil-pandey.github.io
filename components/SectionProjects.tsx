@@ -35,11 +35,18 @@ interface SectionProjectsProps {
 interface ProjectCardProps {
   project: FeaturedProject;
   idx: number;
+  layoutVariant?: 'hero' | 'wide' | 'compact' | 'standard';
   onOpenProject: (project: WritingLink) => void;
   onOpenGallery?: (images: string[], initialIndex: number, projectName: string) => void;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, onOpenGallery }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({ 
+  project, 
+  idx, 
+  layoutVariant = 'standard',
+  onOpenProject, 
+  onOpenGallery 
+}) => {
   const images = (project.snapshots && project.snapshots.length > 0)
     ? project.snapshots
     : [project.image];
@@ -121,34 +128,69 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
     }
   };
 
+  // Determine grid column spans based on layoutVariant
+  const isHeroLayout = layoutVariant === 'hero';
+  const isWideLayout = layoutVariant === 'wide';
+  const isCompactLayout = layoutVariant === 'compact';
+
+  const imageColSpan = isHeroLayout 
+    ? 'lg:col-span-7' 
+    : isWideLayout 
+    ? 'lg:col-span-7' 
+    : isCompactLayout 
+    ? 'lg:col-span-12' 
+    : 'lg:col-span-5';
+
+  const detailsColSpan = isHeroLayout 
+    ? 'lg:col-span-5' 
+    : isWideLayout 
+    ? 'lg:col-span-5' 
+    : isCompactLayout 
+    ? 'lg:col-span-12' 
+    : 'lg:col-span-7';
+
   return (
     <motion.div
       initial={idx >= 3 ? { height: 0, opacity: 0, marginTop: 0 } : false}
       animate={{ 
         height: 'auto', 
         opacity: 1, 
-        marginTop: idx === 0 ? 0 : 48 
+        marginTop: 0 
       }}
       exit={{ height: 0, opacity: 0, marginTop: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="pt-4 overflow-hidden"
+      className={`pt-4 overflow-hidden ${
+        isHeroLayout 
+          ? 'col-span-12' 
+          : isWideLayout 
+          ? 'col-span-12 lg:col-span-7' 
+          : isCompactLayout 
+          ? 'col-span-12 lg:col-span-5' 
+          : 'col-span-12'
+      }`}
     >
       <div 
         onClick={handleCardClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl p-6 sm:p-8 md:p-10 shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center relative cursor-pointer"
+        className={`group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 md:gap-10 items-center relative cursor-pointer h-full ${
+          isHeroLayout 
+            ? 'p-6 sm:p-8 md:p-12 border-zinc-300' 
+            : isCompactLayout 
+            ? 'p-6 sm:p-7' 
+            : 'p-6 sm:p-8 md:p-10'
+        }`}
       >
         {/* Doodle Pin Accent */}
         <div className="absolute -top-3 left-8 sm:left-12 bg-white px-2 py-0.5 rounded-full border border-zinc-200 flex items-center gap-1.5 z-20">
           <DOODLES.Pin className="w-3.5 h-3.5 text-zinc-800" />
           <span className="text-[10px] font-mono uppercase text-zinc-500 font-bold tracking-widest">
-            CASE NO. 0{idx + 1}
+            {isHeroLayout ? 'PRIMARY SHOWCASE · 01' : `CASE NO. 0${idx + 1}`}
           </span>
         </div>
 
         {/* Image Preview Column with GSAP Slide Effect */}
-        <div className="lg:col-span-5 w-full flex flex-col justify-center">
+        <div className={`${imageColSpan} w-full flex flex-col justify-center`}>
           <div 
             ref={containerRef} 
             data-prevent-card-toggle="true"
@@ -165,6 +207,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
                   <img 
                     src={imgSrc} 
                     alt={`${project.name} preview ${imgIdx + 1}`}
+                    loading={idx === 0 && imgIdx === 0 ? "eager" : "lazy"}
+                    decoding="async"
                     className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105 transform-gpu"
                     referrerPolicy="no-referrer"
                   />
@@ -203,7 +247,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, idx, onOpenProject, 
         </div>
 
         {/* Details Column */}
-        <div className="lg:col-span-7 flex flex-col justify-between h-full">
+        <div className={`${detailsColSpan} flex flex-col justify-between h-full`}>
           <div>
             {/* Title & Tagline */}
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/60 pb-4 mb-4">
@@ -389,49 +433,45 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
       statusHoverText: "Public app will be available soon"
     },
     {
-      id: "park-here",
-      name: "Park Here",
-      tagline: "Real-Time Urban Smart Parking & Navigation System",
-      problem: "Drivers in congested cities waste fuel searching for open parking spots without real-time occupancy updates.",
+      id: "vyxen",
+      name: "Vyxen Live Engine",
+      tagline: "Adaptive Scene Recreation Wallpaper Engine",
+      problem: "Standard wallpaper engines consume excessive GPU power through unoptimized continuous 3D renders or generic particle overlays without analyzing the underlying artwork.",
       built: [
-        "Interactive live spot map with spatial index queries for sub-100ms searches",
-        "WebSocket streaming for instant occupancy updates upon check-in/out",
-        "Lightweight mobile interface optimized for low-spec devices & spotty 3G",
-        "Automated digital ticketing & time-elapsed fare calculator"
+        "Local image analyzer extracting subject-aware depth layers and scene motifs",
+        "Tauri desktop shell with asynchronous Rust background analyzer & TypeScript frontend",
+        "Zero-cloud offline architecture caching mapping JSON and motif atlases locally",
+        "Optimized resource manager halting playback when applications run full-screen"
       ],
-      stack: ["React", "Node.js", "FastAPI", "SQLite", "Google Maps API"],
-      image: "https://picsum.photos/seed/parkhere1/800/500",
+      stack: ["Rust", "Tauri", "TypeScript", "Vite", "SQLite"],
+      image: "/projects/vyxen/vyxen_architecture.png",
       snapshots: [
-        "https://picsum.photos/seed/parkhere1/800/500",
-        "https://picsum.photos/seed/parkhere2/800/500",
-        "https://picsum.photos/seed/parkhere3/800/500"
+        "/projects/vyxen/vyxen_architecture.png",
+        "/projects/vyxen/icon.png"
       ],
-      projectUrl: "https://framer.com/motion",
-      repoLink: "https://github.com",
-      link: "https://raw.githubusercontent.com/framer/motion/main/README.md",
-      isLiveAvail: true
+      link: "/docs/vyxen-architecture.md",
+      isLiveAvail: false,
+      statusBadge: "In Development",
+      statusHoverText: "In-app preview renderer active"
     },
     {
-      id: "local-ai-assistant",
-      name: "Local AI Knowledge Base",
-      tagline: "Privacy-Preserving On-Device Document Assistant",
-      problem: "Offices handling private legal or financial files need AI search without uploading sensitive documents to cloud services.",
+      id: "root-analyser",
+      name: "Root Analyser",
+      tagline: "Interactive Numerical Methods Visualization Engine",
+      problem: "Engineering and math students struggle to build spatial intuition about root-finding convergence rates, bracket errors, and asymptotic behavior across classic numerical algorithms.",
       built: [
-        "On-device CPU vector search requiring zero GPU acceleration",
-        "Instant PDF/Doc parser with local SQLite vector indexing",
-        "Contextual search with zero outbound external network requests",
-        "Memory-efficient model runner for standard 8GB RAM laptops"
+        "Interactive comparison of Bisection, Regula-Falsi, Newton-Raphson, and Secant methods",
+        "Dynamic function visualization with real-time iteration step-by-step plotting",
+        "Adjustable numeric precision limits and divergence detection",
+        "Zero external computation dependencies running entirely in-browser"
       ],
-      stack: ["Python", "FastAPI", "ONNX Runtime", "SQLite", "React"],
-      image: "https://picsum.photos/seed/localai1/800/500",
+      stack: ["React", "TypeScript", "Recharts", "Vite", "TailwindCSS"],
+      image: "/projects/root-analyser/preview.png",
       snapshots: [
-        "https://picsum.photos/seed/localai1/800/500",
-        "https://picsum.photos/seed/localai2/800/500",
-        "https://picsum.photos/seed/localai3/800/500"
+        "/projects/root-analyser/preview.png"
       ],
-      projectUrl: "https://zustand-demo.pmnd.rs/",
-      repoLink: "https://github.com",
-      link: "https://raw.githubusercontent.com/pmndrs/zustand/main/README.md",
+      projectUrl: "https://root-analyser.vercel.app/",
+      link: "/docs/root-analyser-doc.md",
       isLiveAvail: true
     },
     {
@@ -529,18 +569,36 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
           </p>
         </div>
 
-        {/* Large Case Study Project Cards */}
-        <div>
+        {/* Project Showcase Grid: Full 12-col Hero Showcase for HisabPro + Asymmetric 7/5 for Vyxen & Root Analyser */}
+        <div className="grid grid-cols-12 gap-y-12 sm:gap-y-16 lg:gap-x-10 items-stretch">
           <AnimatePresence initial={false}>
-            {visibleProjects.map((project, idx) => (
-              <ProjectCard 
-                key={project.id} 
-                project={project} 
-                idx={idx} 
-                onOpenProject={onOpenProject} 
-                onOpenGallery={handleOpenGallery}
-              />
-            ))}
+            {visibleProjects.map((project, idx) => {
+              // Asymmetric Layout Variant logic:
+              // Index 0: Full width 12-col Hero Showcase
+              // Index 1: 7-col Wide
+              // Index 2: 5-col Compact
+              // Subsequent: Standard or 7/5 alternating
+              const layoutVariant = idx === 0 
+                ? 'hero' 
+                : idx === 1 
+                ? 'wide' 
+                : idx === 2 
+                ? 'compact' 
+                : idx % 2 === 1 
+                ? 'wide' 
+                : 'compact';
+
+              return (
+                <ProjectCard 
+                  key={project.id} 
+                  project={project} 
+                  idx={idx} 
+                  layoutVariant={layoutVariant}
+                  onOpenProject={onOpenProject} 
+                  onOpenGallery={handleOpenGallery}
+                />
+              );
+            })}
           </AnimatePresence>
         </div>
 
