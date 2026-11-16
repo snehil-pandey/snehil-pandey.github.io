@@ -203,13 +203,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             {/* GSAP Sliding Track */}
             <div ref={trackRef} className="flex h-full w-full">
               {images.map((imgSrc, imgIdx) => (
-                <div key={imgIdx} className="w-full h-full min-w-full shrink-0 overflow-hidden">
+                <div key={imgIdx} className="w-full h-full min-w-full shrink-0 overflow-hidden flex items-center justify-center bg-zinc-100">
                   <img 
                     src={imgSrc} 
                     alt={`${project.name} preview ${imgIdx + 1}`}
                     loading={idx === 0 && imgIdx === 0 ? "eager" : "lazy"}
                     decoding="async"
-                    className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105 transform-gpu"
+                    className="h-full w-auto max-w-none object-contain grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105 transform-gpu"
                     referrerPolicy="no-referrer"
                   />
                 </div>
@@ -444,12 +444,12 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "Automated gate ticketing with time-elapsed fare calculations and QR pass generation"
       ],
       stack: ["Flutter", "Dart", "Python", "OpenCV", "Firebase", "FastAPI"],
-      image: "/projects/park-here/stream_overview.jpg",
+      image: "/projects/park-here/hardware_sensor_setup.png",
       snapshots: [
-        "/projects/park-here/stream_overview.jpg",
-        "/projects/park-here/occupancy_flow_1.jpg",
+        "/projects/park-here/hardware_sensor_setup.png",
         "/projects/park-here/occupancy_flow_2.jpg",
-        "/projects/park-here/hardware_sensor_setup.png"
+        "/projects/park-here/occupancy_flow_1.jpg",
+        "/projects/park-here/stream_overview.jpg"
       ],
       link: "/docs/park-here-architecture.md",
       repoLink: "https://github.com/snehil-pandey",
