@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -18,6 +19,11 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
   projectName
 }) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -51,7 +57,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, handlePrev, handleNext, onClose]);
 
-  // Lock scroll when open
+  // Lock scroll completely when modal is open
   useEffect(() => {
     if (isOpen) {
       const originalOverflow = document.body.style.overflow;
@@ -62,9 +68,9 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
     }
   }, [isOpen]);
 
-  if (!isOpen || images.length === 0) return null;
+  if (!mounted || !isOpen || images.length === 0) return null;
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       <motion.div
         key="gallery-modal-overlay"
@@ -73,13 +79,13 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
         onClick={onClose}
-        className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex flex-col justify-between items-center select-none"
+        className="fixed inset-0 top-0 left-0 right-0 bottom-0 w-screen h-screen z-[999999] bg-black/95 backdrop-blur-md flex flex-col justify-between items-center select-none"
         style={{ margin: 0, padding: 0 }}
       >
         {/* Top Floating Bar Header */}
         <header 
           onClick={(e) => e.stopPropagation()} 
-          className="w-full max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-white shrink-0 z-10"
+          className="w-full max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-white shrink-0 z-[1000000]"
         >
           <div className="flex items-center gap-3">
             <span className="serif text-xl sm:text-2xl font-normal text-zinc-100">
@@ -90,8 +96,12 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
             </span>
           </div>
 
+          {/* Close Button X */}
           <button
-            onClick={onClose}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
             className="p-2.5 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-all border border-zinc-700 cursor-pointer shadow-lg hover:scale-105"
             aria-label="Close Gallery"
           >
@@ -153,7 +163,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
         {images.length > 1 && (
           <footer 
             onClick={(e) => e.stopPropagation()} 
-            className="w-full max-w-4xl mx-auto px-4 py-3 shrink-0 flex items-center justify-center gap-2.5 overflow-x-auto z-10"
+            className="w-full max-w-4xl mx-auto px-4 py-3 shrink-0 flex items-center justify-center gap-2.5 overflow-x-auto z-[1000000]"
           >
             {images.map((imgSrc, idx) => (
               <button
@@ -180,6 +190,8 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
       </motion.div>
     </AnimatePresence>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 export default ProjectGalleryModal;
