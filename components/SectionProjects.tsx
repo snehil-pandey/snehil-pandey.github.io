@@ -353,8 +353,6 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
         "/projects/hisab-pro/invoice_designer.gif",
         "/projects/hisab-pro/gst_report.gif"
       ],
-      projectUrl: "",
-      repoLink: "https://github.com",
       link: "/docs/hisab-pro-architecture.md",
       isLiveAvail: false,
       statusBadge: "On-demand project · Public app will be available soon"
