@@ -61,7 +61,7 @@ const SectionFooter: React.FC = () => {
                 <li>
                   <a
                     href={`mailto:${FOOTER_CONTENT.email}`}
-                    className="font-headline text-xl sm:text-2xl md:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300 whitespace-nowrap"
+                    className="font-headline text-xl sm:text-2xl md:text-3xl text-dark-on-surface hover:text-[#D99B82] transition-colors duration-300 whitespace-nowrap"
                   >
                     {FOOTER_CONTENT.email}
                   </a>
@@ -79,7 +79,7 @@ const SectionFooter: React.FC = () => {
                     href={FOOTER_CONTENT.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
+                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:text-[#D99B82] transition-colors duration-300"
                   >
                     GitHub
                   </a>
@@ -89,7 +89,7 @@ const SectionFooter: React.FC = () => {
                     href={FOOTER_CONTENT.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
+                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:text-[#D99B82] transition-colors duration-300"
                   >
                     LinkedIn
                   </a>
@@ -99,7 +99,7 @@ const SectionFooter: React.FC = () => {
                     href={FOOTER_CONTENT.medium}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
+                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:text-[#D99B82] transition-colors duration-300"
                   >
                     Medium
                   </a>
@@ -109,7 +109,7 @@ const SectionFooter: React.FC = () => {
                     href={FOOTER_CONTENT.sololearn}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
+                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:text-[#D99B82] transition-colors duration-300"
                   >
                     SoloLearn
                   </a>
