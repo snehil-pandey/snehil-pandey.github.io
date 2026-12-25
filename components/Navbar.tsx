@@ -220,13 +220,13 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         <div className="absolute inset-0 bg-light-surface" />
         <div className="paper-grain fixed inset-0 pointer-events-none" aria-hidden="true" />
         <img
-          src="/assets/stitch/washes/warm-beige-wash.webp"
+          src="/assets/washes/nav-warm-beige-wash.webp"
           alt=""
           aria-hidden="true"
           className="absolute -top-16 -right-16 w-80 sm:w-96 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
         />
         <img
-          src="/assets/stitch/washes/faded-terracotta-cloud.webp"
+          src="/assets/washes/nav-terracotta-cloud.webp"
           alt=""
           aria-hidden="true"
           className="absolute -bottom-16 -left-16 w-80 sm:w-96 h-auto object-contain opacity-35 pointer-events-none select-none mix-blend-multiply"
@@ -264,7 +264,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           <div className="h-32 flex-shrink-0 flex items-center justify-between max-md:landscape:h-20">
             <div className="flex items-center gap-3 opacity-80">
               <img
-                src="/assets/stitch/images/image_15.png"
+                src="/assets/illustrations/markdown-page.png"
                 alt=""
                 aria-hidden="true"
                 className="w-6 h-6 object-contain pointer-events-none select-none"
@@ -272,7 +272,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
               <span className="font-label text-[9px] uppercase tracking-[0.4em] font-medium text-light-on-surface-variant">Navigation</span>
             </div>
             <img
-              src="/assets/stitch/images/image_21.png"
+              src="/assets/illustrations/olive-leaf-sprig.png"
               alt=""
               aria-hidden="true"
               className="w-20 sm:w-24 max-md:landscape:w-16 h-auto object-contain opacity-80 pointer-events-none select-none mix-blend-multiply"

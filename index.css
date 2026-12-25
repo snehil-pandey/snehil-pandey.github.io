@@ -52,7 +52,7 @@ body {
 }
 
 .paper-grain {
-  background-image: url("/assets/stitch/images/image_23.png");
+  background-image: url("/assets/textures/ivory-paper-grain.png");
   background-size: 512px 512px;
   background-repeat: repeat;
   opacity: 0.22;
@@ -287,7 +287,7 @@ body {
 
     /* Subtle tactile cotton-paper grain overlay using supplied ivory-grain texture */
     .paper-grain {
-      background-image: url("/assets/stitch/images/image_23.png");
+      background-image: url("/assets/textures/ivory-paper-grain.png");
       background-size: 512px 512px;
       background-repeat: repeat;
       opacity: 0.22;

@@ -7,9 +7,9 @@ interface SectionWritingsProps {
 }
 
 const STITCH_WRITING_IMAGES = [
-  '/assets/stitch/images/image_18.png',
-  '/assets/stitch/images/image_19.png',
-  '/assets/stitch/images/image_18.png',
+  '/assets/photos/writing-cover-primary.png',
+  '/assets/photos/writing-cover-secondary.png',
+  '/assets/photos/writing-cover-primary.png',
 ];
 
 const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
@@ -23,7 +23,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
     <section id="writings" ref={sectionRef} className="reveal-section relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
       <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
         {/* Supplied warm terracotta pigment wash along left margin */}
-        <img src="/assets/stitch/images/image_2.png" alt="" aria-hidden="true" className="reveal-decor hidden md:block absolute -left-24 top-14 w-64 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
+        <img src="/assets/washes/faded-terracotta-wash.png" alt="" aria-hidden="true" className="reveal-decor hidden md:block absolute -left-24 top-14 w-64 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
 
         <header className="flex items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col gap-2.5">
@@ -38,7 +38,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
             </p>
           </div>
           {/* Supplied hand-drawn notebook & pencil asset */}
-          <img src="/assets/stitch/images/image_17.png" alt="" aria-hidden="true" className="unfold-ink hidden sm:block w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
+          <img src="/assets/illustrations/notebook-pencil.png" alt="" aria-hidden="true" className="unfold-ink hidden sm:block w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
         </header>
 
         <div className="flex flex-col gap-6 relative z-10">
