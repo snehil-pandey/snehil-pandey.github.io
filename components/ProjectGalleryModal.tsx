@@ -23,6 +23,8 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
   const [mounted, setMounted] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -97,17 +99,23 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
     touchStartYRef.current = null;
   };
 
-  // Lock scroll completely on body & html when open
+  // Lock scroll completely on body & html when open, and manage focus restoration
   useEffect(() => {
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       const prevBodyOverflow = document.body.style.overflow;
       const prevHtmlOverflow = document.documentElement.style.overflow;
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
 
+      requestAnimationFrame(() => {
+        closeBtnRef.current?.focus();
+      });
+
       return () => {
         document.body.style.overflow = prevBodyOverflow;
         document.documentElement.style.overflow = prevHtmlOverflow;
+        previousFocusRef.current?.focus?.();
       };
     }
   }, [isOpen]);
@@ -121,12 +129,15 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
     <AnimatePresence>
       <motion.div
         key="gallery-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${projectName} image gallery`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
         onClick={onClose}
-        className="fixed inset-0 z-[999999] bg-black/95 backdrop-blur-md flex flex-col justify-between items-center select-none"
+        className="fixed inset-0 z-[999999] bg-dark-surface/95 backdrop-blur-md flex flex-col justify-between items-center select-none"
         style={{
           position: 'fixed',
           top: 0,
@@ -139,27 +150,33 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
           padding: 0
         }}
       >
+        <span className="sr-only" aria-live="polite">
+          Showing {projectName} snapshot {activeIndex + 1} of {images.length}
+        </span>
+
         {/* Top Header Bar */}
         <header 
           onClick={(e) => e.stopPropagation()} 
-          className="w-full max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-white shrink-0 z-[1000000]"
+          className="w-full max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-dark-on-surface shrink-0 z-[1000000]"
         >
           <div className="flex items-center gap-3">
-            <span className="serif text-xl sm:text-2xl font-normal text-zinc-100">
+            <span className="font-headline italic text-2xl sm:text-3xl font-medium text-dark-on-surface">
               {projectName}
             </span>
-            <span className="text-xs font-mono uppercase bg-zinc-800/90 px-3 py-1 rounded-full text-zinc-300 border border-zinc-700">
+            <span className="text-xs font-label uppercase tracking-wider bg-dark-surface-container px-3 py-1 rounded-full text-terracotta-dark-highlight border border-dark-outline-variant">
               {activeIndex + 1} / {images.length}
             </span>
           </div>
 
           {/* Close Button X */}
           <button
+            ref={closeBtnRef}
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onClose();
             }}
-            className="p-2.5 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-all border border-zinc-700 cursor-pointer shadow-lg hover:scale-105"
+            className="p-2.5 rounded-full bg-dark-surface-container hover:bg-dark-outline-variant/60 text-dark-on-surface transition-all border border-dark-outline-variant cursor-pointer shadow-lg hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark-highlight"
             aria-label="Close Gallery"
           >
             <X className="w-5 h-5" />
@@ -174,7 +191,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
           onTouchCancel={handleTouchCancel}
           className="relative w-full max-w-6xl flex-1 flex items-center justify-center px-4 sm:px-8 py-2 min-h-0"
         >
-          <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950/80 shadow-2xl">
+          <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-xl border border-dark-outline-variant bg-dark-surface-container shadow-2xl">
             <AnimatePresence mode="wait">
               <motion.img
                 key={activeIndex}
@@ -191,11 +208,12 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
             {/* Left Previous Button */}
             {images.length > 1 && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handlePrev();
                 }}
-                className="absolute left-4 p-3 rounded-full bg-zinc-900/85 hover:bg-zinc-800 text-white border border-zinc-700/80 backdrop-blur-sm transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20"
+                className="absolute left-3 sm:left-4 p-3 rounded-full bg-dark-surface/85 hover:bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant backdrop-blur-sm transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark-highlight"
                 aria-label="Previous Snapshot"
               >
                 <ChevronLeft className="w-6 h-6" />
@@ -205,11 +223,12 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
             {/* Right Next Button */}
             {images.length > 1 && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleNext();
                 }}
-                className="absolute right-4 p-3 rounded-full bg-zinc-900/85 hover:bg-zinc-800 text-white border border-zinc-700/80 backdrop-blur-sm transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20"
+                className="absolute right-3 sm:right-4 p-3 rounded-full bg-dark-surface/85 hover:bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant backdrop-blur-sm transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark-highlight"
                 aria-label="Next Snapshot"
               >
                 <ChevronRight className="w-6 h-6" />
@@ -227,14 +246,17 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
             {images.map((imgSrc, idx) => (
               <button
                 key={idx}
+                type="button"
+                aria-label={`View snapshot ${idx + 1} of ${images.length}`}
+                aria-current={idx === activeIndex ? 'true' : undefined}
                 onClick={(e) => {
                   e.stopPropagation();
                   setCurrentIndex(idx);
                 }}
-                className={`relative shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
+                className={`relative shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-dark-highlight ${
                   idx === activeIndex
-                    ? 'border-white scale-105 shadow-xl ring-2 ring-white/30'
-                    : 'border-zinc-800 opacity-40 hover:opacity-100 hover:border-zinc-500'
+                    ? 'border-terracotta-dark-highlight scale-105 shadow-xl ring-2 ring-terracotta-dark-highlight/30'
+                    : 'border-dark-outline-variant opacity-50 hover:opacity-100 hover:border-warm-stone'
                 }`}
               >
                 <img

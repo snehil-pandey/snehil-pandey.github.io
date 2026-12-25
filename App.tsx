@@ -15,7 +15,6 @@ import SectionWritings from './components/SectionWritings';
 import SectionFooter from './components/SectionFooter';
 import Navbar from './components/Navbar';
 import PageIntro from './components/PageIntro';
-import StitchNoteModal from './components/StitchNoteModal';
 import { WritingLink } from './writingLinks';
 
 // Code-split heavy MarkdownReader (brings KaTeX, Mermaid, ReactMarkdown) to isolate initial bundle
@@ -32,7 +31,6 @@ const App: React.FC = () => {
   const [heroFinished, setHeroFinished] = useState(false);
   const [contentMounted, setContentMounted] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<WritingLink | null>(null);
-  const [activeNoteKey, setActiveNoteKey] = useState<string | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isPastSkills, setIsPastSkills] = useState(false);
 
@@ -66,8 +64,13 @@ const App: React.FC = () => {
           document.body.style.overflow = '';
           document.body.style.paddingRight = '';
 
+          const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
           const sections = mainContentRef.current?.children;
-          if (sections && sections.length > 0) {
+          if (!prefersReduced && sections && sections.length > 0) {
             gsap.fromTo(
               sections,
               { opacity: 0, y: 40 },
@@ -113,9 +116,14 @@ const App: React.FC = () => {
         }
       });
 
-      // Persistent floating shapes logic
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Persistent floating shapes logic (disabled under prefers-reduced-motion)
       const doodles = doodlesRef.current?.querySelectorAll('.floating-doodle');
-      if (doodles) {
+      if (!prefersReduced && doodles) {
         doodles.forEach((doodle, i) => {
           gsap.to(doodle, {
             y: i % 2 === 0 ? '-20px' : '20px',
@@ -127,30 +135,32 @@ const App: React.FC = () => {
         });
       }
 
-      // Horizontal parallax for edge shapes
-      gsap.to('.parallax-left', {
-        x: '-60px',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: 'body',
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-          invalidateOnRefresh: true,
-        }
-      });
+      if (!prefersReduced) {
+        // Horizontal parallax for edge shapes
+        gsap.to('.parallax-left', {
+          x: '-60px',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: 'body',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+            invalidateOnRefresh: true,
+          }
+        });
 
-      gsap.to('.parallax-right', {
-        x: '60px',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: 'body',
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-          invalidateOnRefresh: true,
-        }
-      });
+        gsap.to('.parallax-right', {
+          x: '60px',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: 'body',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+            invalidateOnRefresh: true,
+          }
+        });
+      }
     }, rootRef);
 
     return () => {
@@ -226,7 +236,13 @@ const App: React.FC = () => {
       </main>
 
       {selectedArticle && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[200] bg-light-surface text-light-on-surface-variant flex items-center justify-center font-headline italic text-xl">
+              Opening notebook...
+            </div>
+          }
+        >
           <MarkdownReader 
             isOpen={!!selectedArticle}
             onClose={() => setSelectedArticle(null)}
@@ -242,28 +258,28 @@ const App: React.FC = () => {
         </Suspense>
       )}
 
-      <StitchNoteModal activeNoteKey={activeNoteKey} onClose={() => setActiveNoteKey(null)} />
-
       {/* Floating Back to Top Button */}
       <div 
-        className={`fixed bottom-8 right-8 z-[90] transition-all duration-700 transform ${
+        className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[90] transition-all duration-700 transform ${
           showScrollTop && !selectedArticle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
         }`}
       >
         <button 
+          type="button"
+          aria-label="Back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="bg-zinc-900 text-white p-2.5 rounded-full flex items-center shadow-2xl hover:bg-black hover:scale-105 active:scale-95 transition-all group overflow-hidden"
+          className="bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant p-2.5 rounded-full flex items-center shadow-2xl hover:bg-light-primary hover:border-terracotta-accent hover:scale-105 active:scale-95 transition-all group overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
         >
           <div 
             className={`flex items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               !isPastSkills ? 'max-w-[140px] opacity-100 pl-4 pr-2 translate-x-0' : 'max-w-0 opacity-0 px-0 translate-x-4'
             }`}
           >
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] whitespace-nowrap">
+            <span className="font-label text-[10px] font-medium uppercase tracking-[0.2em] whitespace-nowrap">
               Back to Top
             </span>
           </div>
-          <div className="bg-white/10 p-2 rounded-full group-hover:-translate-y-1 transition-transform duration-300">
+          <div className="bg-dark-on-surface/10 p-2 rounded-full group-hover:-translate-y-1 transition-transform duration-300">
             <ArrowUp size={16} />
           </div>
         </button>

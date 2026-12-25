@@ -43,7 +43,10 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [readProgress, setReadProgress] = useState<number>(0);
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const closeBtnRef = React.useRef<HTMLButtonElement>(null);
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
 
   // Fetch Content
   useEffect(() => {
@@ -79,19 +82,46 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
     }
   }, [isOpen, url]);
 
-  // Prevent body scroll when reader is open
+  // Prevent body scroll when reader is open, manage focus & Escape key
   useEffect(() => {
     const body = document.body;
 
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        closeBtnRef.current?.focus();
+      });
     } else {
       body.style.overflow = '';
     }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isOpen && e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+      if (isOpen) {
+        previousFocusRef.current?.focus?.();
+      }
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
+
+  const handleScroll = () => {
+    const el = contentRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    if (maxScroll <= 0) {
+      setReadProgress(0);
+      return;
+    }
+    setReadProgress(Math.min(100, Math.max(0, (el.scrollTop / maxScroll) * 100)));
+  };
 
   const handleFileSelect = (link: string) => {
     setCurrentUrl(link);
@@ -103,18 +133,29 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
   const renderTree = (items: StructureItem[], depth = 0) => {
     return items.map((node, idx) => (
       <div key={`${node.name}-${idx}`}>
-        <div 
-          onClick={() => node.type === 'file' && node.link && handleFileSelect(node.link)}
-          className={`flex items-center gap-2 py-1.5 px-3 rounded-md transition-colors cursor-pointer text-sm ${
-            node.type === 'file' 
-              ? (currentUrl === node.link ? 'bg-zinc-100 text-zinc-900 font-bold' : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50')
-              : 'text-zinc-400 font-medium'
-          }`}
-          style={{ paddingLeft: `${(depth * 12) + 12}px` }}
-        >
-          {node.type === 'folder' ? <Folder size={14} /> : <FileText size={14} />}
-          <span className="truncate">{node.name}</span>
-        </div>
+        {node.type === 'file' ? (
+          <button
+            type="button"
+            onClick={() => node.link && handleFileSelect(node.link)}
+            className={`w-full text-left flex items-center gap-2 py-1.5 px-3 rounded-md transition-colors cursor-pointer text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent ${
+              currentUrl === node.link
+                ? 'bg-warm-beige-wash text-light-on-surface font-semibold'
+                : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container'
+            }`}
+            style={{ paddingLeft: `${depth * 12 + 12}px` }}
+          >
+            <FileText size={14} className="shrink-0" />
+            <span className="truncate">{node.name}</span>
+          </button>
+        ) : (
+          <div
+            className="flex items-center gap-2 py-1.5 px-3 text-light-on-surface-variant/75 font-medium text-sm"
+            style={{ paddingLeft: `${depth * 12 + 12}px` }}
+          >
+            <Folder size={14} className="shrink-0" />
+            <span className="truncate">{node.name}</span>
+          </div>
+        )}
         {node.type === 'folder' && node.children && renderTree(node.children, depth + 1)}
       </div>
     ));
@@ -123,39 +164,47 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div 
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="markdown-reader-title"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[200] bg-white flex flex-col"
+          className="fixed inset-0 z-[200] bg-light-surface text-light-on-surface flex flex-col"
         >
+          <div className="paper-grain fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
+
           {/* Header */}
-          <header className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between bg-white/80 backdrop-blur-md sticky top-0 z-10">
-            <div className="flex items-center gap-4">
+          <header className="px-4 sm:px-6 py-4 border-b border-light-outline-variant flex items-center justify-between bg-light-surface/90 backdrop-blur-md sticky top-0 z-10 relative">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               {isBunch && (
-                <button 
+                <button
+                  type="button"
                   onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                  className="p-2 hover:bg-zinc-100 rounded-full transition-colors text-zinc-500 hover:text-zinc-900"
+                  className="p-2 hover:bg-light-surface-container rounded-full transition-colors text-light-on-surface-variant hover:text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
                   aria-label="Toggle Sidebar"
                 >
                   <Menu size={20} />
                 </button>
               )}
-              <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-[0.3em] text-zinc-400 font-bold mb-1">
+              <div className="flex flex-col min-w-0">
+                <span className="font-label text-[10px] uppercase tracking-[0.25em] text-light-on-surface-variant mb-1">
                   {type === 'project' ? 'Project / Documentation' : 'Writing / Notebook'}
                 </span>
-                <h2 className="serif text-2xl italic leading-none">{title}</h2>
+                <h2 id="markdown-reader-title" className="font-headline text-2xl sm:text-3xl italic leading-none text-light-on-surface truncate">
+                  {title}
+                </h2>
               </div>
             </div>
             
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {projectUrl && isLiveAvail && (
                 <a 
                   href={projectUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-zinc-900 text-white rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors"
+                  className="flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 bg-light-primary text-light-on-primary rounded-full font-label text-[10px] font-medium uppercase tracking-widest hover:bg-terracotta-accent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
                 >
                   <span className="hidden sm:inline">View Live</span>
                   <span className="sm:hidden">Live</span>
@@ -166,22 +215,32 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
                 href={repoUrl || url} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="p-2 hover:bg-zinc-100 rounded-full transition-colors text-zinc-400 hover:text-zinc-900"
+                aria-label={repoUrl ? "View Repository" : "View Source"}
+                className="p-2 hover:bg-light-surface-container rounded-full transition-colors text-light-on-surface-variant hover:text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
                 title={repoUrl ? "View Repository" : "View Source"}
               >
                 <ExternalLink size={20} />
               </a>
-              <button 
+              <button
+                ref={closeBtnRef}
+                type="button"
                 onClick={onClose}
-                className="p-2 hover:bg-zinc-100 rounded-full transition-colors text-zinc-900"
-                aria-label="Close"
+                className="p-2 hover:bg-light-surface-container rounded-full transition-colors text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+                aria-label="Close Reader"
               >
                 <X size={24} />
               </button>
             </div>
+
+            {/* Subtle reading progress indicator */}
+            <div
+              className="absolute bottom-0 left-0 h-[2px] bg-terracotta-accent transition-[width] duration-150 ease-out"
+              style={{ width: `${readProgress}%` }}
+              aria-hidden="true"
+            />
           </header>
 
-          <div className="flex-1 flex overflow-hidden relative">
+          <div className="flex-1 flex overflow-hidden relative z-10">
             {/* Sidebar */}
             <AnimatePresence initial={false}>
               {isBunch && isSidebarOpen && (
@@ -190,10 +249,10 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
                   animate={{ x: 0, opacity: 1 }}
                   exit={{ x: -280, opacity: 0 }}
                   transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                  className="absolute md:relative inset-y-0 left-0 w-[280px] border-r border-zinc-100 bg-white md:bg-zinc-50/30 overflow-y-auto z-50 shadow-xl md:shadow-none"
+                  className="absolute md:relative inset-y-0 left-0 w-[280px] border-r border-light-outline-variant bg-light-surface-container-low overflow-y-auto z-50 shadow-xl md:shadow-none"
                 >
                   <div className="p-6">
-                    <h3 className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-6 flex items-center gap-2">
+                    <h3 className="font-label text-[10px] uppercase tracking-widest text-light-on-surface-variant mb-6 flex items-center gap-2">
                       <Folder size={12} />
                       Collection Contents
                     </h3>
@@ -208,26 +267,32 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
             {/* Mobile Sidebar Overlay */}
             {isBunch && isSidebarOpen && (
               <div 
-                className="fixed inset-0 bg-black/5 z-40 md:hidden" 
+                className="fixed inset-0 bg-dark-surface/20 z-40 md:hidden" 
                 onClick={() => setIsSidebarOpen(false)}
               />
             )}
 
             {/* Content Area */}
-            <div ref={contentRef} className="flex-1 overflow-y-auto px-6 py-12 md:py-24 scroll-smooth relative">
+            <div ref={contentRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-5 sm:px-8 py-10 md:py-20 scroll-smooth relative">
               <div className="max-w-3xl mx-auto">
                 {loading ? (
-                  <div className="flex flex-col items-center justify-center py-32 text-zinc-400">
-                    <Loader2 className="animate-spin mb-4" size={32} />
-                    <p className="serif italic text-lg">Fetching ink...</p>
+                  <div className="flex flex-col items-center justify-center py-32 text-light-on-surface-variant">
+                    <Loader2 className="animate-spin mb-4 text-terracotta-accent" size={32} />
+                    <p className="font-headline italic text-xl">Fetching ink...</p>
                   </div>
                 ) : error ? (
                   <div className="text-center py-32">
-                    <p className="text-red-500 mb-4">Error: {error}</p>
-                    <button onClick={onClose} className="text-zinc-900 underline">Go back</button>
+                    <p className="text-terracotta-accent font-body mb-4">Error: {error}</p>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="px-5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-xs uppercase tracking-wider hover:bg-terracotta-accent transition-colors"
+                    >
+                      Return to portfolio
+                    </button>
                   </div>
                 ) : (
-                  <article className="markdown-body prose prose-zinc prose-lg max-w-none">
+                  <article className="markdown-body prose prose-lg max-w-none">
                     <ReactMarkdown 
                       remarkPlugins={[remarkGfm, remarkMath]} 
                       rehypePlugins={[rehypeRaw, rehypeKatex]}
@@ -258,11 +323,12 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
           </div>
 
           {/* Footer Progress or Info */}
-          <footer className="px-6 py-4 border-t border-zinc-100 bg-zinc-50/50 text-[10px] uppercase tracking-widest text-zinc-400 font-bold flex justify-between items-center">
+          <footer className="px-6 py-4 border-t border-light-outline-variant bg-light-surface-container-low font-label text-[10px] uppercase tracking-widest text-light-on-surface-variant flex justify-between items-center relative z-10">
             <span>End of entry.</span>
-            <button 
+            <button
+              type="button"
               onClick={() => contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="flex items-center gap-2 hover:text-zinc-900 transition-colors group"
+              className="flex items-center gap-2 hover:text-light-on-surface transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent rounded-full px-2 py-1"
             >
               <span>Back to Top</span>
               <ArrowUp size={12} className="group-hover:-translate-y-1 transition-transform" />

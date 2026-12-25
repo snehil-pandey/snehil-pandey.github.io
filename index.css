@@ -26,20 +26,20 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #d4d4d8; /* zinc-300 */
+  background-color: #D2C6B2; /* warm-stone */
   border-radius: 20px;
   border: 4px solid transparent;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #a1a1aa; /* zinc-400 */
+  background-color: #8A4F3B; /* terracotta-accent */
 }
 
 /* Firefox Support */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d4d4d8 transparent;
+  scrollbar-color: #D2C6B2 transparent;
 }
 
 body {
@@ -90,8 +90,8 @@ body {
 }
 
 ::selection {
-  background: #1a1a1a;
-  color: #fff;
+  background: #EFE6D8;
+  color: #1B1C19;
 }
 
 /* Typography & Image rules handled by Tailwind utilities */
@@ -107,7 +107,7 @@ body {
 /* Markdown Body Styles - Notebook Theme */
 .markdown-body {
   font-family: var(--font-sans);
-  color: #1a1a1a;
+  color: #1B1C19;
   line-height: 1.8;
 }
 
@@ -117,44 +117,45 @@ body {
 .markdown-body h4 {
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
+  font-weight: 500;
+  line-height: 1.18;
   margin-top: 2.5rem;
-  margin-bottom: 1.5rem;
-  color: #111111;
+  margin-bottom: 1.25rem;
+  color: #1B1C19;
 }
 
-.markdown-body h1 { font-size: 3.5rem; }
-.markdown-body h2 { font-size: 2.5rem; }
-.markdown-body h3 { font-size: 1.75rem; }
+.markdown-body h1 { font-size: clamp(2.15rem, 4.5vw, 3.25rem); }
+.markdown-body h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
+.markdown-body h3 { font-size: clamp(1.3rem, 2.2vw, 1.7rem); }
+.markdown-body h4 { font-size: 1.25rem; }
 
 .markdown-body p {
-  margin-bottom: 1.5rem;
-  font-size: 1.125rem;
+  margin-bottom: 1.4rem;
+  font-size: 1.0625rem;
+  color: #1B1C19;
 }
 
 .markdown-body.prose a {
-  color: #18181b; /* zinc-900 */
+  color: #8A4F3B;
   text-decoration: none !important;
   font-weight: 600;
-  border-bottom: 1px solid transparent;
-  transition: all 0.2s ease;
+  border-bottom: 1px solid rgba(138, 79, 59, 0.35);
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .markdown-body.prose a:hover {
-  text-decoration: underline !important;
-  text-underline-offset: 4px;
-  color: #000000;
+  color: #522212;
+  border-bottom-color: #8A4F3B;
 }
 
 .markdown-body blockquote {
-  border-left: 2px solid #e5e7eb;
-  padding-left: 2rem;
-  margin: 3rem 0;
+  border-left: 2px solid #D2C6B2;
+  padding-left: 1.75rem;
+  margin: 2.5rem 0;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.5rem;
-  color: #71717a;
+  font-size: 1.4rem;
+  color: #45474A;
 }
 
 @media (max-width: 768px) {
@@ -197,8 +198,8 @@ body {
 
 .markdown-body hr {
   border: 0;
-  border-top: 1px solid #e5e7eb;
-  margin: 4rem 0;
+  border-top: 1px solid #D5D4CE;
+  margin: 3.5rem 0;
 }
 
 .markdown-body ul, .markdown-body ol {
@@ -211,26 +212,57 @@ body {
 }
 
 .markdown-body code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  background-color: #f3f4f6;
-  padding: 0.2rem 0.4rem;
+  font-family: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background-color: #F0EEE9;
+  color: #1B1C19;
+  border: 1px solid #D5D4CE;
+  padding: 0.15rem 0.4rem;
   border-radius: 0.25rem;
-  font-size: 0.875em;
+  font-size: 0.85em;
 }
 
 .markdown-body pre {
-  background-color: #111111;
-  color: #f3f4f6;
-  padding: 1.5rem;
-  border-radius: 1rem;
+  background-color: #1E2022;
+  color: #E4E2DD;
+  border: 1px solid #2F3034;
+  padding: 1.35rem 1.5rem;
+  border-radius: 0.75rem;
   overflow-x: auto;
   margin: 2rem 0;
 }
 
 .markdown-body pre code {
   background-color: transparent;
+  border: none;
   padding: 0;
   color: inherit;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-size: 0.9375rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #D5D4CE;
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background-color: #F5F3EE;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #45474A;
 }
 
 /* Section Specific Adjustments */
