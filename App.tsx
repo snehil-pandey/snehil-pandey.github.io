@@ -15,6 +15,7 @@ import SectionWritings from './components/SectionWritings';
 import SectionFooter from './components/SectionFooter';
 import Navbar from './components/Navbar';
 import PageIntro from './components/PageIntro';
+import StitchNoteModal from './components/StitchNoteModal';
 import { WritingLink } from './writingLinks';
 
 // Code-split heavy MarkdownReader (brings KaTeX, Mermaid, ReactMarkdown) to isolate initial bundle
@@ -31,6 +32,7 @@ const App: React.FC = () => {
   const [heroFinished, setHeroFinished] = useState(false);
   const [contentMounted, setContentMounted] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<WritingLink | null>(null);
+  const [activeNoteKey, setActiveNoteKey] = useState<string | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isPastSkills, setIsPastSkills] = useState(false);
 
@@ -212,11 +214,11 @@ const App: React.FC = () => {
         {contentMounted && (
           <div ref={mainContentRef}>
             <SectionAbout />
-            <SectionProjects onOpenProject={setSelectedArticle} />
+            <SectionProjects onOpenNote={setActiveNoteKey} />
             <SectionPrinciples />
             <SectionSkills />
             <SectionFocus />
-            <SectionWritings onOpenArticle={setSelectedArticle} />
+            <SectionWritings onOpenNote={setActiveNoteKey} />
             <SectionEducation />
             <SectionFooter />
           </div>
@@ -239,6 +241,8 @@ const App: React.FC = () => {
           />
         </Suspense>
       )}
+
+      <StitchNoteModal activeNoteKey={activeNoteKey} onClose={() => setActiveNoteKey(null)} />
 
       {/* Floating Back to Top Button */}
       <div 
