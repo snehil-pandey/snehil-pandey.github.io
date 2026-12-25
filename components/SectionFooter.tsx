@@ -31,6 +31,24 @@ const SectionFooter: React.FC = () => {
             },
           }
         );
+
+        const footerDecors = footerRef.current.querySelectorAll('.footer-unfold');
+        if (footerDecors.length > 0) {
+          gsap.from(footerDecors, {
+            opacity: 0,
+            scale: 0.9,
+            y: 28,
+            stagger: 0.12,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: 'top 85%',
+              end: 'top 35%',
+              scrub: 0.85,
+              invalidateOnRefresh: true,
+            },
+          });
+        }
       }
     }, footerRef);
 
@@ -42,9 +60,9 @@ const SectionFooter: React.FC = () => {
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/stitch/images/image_24.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Supplied dark botanical composition on left */}
-      <img src="/assets/stitch/images/image_22.png" alt="" aria-hidden="true" className="hidden md:block absolute -left-8 -bottom-6 w-72 h-auto object-contain opacity-45 pointer-events-none select-none" />
+      <img src="/assets/stitch/images/image_22.png" alt="" aria-hidden="true" className="footer-unfold hidden md:block absolute -left-8 -bottom-6 w-72 h-auto object-contain opacity-45 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right */}
-      <img src="/assets/stitch/images/image_12.png" alt="" aria-hidden="true" className="absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none" />
+      <img src="/assets/stitch/images/image_12.png" alt="" aria-hidden="true" className="footer-unfold absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none" />
 
       <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
         <div className="flex-1 flex flex-col justify-center items-center md:items-start text-center md:text-left">

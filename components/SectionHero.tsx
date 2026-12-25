@@ -59,21 +59,40 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
 
     const ctx = gsap.context(() => {
       if (contentRef.current && sectionRef.current) {
-        gsap.fromTo(
+        const scrollOutTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.75,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        scrollOutTl.fromTo(
           contentRef.current,
-          { opacity: 1 },
-          {
-            opacity: 0.3,
-            ease: 'power1.out',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          }
+          { opacity: 1, y: 0 },
+          { opacity: 0.3, y: -24, ease: 'power1.out' },
+          0
         );
+
+        const planeOnScroll = sectionRef.current.querySelector('.hero-plane');
+        if (planeOnScroll) {
+          scrollOutTl.to(
+            planeOnScroll,
+            { x: 32, y: -24, rotation: 8, opacity: 0.25, ease: 'power1.out' },
+            0
+          );
+        }
+
+        const washesOnScroll = sectionRef.current.querySelectorAll('.hero-wash');
+        if (washesOnScroll.length > 0) {
+          scrollOutTl.to(
+            washesOnScroll,
+            { y: -18, scale: 1.04, opacity: 0.2, ease: 'power1.out' },
+            0
+          );
+        }
       }
 
       const mm = gsap.matchMedia();

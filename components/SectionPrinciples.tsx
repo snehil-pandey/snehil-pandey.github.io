@@ -10,7 +10,7 @@ const SectionPrinciples: React.FC = () => {
 <section id="principles" ref={sectionRef} className="reveal-section relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
         <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
           {/* Supplied organic olive pigment wash in left margin */}
-          <img src="/assets/stitch/images/image_3.png" alt="" aria-hidden="true" className="hidden md:block absolute -left-24 top-24 w-64 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply" />
+          <img src="/assets/stitch/images/image_3.png" alt="" aria-hidden="true" className="reveal-decor hidden md:block absolute -left-24 top-24 w-64 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply" />
 
           <header className="flex items-end justify-between gap-4 relative z-10">
             <div className="flex flex-col gap-2.5">
@@ -25,7 +25,7 @@ const SectionPrinciples: React.FC = () => {
               </p>
             </div>
             {/* Small hand-drawn 4-point star ink mark */}
-            <svg className="hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <svg className="draw-svg hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
               <path d="M14 4C14.4 9.5 18.5 13.6 24 14C18.5 14.4 14.4 18.5 14 24C13.6 18.5 9.5 14.4 4 14C9.5 13.6 13.6 9.5 14 4Z" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round"></path>
             </svg>
           </header>

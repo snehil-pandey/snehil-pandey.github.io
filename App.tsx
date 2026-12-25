@@ -268,7 +268,7 @@ const App: React.FC = () => {
           type="button"
           aria-label="Back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant p-2.5 rounded-full flex items-center shadow-2xl hover:bg-light-primary hover:border-terracotta-accent hover:scale-105 active:scale-95 transition-all group overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+          className="bg-dark-surface-container text-dark-on-surface p-2.5 rounded-full flex items-center shadow-2xl hover:bg-light-primary hover:scale-105 active:scale-95 transition-all group overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
         >
           <div 
             className={`flex items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${

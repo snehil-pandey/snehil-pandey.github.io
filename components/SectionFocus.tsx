@@ -22,7 +22,7 @@ const SectionFocus: React.FC = () => {
             </p>
           </div>
           {/* Small hand-drawn 4-point sparkle accent */}
-          <svg className="hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg className="draw-svg hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 2C12.4 7.5 16.5 11.6 22 12C16.5 12.4 12.4 16.5 12 22C11.6 16.5 7.5 12.4 2 12C7.5 11.6 11.6 7.5 12 2Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"></path>
           </svg>
         </header>
