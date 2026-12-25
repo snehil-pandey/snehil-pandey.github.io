@@ -32,62 +32,79 @@ const SectionFooter: React.FC = () => {
           }
         );
 
-        const footerWashes = footerRef.current.querySelectorAll('.wash-parallax');
-        footerWashes.forEach((wash, idx) => {
-          const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
-          const driftY = idx % 2 === 0 ? 16 : -14;
-          gsap.fromTo(
-            wash,
-            { opacity: 0, scale: 0.96 },
-            {
-              opacity: targetOpacity,
-              scale: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: footerRef.current,
-                start: 'top 95%',
-                end: 'center 50%',
-                scrub: 0.6,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-          gsap.fromTo(
-            wash,
-            { y: driftY },
-            {
-              y: -driftY,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: footerRef.current,
-                start: 'top bottom',
-                end: 'bottom bottom',
-                scrub: 0.6,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-        });
+        const mm = gsap.matchMedia();
 
-        const footerDoodles = footerRef.current.querySelectorAll('.doodle-parallax');
-        footerDoodles.forEach((doodle, idx) => {
-          const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
-          const range = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 16 : -18;
-          gsap.fromTo(
-            doodle,
-            { y: range },
-            {
-              y: -range,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: footerRef.current,
-                start: 'top 95%',
-                end: 'bottom bottom',
-                scrub: 0.5,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
+        const applyFooterDepth = (washScale: number, doodleScale: number, maxRot: number) => {
+          const footerWashes = footerRef.current?.querySelectorAll('.wash-parallax') || [];
+          footerWashes.forEach((wash, idx) => {
+            const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
+            const driftY = (idx % 2 === 0 ? 14 : -12) * washScale;
+            gsap.fromTo(
+              wash,
+              { opacity: 0, scale: 0.94 },
+              {
+                opacity: targetOpacity,
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: footerRef.current,
+                  start: 'top 95%',
+                  end: 'center 50%',
+                  scrub: 0.7,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+            gsap.fromTo(
+              wash,
+              { y: driftY },
+              {
+                y: -driftY,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: footerRef.current,
+                  start: 'top bottom',
+                  end: 'bottom bottom',
+                  scrub: 0.7,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          });
+
+          const footerDoodles = footerRef.current?.querySelectorAll('.doodle-parallax') || [];
+          footerDoodles.forEach((doodle, idx) => {
+            const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
+            const base = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 18 : -18;
+            const range = base * 1.6 * doodleScale;
+            const rotDelta = maxRot > 0 ? (base >= 0 ? maxRot : -maxRot) : 0;
+            gsap.fromTo(
+              doodle,
+              { y: range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
+              {
+                y: -range,
+                rotation: rotDelta ? `+=${rotDelta * 2}` : undefined,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: footerRef.current,
+                  start: 'top 95%',
+                  end: 'bottom bottom',
+                  scrub: 0.55,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          });
+        };
+
+        mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+          applyFooterDepth(1.0, 1.0, 2.0);
+        });
+        mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+          applyFooterDepth(0.7, 0.65, 1.0);
+        });
+        mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+          applyFooterDepth(0.45, 0.4, 0);
         });
       }
     }, footerRef);

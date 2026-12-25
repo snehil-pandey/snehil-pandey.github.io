@@ -56,70 +56,82 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const applyDepthParallax = (washScale: number, doodleScale: number, maxRot: number) => {
         const parallaxWashes = el.querySelectorAll('.wash-parallax');
-        if (parallaxWashes.length > 0) {
-          parallaxWashes.forEach((wash, idx) => {
-            const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
-            const driftY = idx % 2 === 0 ? 18 : -14;
+        parallaxWashes.forEach((wash, idx) => {
+          const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
+          const driftY = (idx % 2 === 0 ? 14 : -12) * washScale;
 
-            gsap.fromTo(
-              wash,
-              { opacity: 0, scale: 0.96 },
-              {
-                opacity: targetOpacity,
-                scale: 1,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: el,
-                  start: 'top 98%',
-                  end: 'center 40%',
-                  scrub: 0.6,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
+          gsap.fromTo(
+            wash,
+            { opacity: 0, scale: 0.94 },
+            {
+              opacity: targetOpacity,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 98%',
+                end: 'center 42%',
+                scrub: 0.7,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
 
-            gsap.fromTo(
-              wash,
-              { y: driftY },
-              {
-                y: -driftY,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: el,
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: 0.6,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
-          });
-        }
+          gsap.fromTo(
+            wash,
+            { y: driftY },
+            {
+              y: -driftY,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.7,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
 
         const doodleParallax = el.querySelectorAll('.doodle-parallax');
-        if (doodleParallax.length > 0) {
-          doodleParallax.forEach((doodle, idx) => {
-            const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
-            const range = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 16 : -14;
-            gsap.fromTo(
-              doodle,
-              { y: range },
-              {
-                y: -range,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: el,
-                  start: 'top 95%',
-                  end: 'bottom 5%',
-                  scrub: 0.5,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
-          });
-        }
+        doodleParallax.forEach((doodle, idx) => {
+          const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
+          const base = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 18 : -16;
+          const range = base * 1.75 * doodleScale;
+          const rotDelta = maxRot > 0 ? (base >= 0 ? maxRot : -maxRot) : 0;
+
+          gsap.fromTo(
+            doodle,
+            { y: range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
+            {
+              y: -range,
+              rotation: rotDelta ? `+=${rotDelta * 2}` : undefined,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 95%',
+                end: 'bottom 5%',
+                scrub: 0.55,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+      };
+
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        applyDepthParallax(1.0, 1.0, 2.2);
+      });
+
+      mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        applyDepthParallax(0.7, 0.65, 1.2);
+      });
+
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+        applyDepthParallax(0.45, 0.4, 0);
       });
 
       const items = el.querySelectorAll('article, .divide-y > div, .grid > div');
