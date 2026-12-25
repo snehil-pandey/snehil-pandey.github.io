@@ -1,5 +1,32 @@
 import React, { useRef } from 'react';
 import { useSectionReveal } from '../hooks/useSectionReveal';
+import { SKILLS_CONTENT } from '../src/data/portfolioContent';
+
+const SKILL_CARD_EYEBROWS = ['01 / Interface', '02 / Persistence', '03 / Efficiency', '04 / Craft'];
+
+const SKILL_CARD_ICONS = [
+  <svg key="0" className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <rect x="3" y="5" width="22" height="18" rx="2" fill="#EFE6D8" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.15"></rect>
+    <path d="M3 10H25M9 10V23" stroke="currentColor" strokeWidth="1.1"></path>
+    <path d="M13 15H21M13 18.5H18" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
+  </svg>,
+  <svg key="1" className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <ellipse cx="14" cy="7.5" rx="8" ry="3" fill="#F3DDD4" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15"></ellipse>
+    <path d="M6 7.5V20.5C6 22.15 9.58 23.5 14 23.5C18.42 23.5 22 22.15 22 20.5V7.5" stroke="currentColor" strokeWidth="1.15"></path>
+    <path d="M6 14C6 15.65 9.58 17 14 17C18.42 17 22 15.65 22 14" stroke="currentColor" strokeWidth="1.1"></path>
+  </svg>,
+  <svg key="2" className="w-7 h-7 text-olive-accent shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <rect x="7" y="7" width="14" height="14" rx="2" fill="#E4E9DC" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15"></rect>
+    <rect x="11" y="11" width="6" height="6" rx="0.5" stroke="currentColor" strokeWidth="1"></rect>
+    <path d="M11 4V7M17 4V7M11 21V24M17 21V24M4 11H7M4 17H7M21 11H24M21 17H24" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
+  </svg>,
+  <svg key="3" className="w-7 h-7 text-light-on-surface-variant shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <circle cx="7.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15"></circle>
+    <circle cx="20.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15"></circle>
+    <circle cx="14" cy="20.5" r="2.5" fill="#F3DDD4" stroke="currentColor" strokeWidth="1.15"></circle>
+    <path d="M10 8.5H18M9 10.5L12.5 18M19 10.5L15.5 18" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
+  </svg>,
+];
 
 const SectionSkills: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -15,13 +42,13 @@ const SectionSkills: React.FC = () => {
           <header className="flex items-end justify-between gap-4 relative z-10">
             <div className="flex flex-col gap-2.5">
               <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
-                Capabilities
+                {SKILLS_CONTENT.eyebrow}
               </span>
               <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
-                Technical Capabilities.
+                {SKILLS_CONTENT.heading}
               </h2>
               <p data-design-text-token="body-md" className="font-body text-body-md text-light-on-surface-variant max-w-prose">
-                How I translate theoretical fundamentals into practical software, low-end hardware optimization, and offline reliability.
+                {SKILLS_CONTENT.subheading}
               </p>
             </div>
             {/* Small editorial drafting compass SVG */}
@@ -32,98 +59,29 @@ const SectionSkills: React.FC = () => {
           </header>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch relative z-10">
-            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5">
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">01 / Interface</span>
-                  <svg className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <rect x="3" y="5" width="22" height="18" rx="2" fill="#EFE6D8" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.15"></rect>
-                    <path d="M3 10H25M9 10V23" stroke="currentColor" strokeWidth="1.1"></path>
-                    <path d="M13 15H21M13 18.5H18" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
-                  </svg>
+            {SKILLS_CONTENT.clusters.map((cluster, idx) => (
+              <article key={cluster.title} data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5">
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                      {SKILL_CARD_EYEBROWS[idx] || `${cluster.number} / Craft`}
+                    </span>
+                    {SKILL_CARD_ICONS[idx]}
+                  </div>
+                  <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">{cluster.title}</h3>
+                  <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                    {cluster.description}
+                  </p>
                 </div>
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">Frontend Systems</h3>
-                <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-                  Building responsive, resilient interfaces, desktop views, and component systems that remain smooth under heavy interaction.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">React</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">TypeScript</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Electron</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Tailwind CSS</span>
-              </div>
-            </article>
-
-            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5">
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">02 / Persistence</span>
-                  <svg className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <ellipse cx="14" cy="7.5" rx="8" ry="3" fill="#F3DDD4" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15"></ellipse>
-                    <path d="M6 7.5V20.5C6 22.15 9.58 23.5 14 23.5C18.42 23.5 22 22.15 22 20.5V7.5" stroke="currentColor" strokeWidth="1.15"></path>
-                    <path d="M6 14C6 15.65 9.58 17 14 17C18.42 17 22 15.65 22 14" stroke="currentColor" strokeWidth="1.1"></path>
-                  </svg>
+                <div className="flex flex-wrap gap-2">
+                  {cluster.tools.map((tool) => (
+                    <span key={tool} className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">
+                      {tool}
+                    </span>
+                  ))}
                 </div>
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">Backend &amp; Local Data</h3>
-                <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-                  Designing REST APIs, offline-first local databases, and reliable schema models for zero-crossover latency.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">FastAPI</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Python</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Node.js</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">SQLite</span>
-              </div>
-            </article>
-
-            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5">
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">03 / Efficiency</span>
-                  <svg className="w-7 h-7 text-olive-accent shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <rect x="7" y="7" width="14" height="14" rx="2" fill="#E4E9DC" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15"></rect>
-                    <rect x="11" y="11" width="6" height="6" rx="0.5" stroke="currentColor" strokeWidth="1"></rect>
-                    <path d="M11 4V7M17 4V7M11 21V24M17 21V24M4 11H7M4 17H7M21 11H24M21 17H24" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
-                  </svg>
-                </div>
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">Low-Resource Systems</h3>
-                <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-                  Optimizing memory footprints, local vector execution, and CPU performance for low-spec hardware and budget devices.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">C++</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">C</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">POSIX</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Profiling</span>
-              </div>
-            </article>
-
-            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5">
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">04 / Craft</span>
-                  <svg className="w-7 h-7 text-light-on-surface-variant shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <circle cx="7.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15"></circle>
-                    <circle cx="20.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15"></circle>
-                    <circle cx="14" cy="20.5" r="2.5" fill="#F3DDD4" stroke="currentColor" strokeWidth="1.15"></circle>
-                    <path d="M10 8.5H18M9 10.5L12.5 18M19 10.5L15.5 18" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
-                  </svg>
-                </div>
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">Engineering Workflow</h3>
-                <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-                  Maintainable architectures, clean git commits, system debugging, and thorough technical documentation.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Git &amp; GitHub</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Linux Shell</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">REST</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Unit Testing</span>
-              </div>
-            </article>
+              </article>
+            ))}
           </div>
         </div>
       </section>

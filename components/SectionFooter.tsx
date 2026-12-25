@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { FOOTER_CONTENT } from '../src/data/portfolioContent';
 
 const SectionFooter: React.FC = () => {
   const footerRef = useRef<HTMLElement>(null);
@@ -59,10 +60,10 @@ const SectionFooter: React.FC = () => {
               <ul className="space-y-2 flex flex-col items-center md:items-start">
                 <li>
                   <a
-                    href="mailto:snehil@example.dev"
+                    href={`mailto:${FOOTER_CONTENT.email}`}
                     className="font-headline text-xl sm:text-2xl md:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300 whitespace-nowrap"
                   >
-                    snehil.pandey@engineering.local
+                    {FOOTER_CONTENT.email}
                   </a>
                 </li>
               </ul>
@@ -75,7 +76,7 @@ const SectionFooter: React.FC = () => {
               <ul className="space-y-2 flex flex-col items-center md:items-start">
                 <li>
                   <a
-                    href="https://github.com"
+                    href={FOOTER_CONTENT.github}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
@@ -85,7 +86,7 @@ const SectionFooter: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="https://linkedin.com"
+                    href={FOOTER_CONTENT.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
@@ -95,7 +96,7 @@ const SectionFooter: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="https://medium.com"
+                    href={FOOTER_CONTENT.medium}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
@@ -105,7 +106,7 @@ const SectionFooter: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="https://www.sololearn.com"
+                    href={FOOTER_CONTENT.sololearn}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:italic hover:text-[#D99B82] transition-all duration-300"
@@ -118,7 +119,7 @@ const SectionFooter: React.FC = () => {
 
             <div className="md:ml-auto flex items-center justify-center md:justify-end pt-4 md:pt-0 md:self-center">
               <a
-                href="mailto:snehil@example.dev"
+                href={`mailto:${FOOTER_CONTENT.email}`}
                 className="inline-flex items-center gap-2 px-6 md:px-8 lg:px-10 py-3.5 md:py-4 lg:py-5 rounded-full bg-dark-primary text-dark-on-primary font-label text-xs sm:text-sm font-bold uppercase tracking-widest transition-all duration-300 hover:bg-[#EFE6D8] hover:scale-105 whitespace-nowrap"
               >
                 <span>Contact Me</span>
@@ -131,10 +132,10 @@ const SectionFooter: React.FC = () => {
         <div className="border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-row justify-center md:justify-between items-center gap-4 text-dark-on-surface-variant font-label text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.4em]">
           <div className="flex items-center gap-2.5">
             <span className="font-headline italic text-title-md text-dark-on-surface tracking-normal normal-case">SP.</span>
-            <span className="whitespace-nowrap">Karnataka - 2026</span>
+            <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>
           </div>
 
-          <span className="whitespace-nowrap hidden md:inline-block">End of notebook.</span>
+          <span className="whitespace-nowrap hidden md:inline-block">{FOOTER_CONTENT.signOff}</span>
         </div>
       </div>
     </footer>

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { useSectionReveal } from '../hooks/useSectionReveal';
+import { EDUCATION_CONTENT } from '../src/data/portfolioContent';
 
 const SectionEducation: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -36,61 +37,50 @@ const SectionEducation: React.FC = () => {
               <path d="M14 0 C22 52, 6 105, 14 156 C22 208, 6 262, 14 316 C20 356, 12 390, 14 420" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" vector-effect="non-scaling-stroke" opacity="0.7"></path>
             </svg>
 
-            {/* Item 1 */}
-            <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-3">
-              <span className="absolute -left-[25px] sm:-left-[31px] top-7 w-3 h-3 rounded-full bg-light-primary border-2 border-light-surface" aria-hidden="true"></span>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
-                  B.E. in Computer Science &amp; Engineering
-                </h3>
-                <span className="font-label text-label-sm text-light-on-surface-variant">2024 – Present</span>
-              </div>
-              <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant">
-                Siddaganga Institute of Technology, Tumkur, Karnataka
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Data Structures &amp; Algorithms</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Database Management Systems</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Operating Systems</span>
-              </div>
-            </article>
-
-            {/* Item 2 */}
-            <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-3">
-              <span className="absolute -left-[24px] sm:-left-[30px] top-7 w-2.5 h-2.5 rounded-full bg-light-tertiary border-2 border-light-surface" aria-hidden="true"></span>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
-                  Higher Secondary Education (Class XI &amp; XII)
-                </h3>
-                <span className="font-label text-label-sm text-light-on-surface-variant">2022 – 2024</span>
-              </div>
-              <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant">
-                Chinmaya Vidyalaya, Bokaro Steel City, Jharkhand
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Computer Science</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Mathematics</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Physics</span>
-              </div>
-            </article>
-
-            {/* Item 3 */}
-            <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-3">
-              <span className="absolute -left-[24px] sm:-left-[30px] top-7 w-2.5 h-2.5 rounded-full bg-light-outline border-2 border-light-surface" aria-hidden="true"></span>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
-                  Primary &amp; Secondary Education (Nursery – Class X)
-                </h3>
-                <span className="font-label text-label-sm text-light-on-surface-variant">2010 – 2022</span>
-              </div>
-              <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant">
-                Holy Family School, Bhagalpur, Bihar
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Foundational Computing</span>
-                <span className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Mathematics</span>
-              </div>
-            </article>
+            {EDUCATION_CONTENT.items.map((item, idx) => (
+              <article key={item.degree} className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-3">
+                <span
+                  className={`absolute top-7 rounded-full border-2 border-light-surface ${
+                    idx === 0
+                      ? '-left-[25px] sm:-left-[31px] w-3 h-3 bg-light-primary'
+                      : idx === 1
+                      ? '-left-[24px] sm:-left-[30px] w-2.5 h-2.5 bg-light-tertiary'
+                      : '-left-[24px] sm:-left-[30px] w-2.5 h-2.5 bg-light-outline'
+                  }`}
+                  aria-hidden="true"
+                ></span>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
+                    {item.degree}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <span className="font-label text-label-sm text-light-on-surface-variant">{item.period}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-sm font-label text-[11px] uppercase tracking-wider border ${
+                        item.status === 'In Progress'
+                          ? 'border-light-primary/30 bg-light-primary/10 text-light-primary'
+                          : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant'
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                  </div>
+                </div>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant">
+                  {item.school}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {item.courses.map((course) => (
+                    <span
+                      key={course}
+                      className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant"
+                    >
+                      {course}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>

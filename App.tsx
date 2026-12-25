@@ -214,11 +214,11 @@ const App: React.FC = () => {
         {contentMounted && (
           <div ref={mainContentRef}>
             <SectionAbout />
-            <SectionProjects onOpenNote={setActiveNoteKey} />
+            <SectionProjects onOpenProject={setSelectedArticle} />
             <SectionPrinciples />
             <SectionSkills />
             <SectionFocus />
-            <SectionWritings onOpenNote={setActiveNoteKey} />
+            <SectionWritings onOpenArticle={setSelectedArticle} />
             <SectionEducation />
             <SectionFooter />
           </div>

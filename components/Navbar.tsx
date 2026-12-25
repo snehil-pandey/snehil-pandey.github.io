@@ -51,11 +51,11 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       tl.to(containerRef.current, {
         width: "1080px",
         padding: "12px 36px",
-        backgroundColor: "rgba(255, 255, 255, 0.85)",
+        backgroundColor: "rgba(251, 249, 244, 0.88)",
         backdropFilter: "blur(24px)",
         borderRadius: "9999px",
-        border: "1px solid rgba(212, 212, 216, 0.6)",
-        boxShadow: "0 20px 50px rgba(0, 0, 0, 0.05)",
+        border: "1px solid rgba(210, 198, 178, 0.7)",
+        boxShadow: "0 20px 50px rgba(27, 28, 25, 0.06)",
         marginTop: "24px",
         ease: "none"
       }, 0);
@@ -73,9 +73,9 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       });
 
       tl.to(containerRef.current, {
-        backgroundColor: "rgba(255, 255, 255, 0.8)",
+        backgroundColor: "rgba(251, 249, 244, 0.88)",
         backdropFilter: "blur(24px)",
-        borderBottom: "1px solid rgba(212, 212, 216, 0.5)",
+        borderBottom: "1px solid rgba(210, 198, 178, 0.6)",
         padding: "8px 24px",
         ease: "none"
       }, 0);
@@ -179,7 +179,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
             onClick={() => setIsMenuOpen(false)}
             aria-label="Home"
           >
-            <DOODLES.Logo className={`${isScrolled ? 'w-8 h-8 lg:w-9 lg:h-9' : 'w-10 h-10 lg:w-12 lg:h-12'} text-zinc-900 transition-all duration-500 group-hover:scale-110`} />
+            <DOODLES.Logo className={`${isScrolled ? 'w-8 h-8 lg:w-9 lg:h-9' : 'w-10 h-10 lg:w-12 lg:h-12'} text-light-on-surface transition-all duration-500 group-hover:scale-110`} />
           </a>
 
           {/* Desktop Nav */}
@@ -188,10 +188,10 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
               <a 
                 key={link.name} 
                 href={link.href}
-                className="text-[9px] xl:text-[10px] font-bold uppercase tracking-[0.16em] xl:tracking-[0.25em] text-zinc-400 hover:text-zinc-900 transition-all duration-500 relative group whitespace-nowrap"
+                className="text-[9px] xl:text-[10px] font-bold uppercase tracking-[0.16em] xl:tracking-[0.25em] text-light-on-surface-variant hover:text-light-on-surface transition-all duration-500 relative group whitespace-nowrap"
               >
                 {link.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-zinc-900 transition-all duration-500 group-hover:w-full" />
+                <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-terracotta-accent transition-all duration-500 group-hover:w-full" />
               </a>
             ))}
           </div>
@@ -203,9 +203,9 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
             aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
             aria-expanded={isMenuOpen}
           >
-            <div className={`h-[2px] bg-zinc-900 transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 rotate-45 translate-y-[8px]' : (isScrolled ? 'w-5' : 'w-6')}`} />
-            <div className={`h-[2px] bg-zinc-900 transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'opacity-0 w-0' : (isScrolled ? 'w-3' : 'w-4')}`} />
-            <div className={`h-[2px] bg-zinc-900 transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 -rotate-45 -translate-y-[8px]' : (isScrolled ? 'w-4' : 'w-5')}`} />
+            <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 rotate-45 translate-y-[8px]' : (isScrolled ? 'w-5' : 'w-6')}`} />
+            <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'opacity-0 w-0' : (isScrolled ? 'w-3' : 'w-4')}`} />
+            <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 -rotate-45 -translate-y-[8px]' : (isScrolled ? 'w-4' : 'w-5')}`} />
           </button>
         </div>
       </nav>
@@ -217,15 +217,15 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         }`}
       >
         {/* Atmospheric Background Layers */}
-        <div className="absolute inset-0 bg-white" />
+        <div className="absolute inset-0 bg-light-surface" />
         
         {/* Subtle Split-tone / Spotlight Effect */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(244,244,245,0.4)_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-white/50 via-transparent to-zinc-100/30" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(239,230,216,0.45)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-light-surface/60 via-transparent to-warm-beige-wash/35" />
         
         {/* Soft Atmospheric Glows */}
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-zinc-50 rounded-full blur-[120px] opacity-60" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-zinc-100 rounded-full blur-[120px] opacity-40" />
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-warm-beige-wash rounded-full blur-[120px] opacity-60" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-warm-stone/30 rounded-full blur-[120px] opacity-40" />
 
         <div className="relative h-full w-full flex flex-col justify-center px-8 sm:px-12 backdrop-blur-sm">
           {/* Header space for the S.P. logo to stay visible */}
@@ -243,12 +243,12 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
                   onClick={() => setIsMenuOpen(false)}
                   className="group flex items-baseline gap-3 sm:gap-4 transition-all duration-500"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-zinc-400 group-hover:text-zinc-900 transition-colors shrink-0">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-terracotta-accent group-hover:text-light-on-surface transition-colors shrink-0">
                     0{idx + 1}
                   </span>
-                  <h3 className="serif text-2xl sm:text-3xl md:text-4xl italic text-zinc-900 group-hover:translate-x-3 transition-transform duration-500 relative whitespace-nowrap">
+                  <h3 className="serif text-2xl sm:text-3xl md:text-4xl italic text-light-on-surface group-hover:translate-x-3 transition-transform duration-500 relative whitespace-nowrap">
                     {link.name}
-                    <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-zinc-900 transition-all duration-500 group-hover:w-full" />
+                    <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-terracotta-accent transition-all duration-500 group-hover:w-full" />
                   </h3>
                 </a>
               ))}
@@ -257,11 +257,11 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           
           {/* Decorative Doodle - Positioned to balance the layout in landscape */}
           <div className="h-32 flex-shrink-0 flex items-center justify-between max-md:landscape:h-20">
-            <div className="flex items-center gap-4 opacity-40">
-              <DOODLES.Star className="w-6 h-6 text-zinc-400" />
-              <span className="text-[8px] uppercase tracking-[0.5em] font-bold text-zinc-500">Navigation</span>
+            <div className="flex items-center gap-4 opacity-50">
+              <DOODLES.Star className="w-6 h-6 text-olive-accent" />
+              <span className="text-[8px] uppercase tracking-[0.5em] font-bold text-light-on-surface-variant">Navigation</span>
             </div>
-            <DOODLES.Wave className="w-24 text-zinc-200 max-md:landscape:w-16" />
+            <DOODLES.Wave className="w-24 text-warm-stone max-md:landscape:w-16" />
           </div>
         </div>
       </div>

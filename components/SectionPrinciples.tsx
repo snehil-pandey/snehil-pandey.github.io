@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { useSectionReveal } from '../hooks/useSectionReveal';
+import { PRINCIPLES_CONTENT } from '../src/data/portfolioContent';
 
 const SectionPrinciples: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -17,10 +18,10 @@ const SectionPrinciples: React.FC = () => {
                 Engineering Principles
               </span>
               <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
-                How I Build Software.
+                {PRINCIPLES_CONTENT.heading}
               </h2>
               <p data-design-text-token="body-md" className="font-body text-body-md text-light-on-surface-variant max-w-prose">
-                Guiding engineering principles that keep my codebases predictable, resilient, and useful.
+                {PRINCIPLES_CONTENT.subheading}
               </p>
             </div>
             {/* Small hand-drawn 4-point star ink mark */}
@@ -30,53 +31,19 @@ const SectionPrinciples: React.FC = () => {
           </header>
 
           <div className="relative z-10 divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
-            <div className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
-              <span className="sm:col-span-2 font-headline text-headline-md text-light-tertiary tabular-nums">01</span>
-              <div className="sm:col-span-10 flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
-                  Performance is part of design
-                </h3>
-                <p data-design-text-token="body-md" className="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
-                  I care about applications running smoothly even on limited or low-cost hardware. Fast start times, low RAM footprints, and smooth frame rates aren’t optional extras—they respect the user’s time and device.
-                </p>
+            {PRINCIPLES_CONTENT.items.map((item) => (
+              <div key={item.number} className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
+                <span className="sm:col-span-2 font-headline text-headline-md text-light-tertiary tabular-nums">{item.number}</span>
+                <div className="sm:col-span-10 flex flex-col gap-1.5">
+                  <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
+                    {item.title}
+                  </h3>
+                  <p data-design-text-token="body-md" className="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+                    {item.description}
+                  </p>
+                </div>
               </div>
-            </div>
-
-            <div className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
-              <span className="sm:col-span-2 font-headline text-headline-md text-light-tertiary tabular-nums">02</span>
-              <div className="sm:col-span-10 flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
-                  Offline-first resilience
-                </h3>
-                <p data-design-text-token="body-md" className="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
-                  Software shouldn’t freeze when internet connection flickers. By prioritizing local storage and background sync engines, apps stay instant and usable regardless of connectivity.
-                </p>
-              </div>
-            </div>
-
-            <div className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
-              <span className="sm:col-span-2 font-headline text-headline-md text-light-tertiary tabular-nums">03</span>
-              <div className="sm:col-span-10 flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
-                  Clarity over complex abstraction
-                </h3>
-                <p data-design-text-token="body-md" className="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
-                  Simple, readable code beats clever over-engineering every time. Clean module boundaries and predictable data flows make systems far easier to debug and extend.
-                </p>
-              </div>
-            </div>
-
-            <div className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
-              <span className="sm:col-span-2 font-headline text-headline-md text-light-tertiary tabular-nums">04</span>
-              <div className="sm:col-span-10 flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
-                  Solving real workflow friction
-                </h3>
-                <p data-design-text-token="body-md" className="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
-                  I build software to solve actual day-to-day bottlenecks or operational headaches, focusing on usability and reliability over adding unneeded feature volume.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
