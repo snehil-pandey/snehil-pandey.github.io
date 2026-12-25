@@ -63,12 +63,13 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
             { opacity: 0 },
             {
               opacity: targetOpacity,
-              duration: 1.45,
-              ease: 'power2.out',
+              ease: 'none',
               scrollTrigger: {
                 trigger: el,
-                start: 'top 90%',
-                once: true,
+                start: 'top 95%',
+                end: 'top 45%',
+                scrub: true,
+                invalidateOnRefresh: true,
               },
             }
           );
