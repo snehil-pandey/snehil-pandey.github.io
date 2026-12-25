@@ -41,10 +41,12 @@ const SectionFooter: React.FC = () => {
 <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
+      {/* Mobile/tablet muted olive wash at top-left when dark botanical is hidden */}
+      <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition on left */}
       <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" className="footer-unfold hidden md:block absolute -left-10 -bottom-8 w-[420px] lg:w-[520px] h-auto object-contain opacity-50 pointer-events-none select-none" />
       {/* Tall leafy branch on right (footer only) */}
-      <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" className="hidden md:block absolute right-6 lg:right-14 bottom-12 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
+      <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" className="hidden md:block absolute right-6 lg:right-14 bottom-44 lg:bottom-52 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="footer-unfold absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none" />
 
