@@ -26,7 +26,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       return;
     }
 
-    const introDelay = 0.6;
+    const introDelay = 0.05;
 
     const triggerSmoothScrollNudge = () => {
       const originalScrollBehavior = document.documentElement.style.scrollBehavior;
@@ -80,7 +80,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         if (planeOnScroll) {
           scrollOutTl.to(
             planeOnScroll,
-            { x: 32, y: -24, rotation: 8, opacity: 0.25, ease: 'power1.out' },
+            { x: 28, y: -22, rotation: 6, opacity: 0.35, ease: 'power1.out' },
             0
           );
         }
@@ -89,7 +89,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         if (washesOnScroll.length > 0) {
           scrollOutTl.to(
             washesOnScroll,
-            { y: -18, scale: 1.04, opacity: 0.2, ease: 'power1.out' },
+            { y: -26, scale: 1.03, opacity: 0.3, ease: 'power1.out' },
             0
           );
         }
@@ -104,17 +104,17 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       if (washes && washes.length > 0) {
         gsap.fromTo(
           washes,
-          { opacity: 0, scale: 0.94 },
-          { opacity: (i) => (i === 0 ? 0.75 : i === 1 ? 0.55 : 0.45), scale: 1, duration: 1.1, stagger: 0.1, delay: introDelay, ease: 'power2.out', clearProps: 'transform' }
+          { opacity: 0.35, scale: 0.96 },
+          { opacity: (i) => (i === 0 ? 0.75 : i === 1 ? 0.55 : 0.45), scale: 1, duration: 0.75, stagger: 0.08, delay: introDelay, ease: 'power2.out', clearProps: 'transform' }
         );
       }
 
       mm.add('(max-width: 767px)', () => {
         if (!textRef.current || !portraitRef.current) return;
-        gsap.set(portraitRef.current, { opacity: 0, x: 0, scale: 0.96 });
+        gsap.set(portraitRef.current, { opacity: 1, x: 0, scale: 0.98 });
         gsap.set(textRef.current, { opacity: 1, y: 0 });
         if (staggerEls && staggerEls.length > 0) {
-          gsap.set(staggerEls, { opacity: 0, y: 18 });
+          gsap.set(staggerEls, { opacity: 1, y: 10 });
         }
 
         const tl = gsap.timeline({
@@ -126,9 +126,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         });
 
         tl.to(portraitRef.current, {
-          opacity: 1,
           scale: 1,
-          duration: 0.8,
+          duration: 0.5,
           ease: 'power3.out',
           clearProps: 'transform',
         });
@@ -137,14 +136,13 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           tl.to(
             staggerEls,
             {
-              opacity: 1,
               y: 0,
-              duration: 0.65,
-              stagger: 0.08,
+              duration: 0.45,
+              stagger: 0.05,
               ease: 'power3.out',
               clearProps: 'transform',
             },
-            '-=0.45'
+            '-=0.35'
           );
         }
       });
@@ -157,19 +155,19 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         const centerOffset =
           sectionRect.left + sectionRect.width / 2 - (portraitRect.left + portraitRect.width / 2);
 
-        gsap.set(textRef.current, { opacity: 0, x: 32 });
-        gsap.set(portraitRef.current, { opacity: 1, x: centerOffset, scale: 0.96 });
+        gsap.set(textRef.current, { opacity: 1, x: 16 });
+        gsap.set(portraitRef.current, { opacity: 1, x: centerOffset * 0.35, scale: 0.98 });
         if (staggerEls && staggerEls.length > 0) {
-          gsap.set(staggerEls, { opacity: 0, y: 14 });
+          gsap.set(staggerEls, { opacity: 1, y: 8 });
         }
         if (arrowRef.current) {
-          gsap.set(arrowRef.current, { opacity: 0, scale: 0.85 });
+          gsap.set(arrowRef.current, { opacity: 0.85, scale: 0.95 });
         }
         if (starEl) {
-          gsap.set(starEl, { opacity: 0, scale: 0.75, rotation: -12 });
+          gsap.set(starEl, { opacity: 0.9, scale: 0.92, rotation: -6 });
         }
         if (planeEl) {
-          gsap.set(planeEl, { opacity: 0, x: -10, y: 10 });
+          gsap.set(planeEl, { opacity: 0.9, x: -6, y: 6 });
         }
 
         const tl = gsap.timeline({
@@ -183,33 +181,31 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         tl.to(portraitRef.current, {
           x: 0,
           scale: 1,
-          duration: 1.15,
-          ease: 'power4.inOut',
+          duration: 0.65,
+          ease: 'power3.out',
           clearProps: 'transform',
         }).to(
           textRef.current,
           {
-            opacity: 1,
             x: 0,
-            duration: 1.0,
+            duration: 0.55,
             ease: 'power3.out',
             clearProps: 'transform',
           },
-          '-=0.85'
+          '-=0.5'
         );
 
         if (staggerEls && staggerEls.length > 0) {
           tl.to(
             staggerEls,
             {
-              opacity: 1,
               y: 0,
-              duration: 0.65,
-              stagger: 0.075,
+              duration: 0.45,
+              stagger: 0.04,
               ease: 'power3.out',
               clearProps: 'transform',
             },
-            '-=0.8'
+            '-=0.45'
           );
         }
 
@@ -217,12 +213,12 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           tl.to(
             arrowRef.current,
             {
-              opacity: 0.8,
+              opacity: 0.85,
               scale: 1,
-              duration: 0.45,
+              duration: 0.35,
               ease: 'power2.out',
             },
-            '-=0.2'
+            '-=0.25'
           );
         }
 
@@ -230,10 +226,10 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           tl.to(
             starEl,
             {
-              opacity: 0.85,
+              opacity: 0.9,
               scale: 1,
               rotation: 0,
-              duration: 0.45,
+              duration: 0.35,
               ease: 'power2.out',
             },
             '<'
@@ -244,10 +240,10 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           tl.to(
             planeEl,
             {
-              opacity: 0.85,
+              opacity: 0.9,
               x: 0,
               y: 0,
-              duration: 0.55,
+              duration: 0.4,
               ease: 'power2.out',
             },
             '<'

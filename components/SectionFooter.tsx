@@ -44,11 +44,11 @@ const SectionFooter: React.FC = () => {
       {/* Mobile/tablet muted olive wash at top-left when dark botanical is hidden */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition on left */}
-      <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" className="footer-unfold hidden md:block absolute -left-10 -bottom-8 w-[420px] lg:w-[520px] h-auto object-contain opacity-50 pointer-events-none select-none" />
+      <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" className="hidden md:block absolute -left-16 -bottom-16 w-[380px] lg:w-[440px] h-auto object-contain opacity-35 pointer-events-none select-none" />
       {/* Tall leafy branch on right (footer only) */}
       <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" className="hidden md:block absolute right-6 lg:right-14 bottom-44 lg:bottom-52 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right */}
-      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="footer-unfold absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none" />
+      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="absolute -right-16 -bottom-16 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
       <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
         <div className="flex-1 flex flex-col justify-center items-center md:items-start text-center md:text-left">
@@ -133,7 +133,7 @@ const SectionFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-row justify-center md:justify-between items-center gap-4 text-dark-on-surface-variant font-label text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.4em]">
+        <div className="relative z-20 border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-row justify-center md:justify-between items-center gap-4 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.2em] sm:tracking-[0.35em]">
           <div className="flex items-center gap-2.5">
             <span className="font-headline italic text-title-md text-dark-on-surface tracking-normal normal-case">SP.</span>
             <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>

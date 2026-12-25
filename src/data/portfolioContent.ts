@@ -39,7 +39,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     problem:
       'Small-to-medium retail and wholesale merchants require instantaneous point-of-sale checkout, GST-compliant invoicing, and inventory tracking without cloud reliance, subscription costs, or internet latency.',
     built: [
-      'Offline-first SQLite local engine running in WAL mode with <15ms atomic commits',
+      'Offline-first SQLite local engine running in WAL mode with atomic local commits',
       'Authoritative 28-precision fixed Decimal financial engine for zero tax & discount rounding errors',
       'Statutory Indian GST compliance engine generating automated GSTR-1, GSTR-3B, & HSN registers',
       'Declarative JSON invoice designer with live preview and hardware thermal receipt spooling',
@@ -66,7 +66,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     problem:
       'Drivers in congested institutional and urban campuses circle endlessly for open slots without real-time sensor occupancy maps, space reservation, or live navigation.',
     built: [
-      'Distributed IoT camera & hardware sensor occupancy detection with sub-100ms sync',
+      'Distributed IoT camera & hardware sensor occupancy detection with low-latency real-time sync',
       'Interactive live spot routing engine with geospatial maps and automatic bay reservations',
       'Cross-platform Flutter application with real-time Firebase & local offline fallback cache',
       'Automated gate ticketing with time-elapsed fare calculations and QR pass generation',

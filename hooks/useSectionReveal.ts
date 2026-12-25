@@ -54,6 +54,27 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         }
       }
 
+      const parallaxWashes = el.querySelectorAll('.wash-parallax');
+      if (parallaxWashes.length > 0) {
+        parallaxWashes.forEach((wash) => {
+          gsap.fromTo(
+            wash,
+            { y: 18 },
+            {
+              y: -26,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+      }
+
       const items = el.querySelectorAll('article, .divide-y > div, .grid > div');
       if (items.length > 0) {
         items.forEach((item, idx) => {
