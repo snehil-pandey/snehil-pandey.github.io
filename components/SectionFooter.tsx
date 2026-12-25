@@ -42,7 +42,9 @@ const SectionFooter: React.FC = () => {
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Supplied dark botanical composition on left */}
-      <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" className="footer-unfold hidden md:block absolute -left-8 -bottom-6 w-72 h-auto object-contain opacity-45 pointer-events-none select-none" />
+      <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" className="footer-unfold hidden md:block absolute -left-10 -bottom-8 w-[420px] lg:w-[520px] h-auto object-contain opacity-50 pointer-events-none select-none" />
+      {/* Tall leafy branch on right (footer only) */}
+      <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" className="hidden md:block absolute right-6 lg:right-14 bottom-12 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="footer-unfold absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none" />
 
