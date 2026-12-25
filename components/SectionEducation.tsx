@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useSectionReveal } from '../hooks/useSectionReveal';
 
 const SectionEducation: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  useSectionReveal(sectionRef);
+
   return (
-<section id="education" className="reveal-section relative py-20 md:py-28 px-page-margin">
-        <div className="max-w-5xl mx-auto flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+<section id="education" ref={sectionRef} className="reveal-section relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
+        <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
           {/* Supplied warm corner wash, botanical leaf cluster & stack of books at bottom-right */}
           <img src="/assets/stitch/images/image_20.png" alt="" aria-hidden="true" className="hidden md:block absolute -right-10 -bottom-16 z-0 w-72 h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply" />
           <img src="/assets/stitch/images/image_21.png" alt="" aria-hidden="true" className="hidden md:block absolute -right-4 -bottom-4 z-10 w-24 h-auto object-contain opacity-80 pointer-events-none select-none" />

@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useSectionReveal } from '../hooks/useSectionReveal';
 
 const SectionPrinciples: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  useSectionReveal(sectionRef);
+
   return (
-<section id="principles" className="reveal-section relative py-20 md:py-28 px-page-margin">
-        <div className="max-w-5xl mx-auto flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+<section id="principles" ref={sectionRef} className="reveal-section relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
+        <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
           {/* Supplied organic olive pigment wash in left margin */}
           <img src="/assets/stitch/images/image_3.png" alt="" aria-hidden="true" className="hidden md:block absolute -left-24 top-24 w-64 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply" />
 

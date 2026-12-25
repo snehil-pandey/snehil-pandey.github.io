@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useSectionReveal } from '../hooks/useSectionReveal';
 
 const SectionAbout: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  useSectionReveal(sectionRef);
+
   return (
-<section id="about" className="reveal-section relative py-20 md:py-28 px-page-margin">
-        <div className="max-w-5xl mx-auto flex flex-col gap-16 relative">
+<section id="about" ref={sectionRef} className="reveal-section min-h-screen w-full flex flex-col justify-center relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
+        <div className="max-w-6xl mx-auto w-full flex flex-col gap-16 relative">
           <div className="border-t border-light-outline-variant/80 pt-10">
             {/* Top Split: Narrative + Tilted Polaroid */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">

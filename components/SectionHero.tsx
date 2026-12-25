@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
 
 interface SectionHeroProps {
   startAnimation?: boolean;
@@ -6,18 +7,143 @@ interface SectionHeroProps {
 }
 
 const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHeroAnimationComplete }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (startAnimation) {
+    if (!startAnimation) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
       onHeroAnimationComplete?.();
+      return;
     }
+
+    const introDelay = 0.6;
+
+    const triggerSmoothScrollNudge = () => {
+      const originalScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+
+      const scrollState = { y: window.scrollY };
+      const startY = scrollState.y;
+      const targetY = startY + 60;
+
+      const scrollTl = gsap.timeline({
+        onComplete: () => {
+          document.documentElement.style.scrollBehavior = originalScrollBehavior;
+        },
+      });
+
+      scrollTl
+        .to(scrollState, {
+          y: targetY,
+          duration: 0.4,
+          ease: 'sine.inOut',
+          onUpdate: () => window.scrollTo(0, scrollState.y),
+        })
+        .to(scrollState, {
+          y: startY,
+          duration: 0.3,
+          ease: 'sine.inOut',
+          onUpdate: () => window.scrollTo(0, scrollState.y),
+        });
+    };
+
+    const ctx = gsap.context(() => {
+      if (contentRef.current && sectionRef.current) {
+        gsap.fromTo(
+          contentRef.current,
+          { opacity: 1 },
+          {
+            opacity: 0.3,
+            ease: 'power1.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(max-width: 767px)', () => {
+        if (!textRef.current || !portraitRef.current) return;
+        gsap.set(portraitRef.current, { opacity: 1, x: 0 });
+        gsap.set(textRef.current, { opacity: 0, y: 24 });
+
+        const tl = gsap.timeline({
+          delay: introDelay,
+          onComplete: () => {
+            onHeroAnimationComplete?.();
+            triggerSmoothScrollNudge();
+          },
+        });
+
+        tl.to(textRef.current, {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          ease: 'power3.out',
+        });
+      });
+
+      mm.add('(min-width: 768px)', () => {
+        if (!portraitRef.current || !sectionRef.current || !textRef.current) return;
+        gsap.set(portraitRef.current, { x: 0 });
+        const portraitRect = portraitRef.current.getBoundingClientRect();
+        const sectionRect = sectionRef.current.getBoundingClientRect();
+        const centerOffset =
+          sectionRect.left + sectionRect.width / 2 - (portraitRect.left + portraitRect.width / 2);
+
+        gsap.set(textRef.current, { opacity: 0, x: 40, scale: 0.95 });
+        gsap.set(portraitRef.current, { opacity: 1, x: centerOffset });
+
+        const tl = gsap.timeline({
+          delay: introDelay,
+          onComplete: () => {
+            onHeroAnimationComplete?.();
+            triggerSmoothScrollNudge();
+          },
+        });
+
+        tl.to(portraitRef.current, {
+          x: 0,
+          duration: 1.2,
+          ease: 'power4.inOut',
+        }).to(
+          textRef.current,
+          {
+            opacity: 1,
+            x: 0,
+            scale: 1,
+            duration: 1.2,
+            ease: 'power4.inOut',
+          },
+          '<'
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
   }, [startAnimation, onHeroAnimationComplete]);
 
   return (
-<section id="hero" className="relative overflow-hidden min-h-[calc(1024px-64px)] flex items-center py-12 md:py-16 px-page-margin" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100dvh-64px)]">
-        <div className="max-w-4xl mx-auto w-full relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-6 items-center">
+<section id="hero" ref={sectionRef} className="min-h-screen w-full overflow-hidden relative flex flex-col items-center justify-center pt-16 pb-8 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+        <div ref={contentRef} className="max-w-6xl mx-auto w-full relative">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 lg:gap-12 items-center">
             {/* Portrait with Organic Watercolor Pigment Wash (Left Half, Centered) */}
-            <div className="flex items-center justify-center relative md:h-[410px]">
+            <div ref={portraitRef} className="flex items-center justify-center relative md:h-[430px] z-20">
               <div className="relative flex items-center justify-center">
                 {/* Supplied multi-layered watercolor pigment behind portrait (warm beige, faded terracotta, soft olive) */}
                 <img src="/assets/stitch/images/image_1.png" alt="" aria-hidden="true" className="absolute -inset-12 w-[420px] h-auto object-contain opacity-75 pointer-events-none select-none mix-blend-multiply" />
@@ -43,7 +169,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
             </div>
 
             {/* Hero Typography (Right Half, Same Height & Width, Left-Aligned Text Centered in Column) */}
-            <div className="flex items-center justify-center relative md:h-[410px]">
+            <div ref={textRef} className="flex items-center justify-center relative md:h-[430px] z-10">
               <div className="flex flex-col items-start text-left gap-4 max-w-md w-full">
                 <span className="font-headline italic text-title-md text-light-on-surface-variant">
                   Hi, I’m

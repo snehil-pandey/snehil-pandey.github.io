@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useSectionReveal } from '../hooks/useSectionReveal';
 
 const SectionFocus: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  useSectionReveal(sectionRef);
+
   return (
-<section id="focus" className="reveal-section py-20 md:py-28 px-page-margin">
-        <div className="max-w-5xl mx-auto flex flex-col gap-12 border-t border-light-outline-variant/80 pt-10">
+<section id="focus" ref={sectionRef} className="reveal-section py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
+        <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 border-t border-light-outline-variant/80 pt-10">
           <header className="flex items-end justify-between gap-4">
             <div className="flex flex-col gap-2.5">
               <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">

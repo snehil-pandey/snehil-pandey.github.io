@@ -1,8 +1,43 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
 
 const SectionFooter: React.FC = () => {
+  const footerRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      if (contentRef.current && footerRef.current) {
+        gsap.fromTo(
+          contentRef.current,
+          { opacity: 0, y: 60 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: 'power1.out',
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: 'top 85%',
+              end: 'top 40%',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-<footer id="footer" className="reveal-section relative overflow-hidden bg-dark-surface text-dark-on-surface py-20 md:py-28 px-page-margin">
+<footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/stitch/images/image_24.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Supplied dark botanical composition on left */}
@@ -10,8 +45,9 @@ const SectionFooter: React.FC = () => {
       {/* Supplied warm terracotta dark pigment cloud on right */}
       <img src="/assets/stitch/images/image_12.png" alt="" aria-hidden="true" className="absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none" />
 
-      <div className="max-w-5xl mx-auto relative z-10 flex flex-col gap-12">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
+        <div className="flex-1 flex flex-col justify-center">
+          <div className="flex flex-wrap items-end justify-between gap-6 w-full">
           <div className="flex flex-col gap-2.5">
             <h2 data-design-text-token="display-lg" className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface">
               Let’s <span className="italic text-[#D99B82]">connect.</span>
@@ -25,6 +61,7 @@ const SectionFooter: React.FC = () => {
             <span>Contact Me</span>
             <span className="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_outward</span>
           </a>
+          </div>
         </div>
 
         <div className="border-t border-dark-outline-variant pt-8 flex flex-wrap items-center justify-between gap-6 font-body text-body-sm text-dark-on-surface-variant">
