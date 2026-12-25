@@ -266,7 +266,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           src="/assets/stitch/washes/blue-capabilities.webp"
           alt=""
           aria-hidden="true"
-          className="hidden sm:block absolute right-0 bottom-0 md:top-1/2 md:-translate-y-1/2 w-[300px] md:w-[440px] lg:w-[520px] h-auto object-contain opacity-75 md:opacity-85 pointer-events-none select-none mix-blend-multiply z-0"
+          className="hidden sm:block absolute right-0 bottom-0 md:top-1/2 md:-translate-y-1/2 w-[160px] md:w-[230px] lg:w-[270px] h-auto object-contain opacity-60 md:opacity-70 pointer-events-none select-none mix-blend-multiply z-0"
         />
 
         <div ref={contentRef} className="max-w-5xl mx-auto w-full relative z-10">
