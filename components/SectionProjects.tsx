@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { ProjectGalleryModal } from './ProjectGalleryModal';
@@ -31,24 +31,6 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const moreGridRef = useRef<HTMLDivElement>(null);
   useSectionReveal(sectionRef);
-
-  useLayoutEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || !sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.to('.vyxen-botanical-drift', {
-        y: -6,
-        rotation: 1.2,
-        duration: 8.5,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
 
   useEffect(() => {
     if (!showMoreProjects || !moreGridRef.current) return;

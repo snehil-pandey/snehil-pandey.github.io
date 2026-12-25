@@ -24,7 +24,7 @@ const SectionEducation: React.FC = () => {
             trigger: path,
             start: 'top 78%',
             end: 'bottom 68%',
-            scrub: 0.65,
+            scrub: true,
             invalidateOnRefresh: true,
           },
         });
@@ -41,7 +41,7 @@ const SectionEducation: React.FC = () => {
               trigger: dot,
               start: 'top 80%',
               end: 'top 62%',
-              scrub: 0.6,
+              scrub: true,
               invalidateOnRefresh: true,
             },
           });

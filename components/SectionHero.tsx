@@ -109,26 +109,6 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         );
       }
 
-      gsap.to('.hero-wash-drift-a', {
-        x: 6,
-        y: -5,
-        rotation: 0.6,
-        duration: 9,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
-      gsap.to('.hero-wash-drift-b', {
-        x: -5,
-        y: 6,
-        rotation: -0.5,
-        duration: 11,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
       mm.add('(max-width: 767px)', () => {
         if (!textRef.current || !portraitRef.current) return;
         gsap.set(portraitRef.current, { opacity: 0, x: 0, scale: 0.96 });

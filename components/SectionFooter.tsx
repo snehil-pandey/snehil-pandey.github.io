@@ -44,7 +44,7 @@ const SectionFooter: React.FC = () => {
               trigger: footerRef.current,
               start: 'top 85%',
               end: 'top 35%',
-              scrub: 0.85,
+              scrub: true,
               invalidateOnRefresh: true,
             },
           });

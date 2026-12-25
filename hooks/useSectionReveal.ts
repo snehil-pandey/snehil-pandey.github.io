@@ -59,14 +59,13 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         decors.forEach((decor) => {
           gsap.from(decor, {
             opacity: 0,
-            scale: 0.92,
-            y: 16,
-            ease: 'power2.out',
+            y: 12,
+            ease: 'none',
             scrollTrigger: {
               trigger: decor,
               start: 'top 92%',
-              end: 'top 48%',
-              scrub: 0.8,
+              end: 'top 52%',
+              scrub: true,
               invalidateOnRefresh: true,
             },
           });
@@ -78,14 +77,13 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         inkUnfolds.forEach((ink) => {
           gsap.from(ink, {
             opacity: 0,
-            scale: 0.95,
             clipPath: 'inset(0% 0% 100% 0%)',
-            ease: 'power2.out',
+            ease: 'none',
             scrollTrigger: {
               trigger: ink,
               start: 'top 90%',
-              end: 'top 45%',
-              scrub: 0.75,
+              end: 'top 48%',
+              scrub: true,
               invalidateOnRefresh: true,
             },
           });
@@ -109,8 +107,8 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
                 scrollTrigger: {
                   trigger: svg,
                   start: 'top 88%',
-                  end: 'top 45%',
-                  scrub: 0.7,
+                  end: 'top 48%',
+                  scrub: true,
                   invalidateOnRefresh: true,
                 },
               });
