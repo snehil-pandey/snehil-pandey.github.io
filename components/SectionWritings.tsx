@@ -42,40 +42,68 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
         </header>
 
         <div className="flex flex-col gap-6 relative z-10">
-          {visibleWritings.map((art, i) => (
-            <button
-              key={art.name}
-              type="button"
-              data-component-id="card-interactive"
-              data-component-type="card"
-              data-component-variant="interactive"
-              onClick={() => onOpenArticle?.(art)}
-              className="text-left group bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 md:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center transition-all duration-state-change hover:border-light-primary hover:-translate-y-0.5 hover:shadow-sm"
-            >
-              <div className="sm:col-span-4 overflow-hidden rounded-sm bg-light-surface-container-low">
-                <img
-                  src={STITCH_WRITING_IMAGES[i % STITCH_WRITING_IMAGES.length]}
-                  alt={art.name}
-                  className="w-full aspect-[4/3] object-cover photo-warm-mono transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="sm:col-span-8 flex flex-col gap-2">
-                <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-tertiary">
-                  {art.date} • Technical Note
-                </span>
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface transition-colors duration-state-change group-hover:text-light-primary">
-                  {art.name}
-                </h3>
-                <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-                  {art.description}
-                </p>
-                <span className="inline-flex items-center gap-1.5 pt-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface">
-                  <span>Read Note</span>
-                  <span className="material-symbols-outlined text-body-sm transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
-                </span>
-              </div>
-            </button>
-          ))}
+          {visibleWritings.map((art, i) => {
+            const isExternal = !art.isMD && /^https?:\/\//.test(art.link);
+            const cover = art.image || STITCH_WRITING_IMAGES[i % STITCH_WRITING_IMAGES.length];
+            const cardContent = (
+              <>
+                <div className="sm:col-span-4 overflow-hidden rounded-sm bg-light-surface-container-low">
+                  <img
+                    src={cover}
+                    alt={art.name}
+                    className="w-full aspect-[4/3] object-cover photo-warm-mono transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="sm:col-span-8 flex flex-col gap-2">
+                  <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-tertiary">
+                    {art.date} • {art.category || 'Technical Note'}
+                  </span>
+                  <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface transition-colors duration-state-change group-hover:text-light-primary">
+                    {art.name}
+                  </h3>
+                  <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                    {art.description}
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 pt-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface">
+                    <span>{art.actionLabel || (isExternal ? 'Read External' : 'Read Note')}</span>
+                    <span className="material-symbols-outlined text-body-sm transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">
+                      {isExternal ? 'arrow_outward' : 'arrow_forward'}
+                    </span>
+                  </span>
+                </div>
+              </>
+            );
+
+            const cardClass =
+              'text-left group bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 md:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center transition-all duration-state-change hover:border-light-primary hover:-translate-y-0.5 hover:shadow-sm';
+
+            return isExternal ? (
+              <a
+                key={art.name}
+                href={art.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-component-id="card-interactive"
+                data-component-type="card"
+                data-component-variant="interactive"
+                className={cardClass}
+              >
+                {cardContent}
+              </a>
+            ) : (
+              <button
+                key={art.name}
+                type="button"
+                data-component-id="card-interactive"
+                data-component-type="card"
+                data-component-variant="interactive"
+                onClick={() => onOpenArticle?.(art)}
+                className={cardClass}
+              >
+                {cardContent}
+              </button>
+            );
+          })}
         </div>
 
         {writingLinks.length > 2 && (

@@ -17,41 +17,111 @@ export interface WritingLink {
   type: 'writing' | 'project';
   isMD: boolean;
   isBunch?: boolean;
+  category?: string;
+  actionLabel?: string;
   structure?: StructureItem[];
 }
 
 export const writingLinks: WritingLink[] = [
   {
-    image: "https://picsum.photos/seed/journal1/800/600",
-    date: "April 2024",
-    name: "Why I Chose SQLite for an Offline Retail ERP",
-    description: "An analysis of ACID compliance, zero-configuration local persistence, and background sync strategies for Kirana shop checkout systems.",
-    link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
-    repoLink: "https://github.com/facebook/react",
+    image: '/assets/photos/writing-cover-primary.png',
+    date: 'March 2026',
+    category: 'CS Notes Series',
+    actionLabel: 'Read Series',
+    name: 'Silicon Basics',
+    description:
+      'A learning-oriented collection of core computer science notes — from binary and CPU components to opcodes, compiling code to binary, and the instruction cycle.',
+    link: 'https://raw.githubusercontent.com/snehil-pandey/silicon-basics/main/001_how_it_works.md',
+    repoLink: 'https://github.com/snehil-pandey/silicon-basics',
     isMD: true,
-    isBunch: false,
-    type: 'writing'
+    isBunch: true,
+    type: 'writing',
+    structure: [
+      {
+        name: '001_how_it_works.md',
+        type: 'file',
+        link: 'https://raw.githubusercontent.com/snehil-pandey/silicon-basics/main/001_how_it_works.md',
+      },
+      {
+        name: '002_binary.md',
+        type: 'file',
+        link: 'https://raw.githubusercontent.com/snehil-pandey/silicon-basics/main/002_binary.md',
+      },
+      {
+        name: '003_core_components_CPU.md',
+        type: 'file',
+        link: 'https://raw.githubusercontent.com/snehil-pandey/silicon-basics/main/003_core_components_CPU.md',
+      },
+      {
+        name: '004_opcode_operands.md',
+        type: 'file',
+        link: 'https://raw.githubusercontent.com/snehil-pandey/silicon-basics/main/004_opcode_operands.md',
+      },
+      {
+        name: '005_code_to_bin.md',
+        type: 'file',
+        link: 'https://raw.githubusercontent.com/snehil-pandey/silicon-basics/main/005_code_to_bin.md',
+      },
+      {
+        name: '006_instruction_cycle.md',
+        type: 'file',
+        link: 'https://raw.githubusercontent.com/snehil-pandey/silicon-basics/main/006_instruction_cycle.md',
+      },
+    ],
   },
   {
-    image: "https://picsum.photos/seed/journal2/800/600",
-    date: "March 2024",
-    name: "Lessons Building a Local AI Assistant on 8GB RAM",
-    description: "How ONNX model quantization and local vector indexing enable fast semantic document search without GPU hardware or external API calls.",
-    link: "https://raw.githubusercontent.com/framer/motion/main/README.md",
-    repoLink: "https://github.com/framer/motion",
-    isMD: true,
+    image: '/assets/photos/writing-cover-secondary.png',
+    date: 'Medium',
+    category: 'Algorithm Essay',
+    actionLabel: 'Read on Medium',
+    name: 'Understanding Split Factorial Calculation',
+    description:
+      'An explanation of fast factorial computation through powers of two, odd components, and recursive binary splitting.',
+    link: 'https://snehil-pandey.medium.com/understanding-split-factorial-calculation-b374ac44a3f0',
+    isMD: false,
     isBunch: false,
-    type: 'writing'
+    type: 'writing',
   },
   {
-    image: "https://picsum.photos/seed/journal3/800/600",
-    date: "January 2024",
-    name: "Designing Invoice Templates as Declarative JSON Schemas",
-    description: "Building a lightweight, customizable printing engine that converts JSON specs into pixel-perfect PDF receipts on thermal printers.",
-    link: "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/master/README.md",
-    repoLink: "https://github.com/tailwindlabs/tailwindcss",
-    isMD: true,
+    image: '/assets/photos/writing-cover-primary.png',
+    date: 'Ongoing',
+    category: 'Web Stories',
+    actionLabel: 'Visit Literary Room',
+    name: 'The Literary Room',
+    description:
+      'My personal independent literary publication — featuring How Do We Even Think? (standalone) and Dreamy Destiny (5-chapter workplace slice-of-life serial).',
+    link: 'https://snehil-pandey.github.io/web-stories/',
+    repoLink: 'https://github.com/snehil-pandey/web-stories',
+    isMD: false,
     isBunch: false,
-    type: 'writing'
-  }
+    type: 'writing',
+  },
+  {
+    image: '/assets/photos/writing-cover-secondary.png',
+    date: 'Standalone',
+    category: 'Short Story',
+    actionLabel: 'Read Story',
+    name: 'How Do We Even Think?',
+    description:
+      'A standalone mysterious tale written under Still Muse and published in The Literary Room.',
+    link: 'https://snehil-pandey.github.io/web-stories/how-do-we-even-think/',
+    repoLink: 'https://github.com/snehil-pandey/web-stories',
+    isMD: false,
+    isBunch: false,
+    type: 'writing',
+  },
+  {
+    image: '/assets/photos/writing-cover-primary.png',
+    date: 'April 2023',
+    category: 'Short Story',
+    actionLabel: 'Read Story',
+    name: 'The Null',
+    description:
+      'A short creative story imagining the birth of null.',
+    link: 'https://snehil-pandey.github.io/the-null/',
+    repoLink: 'https://github.com/snehil-pandey/the-null',
+    isMD: false,
+    isBunch: false,
+    type: 'writing',
+  },
 ];
