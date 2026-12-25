@@ -218,14 +218,19 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       >
         {/* Atmospheric Background Layers */}
         <div className="absolute inset-0 bg-light-surface" />
-        
-        {/* Subtle Split-tone / Spotlight Effect */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(239,230,216,0.45)_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-light-surface/60 via-transparent to-warm-beige-wash/35" />
-        
-        {/* Soft Atmospheric Glows */}
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-warm-beige-wash rounded-full blur-[120px] opacity-60" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-warm-stone/30 rounded-full blur-[120px] opacity-40" />
+        <div className="paper-grain fixed inset-0 pointer-events-none" aria-hidden="true" />
+        <img
+          src="/assets/stitch/washes/warm-beige-wash.webp"
+          alt=""
+          aria-hidden="true"
+          className="absolute -top-16 -right-16 w-80 sm:w-96 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
+        />
+        <img
+          src="/assets/stitch/washes/faded-terracotta-cloud.webp"
+          alt=""
+          aria-hidden="true"
+          className="absolute -bottom-16 -left-16 w-80 sm:w-96 h-auto object-contain opacity-35 pointer-events-none select-none mix-blend-multiply"
+        />
 
         <div className="relative h-full w-full flex flex-col justify-center px-8 sm:px-12 backdrop-blur-sm">
           {/* Header space for the S.P. logo to stay visible */}
@@ -255,13 +260,23 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
             </div>
           </div>
           
-          {/* Decorative Doodle - Positioned to balance the layout in landscape */}
+          {/* Decorative Stitch Image Accents - Positioned to balance the layout in landscape */}
           <div className="h-32 flex-shrink-0 flex items-center justify-between max-md:landscape:h-20">
-            <div className="flex items-center gap-4 opacity-50">
-              <DOODLES.Star className="w-6 h-6 text-olive-accent" />
-              <span className="text-[8px] uppercase tracking-[0.5em] font-bold text-light-on-surface-variant">Navigation</span>
+            <div className="flex items-center gap-3 opacity-80">
+              <img
+                src="/assets/stitch/images/image_15.png"
+                alt=""
+                aria-hidden="true"
+                className="w-6 h-6 object-contain pointer-events-none select-none"
+              />
+              <span className="font-label text-[9px] uppercase tracking-[0.4em] font-medium text-light-on-surface-variant">Navigation</span>
             </div>
-            <DOODLES.Wave className="w-24 text-warm-stone max-md:landscape:w-16" />
+            <img
+              src="/assets/stitch/images/image_21.png"
+              alt=""
+              aria-hidden="true"
+              className="w-20 sm:w-24 max-md:landscape:w-16 h-auto object-contain opacity-80 pointer-events-none select-none mix-blend-multiply"
+            />
           </div>
         </div>
       </div>
