@@ -21,14 +21,14 @@ export interface ProjectItem {
 export const ABOUT_CONTENT = {
   heading: 'Engineering for reality.',
   intro:
-    'I am a computer science student engineering software for real-world constraints. Rather than following transient trends, I focus on practical systems, ranging from offline-first local databases for small businesses to software optimization for resource-constrained hardware.',
+    'I am a computer science student at SIT Tumkur building systems that hold up under real-world constraints — from multi-tenant platforms and automated CI/CD pipelines to local-first desktop utilities and developer tools.',
   polaroidCaption: 'Karnataka, 2026',
   whatIBuildHeading: 'What I build',
   whatIBuildBody:
-    'I craft reliable desktop & web applications that run fast, work offline, and solve immediate workflow friction for real users.',
+    'Multi-tenant web platforms, desktop tools, and developer CLIs designed with clear module boundaries, predictable state, and automated checks from commit to deployment.',
   whereIFocusHeading: 'Where I focus',
   whereIFocusBody:
-    'Low-resource optimization, clean API design, and offline local state management. I build software that feels instant on standard hardware without relying on constant cloud connectivity.',
+    'System architecture, CI/CD automation (GitHub Actions), multi-tenant scaling, and performance engineering that keeps software reliable as usage and complexity grow.',
 };
 
 export const FEATURED_PROJECTS: ProjectItem[] = [
@@ -80,7 +80,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
       '/projects/park-here/stream_overview.jpg',
     ],
     link: '/docs/park-here-architecture.md',
-    repoLink: 'https://github.com/snehil-pandey',
+    repoLink: 'https://github.com/snehil-pandey/smart-parking-occupancy-system',
     isLiveAvail: false,
     statusBadge: 'Verified System',
     statusHoverText: 'Full engineering report available',
@@ -113,18 +113,38 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
 
 export const MORE_PROJECTS: ProjectItem[] = [
   {
+    id: 'dormex-sit',
+    name: 'DORMEX-SIT',
+    tagline: 'Multi-Tenant Campus Accommodation & Governance Platform',
+    problem:
+      'Multi-tenant, policy-governed hostel management, priority-aware seat allocation, transactional SVG floor-plan governance, and isolated developer control plane with automated GitHub Actions CI/CD, security, and docs pipelines.',
+    built: [
+      'Three isolated web surfaces: public tenant portals (/i/:slug/*), institutional app (/app/*), and developer control plane (/dev/*)',
+      'Automated CI/CD with GitHub Actions workflows for CI checks, security audits, scheduled maintenance/turns, and docs deployment',
+      'Policy-governed seat allocation and transactional floor-plan rules backed by Firebase Auth and Security Rules',
+    ],
+    stack: ['TypeScript', 'React 19', 'Vite', 'Tailwind CSS', 'Firebase', 'GitHub Actions'],
+    image: '/projects/root-analyser/preview.png',
+    snapshots: [],
+    link: '',
+    repoLink: 'https://github.com/snehil-pandey/DORMEX-SIT',
+    projectUrl: 'https://dormex-sit-five.vercel.app/',
+    isLiveAvail: true,
+    statusBadge: 'Live',
+  },
+  {
     id: 'md-renderer',
     name: 'Declarative MD Engine',
-    tagline: 'Dynamic Theme-Driven Markdown Reader Service',
+    tagline: 'Markdown-to-HTML Rendering API with Themes & Caching',
     problem:
-      'Technical writers and storytellers need a zero-bundle markdown rendering pipeline that converts raw text into themed, interactive reading layouts with KaTeX, Mermaid, and custom typographic schemas.',
+      'A Markdown-to-HTML rendering API with themes, caching, and security — converting raw markdown into themed reading layouts with KaTeX, Mermaid, and custom typographic schemas.',
     built: [
       'Custom JSON-driven theme engine (poem, story, scientific-doc, ancient-script)',
       'Unified server-side and client-side AST pipeline supporting GFM and mathematical syntax',
-      'Dynamic layout generation with zero client overhead and hot-reload theme switching',
+      'Dynamic layout generation with caching and sanitization',
       'Integrated diagram compiler for automated Mermaid flowchart & sequence generation',
     ],
-    stack: ['Node.js', 'Express', 'Markdown-it', 'Highlight.js', 'KaTeX'],
+    stack: ['JavaScript', 'Node.js', 'Express', 'Markdown-it', 'Highlight.js', 'KaTeX'],
     image: '/projects/hisab-pro/invoice_designer.gif',
     snapshots: [
       '/projects/hisab-pro/invoice_designer.gif',
@@ -132,8 +152,119 @@ export const MORE_PROJECTS: ProjectItem[] = [
       '/projects/hisab-pro/checkout_invoice.gif',
     ],
     link: '/docs/md-renderer-doc.md',
-    repoLink: 'https://github.com/snehil-pandey',
+    repoLink: 'https://github.com/snehil-pandey/md-renderer',
+    projectUrl: 'https://md-renderer-nine.vercel.app',
+    isLiveAvail: true,
+  },
+  {
+    id: 'movenlink',
+    name: 'movenlink',
+    tagline: 'Move Windows Apps Across Drives Using Symbolic Links',
+    problem:
+      'CLI developer utility to move installed apps across drives on Windows using symbolic links — keeping paths intact with no broken shortcuts or reinstalling.',
+    built: [
+      'Safe Robocopy-backed transfer with directory junction/symlink creation',
+      'Path preservation for portable apps and low-disk Windows setups',
+    ],
+    stack: ['Python', 'Windows CLI', 'Robocopy', 'Symlinks'],
+    image: '/projects/hisab-pro/main.png',
+    snapshots: [],
+    link: '',
+    repoLink: 'https://github.com/snehil-pandey/movenlink',
     isLiveAvail: false,
+    statusBadge: 'Open Source',
+  },
+  {
+    id: 'banker-lab',
+    name: 'banker-lab',
+    tagline: "Interactive OS Deadlock & Banker's Algorithm Lab",
+    problem:
+      'Interactive operating systems laboratory for visualizing safe sequences, resource requests, deadlock detection, and recovery step by step in the browser.',
+    built: [
+      'Step-by-step Banker’s Algorithm execution and safety checks',
+      'Interactive resource request simulation and deadlock recovery visualization',
+    ],
+    stack: ['HTML', 'JavaScript', 'Operating Systems'],
+    image: '/projects/root-analyser/preview.png',
+    snapshots: [],
+    link: '',
+    repoLink: 'https://github.com/snehil-pandey/banker-lab',
+    projectUrl: 'https://snehil-pandey.github.io/banker-lab/',
+    isLiveAvail: true,
+    statusBadge: 'Live',
+  },
+  {
+    id: 'clean-n-adapt',
+    name: 'clean-n-adapt',
+    tagline: 'Windows Cleanup, App Inventory & Maintenance CLI',
+    problem:
+      'Windows cleanup, app inventory, uninstall helper, and maintenance CLI built with Python, Rich, and SQLite for fast terminal-first system upkeep.',
+    built: [
+      'Terminal UI built with Rich for inventory inspection and safe cleanup workflows',
+      'Local SQLite state tracking for maintenance history and system utilities',
+    ],
+    stack: ['Python', 'C++', 'Rich', 'SQLite', 'CLI'],
+    image: '/projects/hisab-pro/main.png',
+    snapshots: [],
+    link: '',
+    repoLink: 'https://github.com/snehil-pandey/clean-n-adapt',
+    isLiveAvail: false,
+    statusBadge: 'Open Source',
+  },
+  {
+    id: 'lucent',
+    name: 'Lucent',
+    tagline: 'Always-on-Top Multi-Format Overlay Companion for Windows',
+    problem:
+      'A transparent, always-on-top multi-format overlay companion for Windows supporting PDFs, images, notes, web pages, and docs during focused work.',
+    built: [
+      'Frameless, translucent overlay windowing for multitasking workflows',
+      'Multi-format viewer supporting PDFs, images, notes, and web references',
+    ],
+    stack: ['Python', 'Windows Desktop'],
+    image: '/projects/hisab-pro/main.png',
+    snapshots: [],
+    link: '',
+    repoLink: 'https://github.com/snehil-pandey/Lucent',
+    isLiveAvail: false,
+    statusBadge: 'Open Source',
+  },
+  {
+    id: 'ava-site',
+    name: 'Team Avalanche Website',
+    tagline: 'Official Website for Team Avalanche, SIT Tumkur',
+    problem:
+      'Official web presence for Team Avalanche at Siddaganga Institute of Technology (SIT), Tumkur — built with TypeScript and deployed on Vercel.',
+    built: [
+      'Responsive team showcase and event presence deployed on Vercel',
+      'Clean TypeScript frontend maintained as a private institutional repository',
+    ],
+    stack: ['TypeScript', 'React', 'Vercel'],
+    image: '/projects/root-analyser/preview.png',
+    snapshots: [],
+    link: '',
+    projectUrl: 'https://ava-site-zeta.vercel.app',
+    isLiveAvail: true,
+    statusBadge: 'Live',
+  },
+  {
+    id: 'terminal',
+    name: 'Web Terminal',
+    tagline: 'Interactive Web-Based Terminal',
+    problem:
+      'A lightweight interactive web-based terminal built with JavaScript and deployed on GitHub Pages.',
+    built: [
+      'Browser-native command execution experience with zero backend dependency',
+      'Static GitHub Pages deployment for instant access',
+    ],
+    stack: ['JavaScript', 'HTML/CSS', 'GitHub Pages'],
+    image: '/projects/root-analyser/preview.png',
+    snapshots: [],
+    link: '',
+    repoLink: 'https://github.com/snehil-pandey/Terminal',
+    projectUrl: 'https://snehil-pandey.github.io/Terminal/',
+    isLiveAvail: true,
+    statusBadge: 'Live',
   },
 ];
 
@@ -165,31 +296,25 @@ export function toWritingLink(project: ProjectItem): WritingLink {
 
 export const PRINCIPLES_CONTENT = {
   heading: 'How I Build Software.',
-  subheading: 'Grounded engineering choices that prioritize speed, resilience, and real-world utility.',
+  subheading: 'Architecture, automation, and clarity over hype.',
   items: [
     {
       number: '01',
-      title: 'Performance is part of design',
+      title: 'Architecture & isolation first',
       description:
-        "I care about applications running smoothly even on limited or low-cost hardware. Fast load times, low RAM footprints, and smooth frame rates aren't optional extras—they respect the user's time and device.",
+        'Clear boundaries — isolated portals, explicit domain rules, and predictable data contracts — make systems safe to scale and straightforward to debug.',
     },
     {
       number: '02',
-      title: 'Offline-first resilience',
+      title: 'Automate the delivery loop',
       description:
-        "Software shouldn't freeze when internet connection flickers. By structuring local storage and background sync engines, apps stay instant and usable regardless of connectivity.",
+        'Checks, security scans, docs builds, and deployments belong in CI/CD pipelines so every change is verified reproducibly before it reaches users.',
     },
     {
       number: '03',
-      title: 'Clarity over complex abstraction',
+      title: 'Built for real constraints',
       description:
-        'Simple, readable code beats clever over-engineering every time. Clean module boundaries and predictable data flows make systems far easier to debug and extend.',
-    },
-    {
-      number: '04',
-      title: 'Solving real workflow friction',
-      description:
-        'I build software to solve actual day-to-day business or operational headaches, focusing on usability and reliability over adding unneeded feature volume.',
+        'Whether designing for multi-tenant scale, flaky networks, or everyday hardware, performance and resilience are treated as core design decisions.',
     },
   ],
 };
@@ -198,70 +323,70 @@ export const SKILLS_CONTENT = {
   eyebrow: 'Capabilities',
   heading: 'Technical Capabilities.',
   subheading:
-    'How I translate theoretical fundamentals into practical software, low-end hardware optimization, and offline reliability.',
+    'System architecture, CI/CD automation, full-stack delivery, and practical performance engineering.',
   clusters: [
     {
       number: '01',
-      title: 'Frontend Systems',
+      title: 'Architecture & Scaling',
       description:
-        'Building responsive, instant interfaces, desktop views, and component systems that remain smooth under heavy interaction.',
-      tools: ['React', 'TypeScript', 'Flutter', 'Tailwind CSS', 'HTML/CSS'],
+        'Multi-tenant isolation, role-based access governance, clean module boundaries, and scalable data flows from prototype to production.',
+      tools: ['Multi-Tenant Design', 'RBAC & Security Rules', 'Domain Modeling', 'REST APIs'],
     },
     {
       number: '02',
-      title: 'Backend & Local Data',
+      title: 'CI/CD & DevOps Workflow',
       description:
-        'Designing REST APIs, offline-first local databases, and reliable schema models for zero checkout latency.',
-      tools: ['FastAPI', 'Python', 'Node.js', 'SQLite', 'SQL', 'Express'],
+        'Automated build, lint, security, scheduled maintenance, and docs-deployment pipelines using GitHub Actions, Vercel, and GitHub Pages.',
+      tools: ['GitHub Actions', 'CI/CD Pipelines', 'Vercel', 'GitHub Pages', 'Linux / Bash'],
     },
     {
       number: '03',
-      title: 'Low-Resource Systems',
+      title: 'Frontend & Cross-Platform',
       description:
-        'Optimizing memory footprints, local vector execution, and CPU performance for low-spec hardware and budget devices.',
-      tools: ['C++', 'Python', 'ONNX Runtime', 'Performance Profiling'],
+        'Responsive web apps, interactive algorithm visualizers, desktop overlays, and mobile clients with crisp typography and smooth state.',
+      tools: ['TypeScript', 'React', 'Vite', 'Tailwind CSS', 'Flutter', 'Dart'],
     },
     {
       number: '04',
-      title: 'Engineering Workflow',
+      title: 'Backend, Data & CLI Tooling',
       description:
-        'Maintainable architecture, clean git commits, system debugging, and thorough technical documentation.',
-      tools: ['Git & GitHub', 'Linux / Bash', 'REST Architecture', 'Unit Testing'],
+        'Persistent databases, local-first engines, Python automation utilities, and developer-friendly terminal tools.',
+      tools: ['Python', 'Node.js', 'FastAPI', 'Firebase', 'SQLite', 'C++'],
     },
   ],
 };
 
 export const FOCUS_CONTENT = {
   heading: 'On My Radar.',
-  subheading: "What I'm currently learning, building, and exploring in the world of technology.",
+  subheading: "What I'm actively building, automating, and scaling right now.",
   items: [
     {
-      title: 'Low-Spec Hardware Benchmarking',
+      title: 'CI/CD & GitHub Actions Automation',
       description:
-        'Testing application memory footprints and UI thread rendering on budget $100 POS devices and low-spec laptops.',
+        'Building reproducible multi-workflow pipelines covering CI checks, security scanning, scheduled maintenance tasks, and automated docs sites.',
       status: 'Active',
-      tag: 'Systems',
+      tag: 'DevOps',
+    },
+    {
+      title: 'Multi-Tenant Architecture & Scaling',
+      description:
+        'Designing strictly isolated tenant portals, idempotent provisioning flows, and policy-governed data layers as demonstrated in DORMEX-SIT.',
+      status: 'Active',
+      tag: 'Architecture',
+    },
+    {
+      title: 'Developer & Systems Tooling',
+      description:
+        'Shipping focused CLI and desktop utilities like movenlink, clean-n-adapt, and Lucent that remove everyday OS friction.',
+      status: 'Continuous',
+      tag: 'Tooling',
     },
     {
       title: 'Local AI & Quantized Embeddings',
       description:
-        'Running lightweight vector search & ONNX models locally without requiring cloud GPUs or external network calls.',
+        'Exploring lightweight ONNX runtime inference and local vector search for private, on-device document assistance (Vyxen).',
       status: 'Exploring',
       tag: 'On-Device AI',
-    },
-    {
-      title: 'Conflict-Free Offline Storage',
-      description:
-        'Designing resilient local SQLite database schemas with background sync for intermittent network connectivity.',
-      status: 'In Progress',
-      tag: 'Architecture',
-    },
-    {
-      title: 'High-Density POS Interfaces',
-      description:
-        'Structuring keyboard-first, zero-click checkout interactions for high-volume retail environments.',
-      status: 'Continuous',
-      tag: 'UX Engineering',
     },
   ],
 };

@@ -383,13 +383,21 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onOpenProject?.(toWritingLink(proj))}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm uppercase tracking-wider transition-colors duration-state-change hover:bg-light-primary-container"
-                  >
-                    <span>Read Architectural Notes</span>
-                  </button>
+                  {proj.link && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenProject?.(toWritingLink(proj))}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm uppercase tracking-wider transition-colors duration-state-change hover:bg-light-primary-container"
+                    >
+                      <span>Read Architectural Notes</span>
+                    </button>
+                  )}
+                  {proj.projectUrl && (
+                    <a href={proj.projectUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-light-primary/40 font-label text-label-sm text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                      <span>Live Demo</span>
+                      <span className="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_outward</span>
+                    </a>
+                  )}
                   {proj.repoLink && (
                     <a href={proj.repoLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-on-surface transition-colors duration-state-change">
                       <span>Source Code</span>
