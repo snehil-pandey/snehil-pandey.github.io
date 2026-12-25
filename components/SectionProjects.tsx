@@ -129,7 +129,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       {isHero && (
         <>
           <img
-            src="/assets/stitch/washes/corner-top-right.webp"
+            src="/assets/stitch/images/image_6.png"
             alt=""
             aria-hidden="true"
             className="hidden md:block absolute -top-12 -right-14 w-80 h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply z-0"
@@ -333,6 +333,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
       isLiveAvail: false,
       statusBadge: 'On-demand project',
       statusHoverText: 'Public app will be available soon',
+      illustration: '/assets/stitch/images/image_8.png',
     },
     {
       id: 'park-here',
@@ -359,7 +360,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
       isLiveAvail: false,
       statusBadge: 'Verified System',
       statusHoverText: 'Full engineering report available',
-      illustration: '/assets/stitch/projects/marker-and-route.svg',
+      illustration: '/assets/stitch/images/image_10.png',
     },
     {
       id: 'root-analyser',

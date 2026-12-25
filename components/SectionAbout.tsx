@@ -57,13 +57,13 @@ const SectionAbout: React.FC = () => {
             <div className="md:col-span-5 flex justify-center md:justify-end relative">
               {/* Warm pigment washes behind Polaroid */}
               <img
-                src="/assets/stitch/washes/faded-terracotta-cloud.webp"
+                src="/assets/stitch/images/image_2.png"
                 alt=""
                 aria-hidden="true"
-                className="absolute -inset-10 w-[330px] max-w-none h-auto object-contain opacity-60 pointer-events-none select-none mix-blend-multiply"
+                className="absolute -inset-10 w-[330px] max-w-none h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply"
               />
               <img
-                src="/assets/stitch/washes/warm-beige-wash.webp"
+                src="/assets/stitch/images/image_3.png"
                 alt=""
                 aria-hidden="true"
                 className="absolute -right-4 -bottom-6 w-52 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply"
@@ -82,7 +82,7 @@ const SectionAbout: React.FC = () => {
                 />
                 <div className="overflow-hidden bg-light-surface-container-low">
                   <img
-                    src="/assets/stitch/illustrations/about-field-notes.png"
+                    src="/assets/stitch/images/image_5.png"
                     alt="Field notes photograph from Tumkur"
                     className="w-full aspect-[4/3] object-cover photo-warm-mono"
                   />

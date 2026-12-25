@@ -88,19 +88,19 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = false, onHer
             <div className="relative flex items-center justify-center">
               {/* Multi-layered watercolor pigment behind portrait */}
               <img
-                src="/assets/stitch/washes/dusty-blue-cloud.webp"
+                src="/assets/stitch/images/image_1.png"
                 alt=""
                 aria-hidden="true"
                 className="absolute -inset-12 w-[420px] max-w-none h-auto object-contain opacity-75 pointer-events-none select-none mix-blend-multiply"
               />
               <img
-                src="/assets/stitch/washes/faded-terracotta-cloud.webp"
+                src="/assets/stitch/images/image_2.png"
                 alt=""
                 aria-hidden="true"
                 className="absolute -right-10 bottom-2 w-72 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply"
               />
               <img
-                src="/assets/stitch/washes/warm-beige-wash.webp"
+                src="/assets/stitch/images/image_3.png"
                 alt=""
                 aria-hidden="true"
                 className="absolute -left-10 bottom-6 w-52 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
@@ -140,7 +140,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = false, onHer
                 }}
               >
                 <img
-                  src="/assets/stitch/hero/snehil-cutout.png"
+                  src="/assets/stitch/images/image_4.png"
                   alt="Portrait of Snehil Pandey"
                   className="absolute -top-[334px] sm:-top-[376px] left-1/2 -translate-x-[43.8%] w-[1080px] sm:w-[1210px] max-w-none h-auto pointer-events-none"
                 />

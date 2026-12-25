@@ -25,7 +25,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
       <div className="max-w-5xl mx-auto flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
         {/* Warm terracotta wash along left margin */}
         <img
-          src="/assets/stitch/washes/faded-terracotta-cloud.webp"
+          src="/assets/stitch/images/image_2.png"
           alt=""
           aria-hidden="true"
           className="hidden md:block absolute -left-24 top-14 w-64 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply"
@@ -44,7 +44,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
             </p>
           </div>
           <img
-            src="/assets/stitch/illustrations/notebook-pencil.png"
+            src="/assets/stitch/images/image_17.png"
             alt=""
             aria-hidden="true"
             className="hidden sm:block w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none"

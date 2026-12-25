@@ -50,16 +50,16 @@ const SectionEducation: React.FC = () => {
       <div className="max-w-5xl mx-auto flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
         {/* Warm corner wash & stack of books at bottom-right */}
         <img
-          src="/assets/stitch/washes/peach-education.webp"
+          src="/assets/stitch/images/image_20.png"
           alt=""
           aria-hidden="true"
           className="hidden md:block absolute -right-10 -bottom-16 z-0 w-72 h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply"
         />
         <img
-          src="/assets/stitch/illustrations/book-stack.svg"
+          src="/assets/stitch/images/image_21.png"
           alt=""
           aria-hidden="true"
-          className="hidden md:block absolute -right-4 -bottom-4 z-10 w-28 h-auto object-contain opacity-85 pointer-events-none select-none"
+          className="hidden md:block absolute -right-4 -bottom-4 z-10 w-24 h-auto object-contain opacity-80 pointer-events-none select-none"
         />
 
         <header className="flex flex-col gap-2.5 relative z-10">

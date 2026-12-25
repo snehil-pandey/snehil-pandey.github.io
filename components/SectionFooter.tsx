@@ -10,24 +10,24 @@ const SectionFooter: React.FC = () => {
     >
       {/* Dark charcoal paper texture */}
       <div
-        className="absolute inset-0 pointer-events-none select-none opacity-45"
+        className="absolute inset-0 pointer-events-none select-none opacity-35"
         style={{
-          backgroundImage: "url('/assets/stitch/dark/charcoal-background.webp')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
+          backgroundImage: "url('/assets/stitch/images/image_24.png')",
+          backgroundSize: '512px 512px',
+          backgroundRepeat: 'repeat',
         }}
         aria-hidden="true"
       />
       {/* Dark botanical composition on left */}
       <img
-        src="/assets/stitch/dark/botanical-composition.webp"
+        src="/assets/stitch/images/image_22.png"
         alt=""
         aria-hidden="true"
         className="hidden md:block absolute -left-8 -bottom-6 w-72 h-auto object-contain opacity-45 pointer-events-none select-none"
       />
       {/* Warm terracotta dark pigment cloud on right */}
       <img
-        src="/assets/stitch/dark/pigment-terracotta.webp"
+        src="/assets/stitch/images/image_12.png"
         alt=""
         aria-hidden="true"
         className="absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none"

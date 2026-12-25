@@ -64,12 +64,12 @@ const SectionSkills: React.FC = () => {
   return (
     <section id="skills" className="relative py-20 md:py-28 px-page-margin scroll-mt-20 overflow-hidden">
       <div className="max-w-5xl mx-auto flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
-        {/* Headphones + blue watercolor wash in right margin */}
+        {/* Headphones + watercolor wash in right margin */}
         <img
-          src="/assets/stitch/washes/blue-capabilities.webp"
+          src="/assets/stitch/images/image_1.png"
           alt=""
           aria-hidden="true"
-          className="hidden xl:block absolute -right-28 top-6 w-56 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply"
+          className="hidden xl:block absolute -right-28 top-10 w-44 h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply"
         />
         <img
           src="/assets/stitch/illustrations/headphones.svg"
