@@ -178,16 +178,6 @@ const SectionFooter: React.FC = () => {
                     SoloLearn
                   </a>
                 </li>
-                <li>
-                  <a
-                    href={FOOTER_CONTENT.deviantart}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-headline text-lg sm:text-xl md:text-2xl lg:text-3xl text-dark-on-surface hover:text-[#D99B82] transition-colors duration-300"
-                  >
-                    DeviantArt
-                  </a>
-                </li>
               </ul>
             </div>
 
