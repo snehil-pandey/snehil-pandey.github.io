@@ -141,7 +141,7 @@ const App: React.FC = () => {
           x: '-60px',
           ease: 'none',
           scrollTrigger: {
-            trigger: 'body',
+            trigger: document.body,
             start: 'top top',
             end: 'bottom bottom',
             scrub: true,
@@ -153,7 +153,7 @@ const App: React.FC = () => {
           x: '60px',
           ease: 'none',
           scrollTrigger: {
-            trigger: 'body',
+            trigger: document.body,
             start: 'top top',
             end: 'bottom bottom',
             scrub: true,
