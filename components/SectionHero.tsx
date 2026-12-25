@@ -133,7 +133,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       }
 
       if (swooshMaskPath && swooshMaskLen > 0) {
-        gsap.set(swooshMaskPath, { strokeDasharray: swooshMaskLen, strokeDashoffset: swooshMaskLen });
+        // Negative dashoffset draws the swoosh from bottom-right up to top
+        gsap.set(swooshMaskPath, { strokeDasharray: swooshMaskLen, strokeDashoffset: -swooshMaskLen });
       }
       if (buildLine1) {
         gsap.set(buildLine1, { clipPath: 'inset(0% 100% 70% 0%)', opacity: 1 });
@@ -231,23 +232,15 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           },
         });
 
-        // 1. Portrait settles centered while washes fade in, swoosh draws, and Build note traces
+        // 1. Portrait settles centered while washes fade in and Build note traces
         tl.to(portraitRef.current, {
           scale: 1,
           duration: 0.65,
           ease: 'power2.out',
         });
 
-        if (swooshMaskPath && swooshMaskLen > 0) {
-          tl.to(
-            swooshMaskPath,
-            { strokeDashoffset: 0, duration: 1.35, ease: 'power2.inOut' },
-            '+=0.05'
-          );
-        }
-
         if (buildLine1) {
-          tl.to(buildLine1, { clipPath: 'inset(0% 0% 70% 0%)', duration: 0.48, ease: 'power1.inOut' }, '<+=0.35');
+          tl.to(buildLine1, { clipPath: 'inset(0% 0% 70% 0%)', duration: 0.48, ease: 'power1.inOut' }, '-=0.15');
         }
         if (buildLine2) {
           tl.to(buildLine2, { clipPath: 'inset(30% 0% 42% 0%)', duration: 0.5, ease: 'power1.inOut' }, '+=0.04');
@@ -292,7 +285,16 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           );
         }
 
-        // 3. Draw spiral arrow calmly, then fly paper plane tracing its dotted trail
+        // 3. Draw swoosh behind portrait from bottom to top after sliding
+        if (swooshMaskPath && swooshMaskLen > 0) {
+          tl.to(
+            swooshMaskPath,
+            { strokeDashoffset: 0, duration: 1.35, ease: 'power2.inOut' },
+            '+=0.05'
+          );
+        }
+
+        // 4. After swoosh completes, draw spiral arrow calmly, then fly paper plane tracing its dotted trail
         if (arrowMaskPath && arrowMaskLen > 0) {
           tl.to(
             arrowMaskPath,

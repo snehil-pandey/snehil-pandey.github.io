@@ -17,45 +17,55 @@ const SectionEducation: React.FC = () => {
 
     const ctx = gsap.context(() => {
       const path = timelinePathRef.current;
-      if (path) {
-        const length = path.getTotalLength();
-        gsap.set(path, {
-          strokeDasharray: length,
-          strokeDashoffset: length,
-        });
-        gsap.to(path, {
-          strokeDashoffset: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: path,
-            start: 'top 78%',
-            end: 'bottom 68%',
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        });
-      }
-
       const dots = sectionRef.current?.querySelectorAll('.timeline-dot') || [];
-      if (dots.length > 0) {
-        gsap.fromTo(
-          dots,
-          { scale: 0, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: 'power2.out',
-            stagger: 0.25,
+      const mm = gsap.matchMedia();
+
+      const setupTimeline = (start: string, end: string) => {
+        if (path) {
+          gsap.set(path, {
+            strokeDasharray: 1,
+            strokeDashoffset: 1,
+          });
+          gsap.to(path, {
+            strokeDashoffset: 0,
+            ease: 'none',
             scrollTrigger: {
-              trigger: path || sectionRef.current,
-              start: 'top 78%',
-              end: 'bottom 68%',
+              trigger: path,
+              start,
+              end,
               scrub: true,
               invalidateOnRefresh: true,
             },
-          }
-        );
-      }
+          });
+        }
+
+        if (dots.length > 0) {
+          gsap.fromTo(
+            dots,
+            { scale: 0, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              ease: 'power2.out',
+              stagger: 0.25,
+              scrollTrigger: {
+                trigger: path || sectionRef.current,
+                start,
+                end,
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
+      };
+
+      mm.add('(max-width: 767px)', () => {
+        setupTimeline('top 85%', 'bottom 55%');
+      });
+      mm.add('(min-width: 768px)', () => {
+        setupTimeline('top 78%', 'bottom 68%');
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -91,6 +101,7 @@ const SectionEducation: React.FC = () => {
             <svg className="absolute left-0 top-3 bottom-3 w-7 sm:w-9 h-[calc(100%-24px)] text-light-outline pointer-events-none select-none" viewBox="0 0 36 420" preserveAspectRatio="none" fill="none" aria-hidden="true">
               <path
                 ref={timelinePathRef}
+                pathLength={1}
                 d="M14 0 C22 52, 6 105, 14 156 C22 208, 6 262, 14 316 C20 356, 12 390, 14 420"
                 stroke="currentColor"
                 strokeWidth="1.35"
