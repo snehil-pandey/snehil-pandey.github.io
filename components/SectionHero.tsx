@@ -492,8 +492,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
               </div>
 
               {/* Crisp vector paper-plane illustration */}
-              <div className="hero-plane hidden md:block absolute right-2 -bottom-6 w-24 h-auto object-contain opacity-85 pointer-events-none select-none" aria-hidden="true">
-                <svg viewBox="0 0 890 660" className="w-full h-auto" aria-hidden="true">
+              <div className="hero-plane hidden md:block absolute right-2 -bottom-6 w-24 h-auto object-contain opacity-85 pointer-events-none select-none overflow-visible" aria-hidden="true">
+                <svg viewBox="0 0 890 660" className="w-full h-auto overflow-visible" aria-hidden="true">
                   <path
                     className="hero-plane-flight-path"
                     d="M 180.0 590.4 L 211.2 538.2 L 211.8 480.6 L 170.6 436.1 L 112.1 442.0 L 73.6 488.9 L 85.0 547.8 L 128.3 590.2 L 185.6 614.3 L 244.3 619.1 L 304.4 609.4 L 360.1 585.3 L 412.4 552.0 L 458.2 510.5 L 498.9 465.3 L 530.1 415.5 L 585.0 345.0"
