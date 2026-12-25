@@ -54,42 +54,6 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         }
       }
 
-      const decors = el.querySelectorAll('.reveal-decor');
-      if (decors.length > 0) {
-        decors.forEach((decor) => {
-          gsap.from(decor, {
-            opacity: 0,
-            y: 12,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: decor,
-              start: 'top 92%',
-              end: 'top 52%',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          });
-        });
-      }
-
-      const inkUnfolds = el.querySelectorAll('.unfold-ink');
-      if (inkUnfolds.length > 0) {
-        inkUnfolds.forEach((ink) => {
-          gsap.from(ink, {
-            opacity: 0,
-            clipPath: 'inset(0% 0% 100% 0%)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: ink,
-              start: 'top 90%',
-              end: 'top 48%',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          });
-        });
-      }
-
       const drawSvgs = el.querySelectorAll('svg.draw-svg');
       if (drawSvgs.length > 0) {
         drawSvgs.forEach((svg) => {

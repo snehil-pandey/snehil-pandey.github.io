@@ -31,24 +31,6 @@ const SectionFooter: React.FC = () => {
             },
           }
         );
-
-        const footerDecors = footerRef.current.querySelectorAll('.footer-unfold');
-        if (footerDecors.length > 0) {
-          gsap.from(footerDecors, {
-            opacity: 0,
-            scale: 0.9,
-            y: 28,
-            stagger: 0.12,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: footerRef.current,
-              start: 'top 85%',
-              end: 'top 35%',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          });
-        }
       }
     }, footerRef);
 
