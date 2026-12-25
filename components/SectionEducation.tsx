@@ -1,10 +1,65 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
+import { gsap } from 'gsap';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { EDUCATION_CONTENT } from '../src/data/portfolioContent';
 
 const SectionEducation: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const timelinePathRef = useRef<SVGPathElement>(null);
   useSectionReveal(sectionRef);
+
+  useLayoutEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      const path = timelinePathRef.current;
+      if (path) {
+        const length = path.getTotalLength();
+        gsap.set(path, {
+          strokeDasharray: length,
+          strokeDashoffset: length,
+        });
+        gsap.to(path, {
+          strokeDashoffset: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: path,
+            start: 'top 78%',
+            end: 'bottom 68%',
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      const dots = sectionRef.current?.querySelectorAll('.timeline-dot') || [];
+      if (dots.length > 0) {
+        gsap.fromTo(
+          dots,
+          { scale: 0, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            stagger: 0.25,
+            scrollTrigger: {
+              trigger: path || sectionRef.current,
+              start: 'top 78%',
+              end: 'bottom 68%',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
 <section id="education" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
@@ -34,7 +89,15 @@ const SectionEducation: React.FC = () => {
           <div className="relative z-10 pl-8 sm:pl-10 flex flex-col gap-6">
             {/* Organic curved timeline path matching the original portfolio */}
             <svg className="absolute left-0 top-3 bottom-3 w-7 sm:w-9 h-[calc(100%-24px)] text-light-outline pointer-events-none select-none" viewBox="0 0 36 420" preserveAspectRatio="none" fill="none" aria-hidden="true">
-              <path d="M14 0 C22 52, 6 105, 14 156 C22 208, 6 262, 14 316 C20 356, 12 390, 14 420" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity="0.7"></path>
+              <path
+                ref={timelinePathRef}
+                d="M14 0 C22 52, 6 105, 14 156 C22 208, 6 262, 14 316 C20 356, 12 390, 14 420"
+                stroke="currentColor"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                opacity="0.7"
+              ></path>
             </svg>
 
             {EDUCATION_CONTENT.items.map((item, idx) => (

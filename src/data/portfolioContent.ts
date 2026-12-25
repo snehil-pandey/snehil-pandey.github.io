@@ -435,9 +435,10 @@ export const EDUCATION_CONTENT = {
 export const FOOTER_CONTENT = {
   email: 'panfam.snehil@gmail.com',
   github: 'https://github.com/snehil-pandey',
-  linkedin: 'https://linkedin.com',
-  medium: 'https://medium.com',
-  sololearn: 'https://www.sololearn.com',
+  linkedin: 'https://www.linkedin.com/in/panfam/',
+  medium: 'https://snehil-pandey.medium.com/',
+  sololearn: 'https://www.sololearn.com/en/profile/20594116',
+  deviantart: 'https://www.deviantart.com/snehilpandey',
   location: 'Karnataka - 2026',
   signOff: 'End of notebook.',
 };
