@@ -243,7 +243,7 @@ export const MORE_PROJECTS: ProjectItem[] = [
     image: '/projects/root-analyser/preview.png',
     snapshots: [],
     link: '',
-    projectUrl: 'https://ava-site-zeta.vercel.app',
+    projectUrl: 'https://teamavalanche.site',
     isLiveAvail: true,
     statusBadge: 'Live',
   },
