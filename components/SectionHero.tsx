@@ -266,7 +266,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           src="/assets/washes/hero-light-blue-wash.webp"
           alt=""
           aria-hidden="true"
-          className="hidden sm:block absolute right-0 bottom-0 md:top-1/2 md:-translate-y-1/2 w-[160px] md:w-[230px] lg:w-[270px] h-auto object-contain opacity-85 md:opacity-95 pointer-events-none select-none mix-blend-multiply z-0"
+          className="hidden sm:block absolute right-0 top-12 md:top-16 lg:top-20 w-[120px] md:w-[165px] lg:w-[195px] h-auto object-contain opacity-85 md:opacity-95 pointer-events-none select-none mix-blend-multiply z-0"
         />
 
         <div ref={contentRef} className="max-w-5xl mx-auto w-full relative z-10">
