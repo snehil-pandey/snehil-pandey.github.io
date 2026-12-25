@@ -357,7 +357,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
 
               <div className="md:col-span-6 flex items-start justify-start md:justify-end gap-2">
                 <img src="/assets/illustrations/render-beyond-limits.png" alt="Render beyond limits." className="unfold-ink w-48 md:w-60 h-auto object-contain select-none pointer-events-none opacity-95" />
-                <img src="/assets/doodles/sparkle-cluster-burst.svg" alt="" aria-hidden="true" className="hidden sm:block w-8 h-auto opacity-75 pointer-events-none select-none invert" />
+                <img src="/assets/doodles/sparkle-cluster-burst.svg" alt="" aria-hidden="true" className="doodle-parallax hidden sm:block w-8 h-auto opacity-75 pointer-events-none select-none invert" />
               </div>
             </div>
           </article>

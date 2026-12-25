@@ -57,11 +57,47 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
       const parallaxWashes = el.querySelectorAll('.wash-parallax');
       if (parallaxWashes.length > 0) {
         parallaxWashes.forEach((wash) => {
+          const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
+          gsap.fromTo(
+            wash,
+            { opacity: 0 },
+            {
+              opacity: targetOpacity,
+              duration: 1.05,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 85%',
+                once: true,
+              },
+            }
+          );
           gsap.fromTo(
             wash,
             { y: 18 },
             {
               y: -26,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+      }
+
+      const doodleParallax = el.querySelectorAll('.doodle-parallax');
+      if (doodleParallax.length > 0) {
+        doodleParallax.forEach((doodle) => {
+          gsap.fromTo(
+            doodle,
+            { y: 10 },
+            {
+              y: -14,
               ease: 'none',
               scrollTrigger: {
                 trigger: el,
