@@ -60,7 +60,7 @@ const SectionSkills: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch relative z-10">
             {SKILLS_CONTENT.clusters.map((cluster, idx) => (
-              <article key={cluster.title} data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5">
+              <article key={cluster.title} data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5 transition-all duration-state-change hover:-translate-y-0.5 hover:shadow-sm hover:border-light-primary/40">
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-3">
                     <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
@@ -75,7 +75,7 @@ const SectionSkills: React.FC = () => {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {cluster.tools.map((tool) => (
-                    <span key={tool} className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">
+                    <span key={tool} className="px-2.5 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant transition-colors duration-state-change hover:border-light-primary/50">
                       {tool}
                     </span>
                   ))}

@@ -29,12 +29,12 @@ const SectionFocus: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
           {FOCUS_CONTENT.items.map((item) => (
-            <div key={item.title} className="border-t border-light-outline-variant pt-4 flex flex-col gap-1.5">
+            <div key={item.title} className="group border-t border-light-outline-variant pt-4 flex flex-col gap-1.5 transition-colors duration-state-change hover:border-light-primary/60">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-label text-label-sm uppercase tracking-wider text-light-secondary">{item.tag}</span>
                 <span className="font-label text-label-sm text-light-tertiary">{item.status}</span>
               </div>
-              <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
+              <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface transition-colors duration-state-change group-hover:text-light-primary">
                 {item.title}
               </h3>
               <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">

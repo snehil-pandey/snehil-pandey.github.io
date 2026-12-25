@@ -23,7 +23,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
     <section id="writings" ref={sectionRef} className="reveal-section relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
       <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
         {/* Supplied warm terracotta pigment wash along left margin */}
-        <img src="/assets/stitch/images/image_2.png" alt="" aria-hidden="true" className="hidden md:block absolute -left-24 top-14 w-64 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
+        <img src="/assets/stitch/images/image_2.png" alt="" aria-hidden="true" className="reveal-decor hidden md:block absolute -left-24 top-14 w-64 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
 
         <header className="flex items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col gap-2.5">
@@ -38,7 +38,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
             </p>
           </div>
           {/* Supplied hand-drawn notebook & pencil asset */}
-          <img src="/assets/stitch/images/image_17.png" alt="" aria-hidden="true" className="hidden sm:block w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
+          <img src="/assets/stitch/images/image_17.png" alt="" aria-hidden="true" className="reveal-decor hidden sm:block w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
         </header>
 
         <div className="flex flex-col gap-6 relative z-10">
@@ -50,20 +50,20 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
               data-component-type="card"
               data-component-variant="interactive"
               onClick={() => onOpenArticle?.(art)}
-              className="text-left group bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 md:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center transition-colors duration-state-change hover:border-light-primary"
+              className="text-left group bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 md:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center transition-all duration-state-change hover:border-light-primary hover:-translate-y-0.5 hover:shadow-sm"
             >
               <div className="sm:col-span-4 overflow-hidden rounded-sm bg-light-surface-container-low">
                 <img
                   src={STITCH_WRITING_IMAGES[i % STITCH_WRITING_IMAGES.length]}
                   alt={art.name}
-                  className="w-full aspect-[4/3] object-cover photo-warm-mono"
+                  className="w-full aspect-[4/3] object-cover photo-warm-mono transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </div>
               <div className="sm:col-span-8 flex flex-col gap-2">
                 <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-wider text-light-tertiary">
                   {art.date} • Technical Note
                 </span>
-                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface">
+                <h3 data-design-text-token="title-lg" className="font-title text-title-lg text-light-on-surface transition-colors duration-state-change group-hover:text-light-primary">
                   {art.name}
                 </h3>
                 <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
@@ -71,7 +71,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
                 </p>
                 <span className="inline-flex items-center gap-1.5 pt-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface">
                   <span>Read Note</span>
-                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_forward</span>
+                  <span className="material-symbols-outlined text-body-sm transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </span>
               </div>
             </button>
@@ -83,7 +83,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
             <button
               type="button"
               onClick={() => setIsExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm uppercase tracking-wider hover:border-light-primary transition-colors duration-state-change"
+              className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm uppercase tracking-wider hover:border-light-primary hover:-translate-y-0.5 hover:shadow-sm transition-all duration-state-change"
             >
               <span>{isExpanded ? 'See Less' : 'See More'}</span>
             </button>
