@@ -54,63 +54,73 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         }
       }
 
-      const parallaxWashes = el.querySelectorAll('.wash-parallax');
-      if (parallaxWashes.length > 0) {
-        parallaxWashes.forEach((wash) => {
-          const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
-          gsap.fromTo(
-            wash,
-            { opacity: 0 },
-            {
-              opacity: targetOpacity,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 95%',
-                end: 'top 45%',
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-          gsap.fromTo(
-            wash,
-            { y: 18 },
-            {
-              y: -26,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-        });
-      }
+      const mm = gsap.matchMedia();
 
-      const doodleParallax = el.querySelectorAll('.doodle-parallax');
-      if (doodleParallax.length > 0) {
-        doodleParallax.forEach((doodle) => {
-          gsap.fromTo(
-            doodle,
-            { y: 10 },
-            {
-              y: -14,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-        });
-      }
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const parallaxWashes = el.querySelectorAll('.wash-parallax');
+        if (parallaxWashes.length > 0) {
+          parallaxWashes.forEach((wash, idx) => {
+            const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
+            const driftY = idx % 2 === 0 ? 18 : -14;
+
+            gsap.fromTo(
+              wash,
+              { opacity: 0, scale: 0.96 },
+              {
+                opacity: targetOpacity,
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 98%',
+                  end: 'center 40%',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+
+            gsap.fromTo(
+              wash,
+              { y: driftY },
+              {
+                y: -driftY,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          });
+        }
+
+        const doodleParallax = el.querySelectorAll('.doodle-parallax');
+        if (doodleParallax.length > 0) {
+          doodleParallax.forEach((doodle, idx) => {
+            const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
+            const range = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 16 : -14;
+            gsap.fromTo(
+              doodle,
+              { y: range },
+              {
+                y: -range,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 95%',
+                  end: 'bottom 5%',
+                  scrub: 0.5,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          });
+        }
+      });
 
       const items = el.querySelectorAll('article, .divide-y > div, .grid > div');
       if (items.length > 0) {

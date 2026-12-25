@@ -38,7 +38,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
             </p>
           </div>
           {/* Supplied hand-drawn notebook & pencil asset */}
-          <img src="/assets/illustrations/notebook-pencil.png" alt="" aria-hidden="true" className="unfold-ink hidden sm:block w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
+          <img src="/assets/illustrations/notebook-pencil.png" alt="" aria-hidden="true" data-parallax-y="-14" className="doodle-parallax hidden sm:block w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
         </header>
 
         <div className="flex flex-col gap-6 relative z-10">

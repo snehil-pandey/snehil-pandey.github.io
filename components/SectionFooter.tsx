@@ -31,6 +31,64 @@ const SectionFooter: React.FC = () => {
             },
           }
         );
+
+        const footerWashes = footerRef.current.querySelectorAll('.wash-parallax');
+        footerWashes.forEach((wash, idx) => {
+          const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
+          const driftY = idx % 2 === 0 ? 16 : -14;
+          gsap.fromTo(
+            wash,
+            { opacity: 0, scale: 0.96 },
+            {
+              opacity: targetOpacity,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: footerRef.current,
+                start: 'top 95%',
+                end: 'center 50%',
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+          gsap.fromTo(
+            wash,
+            { y: driftY },
+            {
+              y: -driftY,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: footerRef.current,
+                start: 'top bottom',
+                end: 'bottom bottom',
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+
+        const footerDoodles = footerRef.current.querySelectorAll('.doodle-parallax');
+        footerDoodles.forEach((doodle, idx) => {
+          const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
+          const range = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 16 : -18;
+          gsap.fromTo(
+            doodle,
+            { y: range },
+            {
+              y: -range,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: footerRef.current,
+                start: 'top 95%',
+                end: 'bottom bottom',
+                scrub: 0.5,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
       }
     }, footerRef);
 
@@ -42,13 +100,13 @@ const SectionFooter: React.FC = () => {
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Mobile/tablet muted olive wash at top-left when dark botanical is hidden */}
-      <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
+      <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition on left */}
-      <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" className="hidden md:block absolute -left-16 -bottom-16 w-[380px] lg:w-[440px] h-auto object-contain opacity-35 pointer-events-none select-none" />
+      <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" data-parallax-y="16" className="doodle-parallax hidden md:block absolute -left-16 -bottom-16 w-[380px] lg:w-[440px] h-auto object-contain opacity-35 pointer-events-none select-none" />
       {/* Tall leafy branch on right (footer only) */}
-      <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" className="hidden md:block absolute right-6 lg:right-14 bottom-44 lg:bottom-52 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
+      <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" data-parallax-y="-18" className="doodle-parallax hidden md:block absolute right-6 lg:right-14 bottom-44 lg:bottom-52 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right */}
-      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="absolute -right-16 -bottom-16 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
+      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="wash-parallax absolute -right-16 -bottom-16 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
       <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
         <div className="flex-1 flex flex-col justify-center items-center md:items-start text-center md:text-left">
