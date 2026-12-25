@@ -38,19 +38,19 @@ const SectionFooter: React.FC = () => {
           const footerWashes = footerRef.current?.querySelectorAll('.wash-parallax') || [];
           footerWashes.forEach((wash, idx) => {
             const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
-            const driftY = (idx % 2 === 0 ? 14 : -12) * washScale;
+            const driftY = (idx % 2 === 0 ? 40 : -34) * washScale;
             gsap.fromTo(
               wash,
-              { opacity: 0, scale: 0.94 },
+              { opacity: 0, scale: 0.9 },
               {
                 opacity: targetOpacity,
-                scale: 1,
+                scale: 1.06,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: footerRef.current,
                   start: 'top 95%',
                   end: 'center 50%',
-                  scrub: 0.7,
+                  scrub: 0.4,
                   invalidateOnRefresh: true,
                 },
               }
@@ -65,7 +65,7 @@ const SectionFooter: React.FC = () => {
                   trigger: footerRef.current,
                   start: 'top bottom',
                   end: 'bottom bottom',
-                  scrub: 0.7,
+                  scrub: 0.4,
                   invalidateOnRefresh: true,
                 },
               }
@@ -75,9 +75,9 @@ const SectionFooter: React.FC = () => {
           const footerDoodles = footerRef.current?.querySelectorAll('.doodle-parallax') || [];
           footerDoodles.forEach((doodle, idx) => {
             const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
-            const base = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 18 : -18;
-            const range = base * 1.6 * doodleScale;
-            const rotDelta = maxRot > 0 ? (base >= 0 ? maxRot : -maxRot) : 0;
+            const sign = Number.isFinite(custom) ? (custom >= 0 ? 1 : -1) : idx % 2 === 0 ? 1 : -1;
+            const range = sign * 80 * doodleScale;
+            const rotDelta = maxRot > 0 ? sign * maxRot : 0;
             gsap.fromTo(
               doodle,
               { y: range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
@@ -89,7 +89,7 @@ const SectionFooter: React.FC = () => {
                   trigger: footerRef.current,
                   start: 'top 95%',
                   end: 'bottom bottom',
-                  scrub: 0.55,
+                  scrub: 0.35,
                   invalidateOnRefresh: true,
                 },
               }
@@ -98,13 +98,13 @@ const SectionFooter: React.FC = () => {
         };
 
         mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(1.0, 1.0, 2.0);
+          applyFooterDepth(1.0, 1.0, 4.5);
         });
         mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(0.7, 0.65, 1.0);
+          applyFooterDepth(0.65, 0.65, 2.5);
         });
         mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(0.45, 0.4, 0);
+          applyFooterDepth(0.35, 0.35, 0);
         });
       }
     }, footerRef);

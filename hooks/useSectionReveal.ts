@@ -60,20 +60,20 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         const parallaxWashes = el.querySelectorAll('.wash-parallax');
         parallaxWashes.forEach((wash, idx) => {
           const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
-          const driftY = (idx % 2 === 0 ? 14 : -12) * washScale;
+          const driftY = (idx % 2 === 0 ? 42 : -36) * washScale;
 
           gsap.fromTo(
             wash,
-            { opacity: 0, scale: 0.94 },
+            { opacity: 0, scale: 0.9 },
             {
               opacity: targetOpacity,
-              scale: 1,
+              scale: 1.06,
               ease: 'none',
               scrollTrigger: {
                 trigger: el,
                 start: 'top 98%',
-                end: 'center 42%',
-                scrub: 0.7,
+                end: 'center 35%',
+                scrub: 0.4,
                 invalidateOnRefresh: true,
               },
             }
@@ -89,7 +89,7 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
                 trigger: el,
                 start: 'top bottom',
                 end: 'bottom top',
-                scrub: 0.7,
+                scrub: 0.4,
                 invalidateOnRefresh: true,
               },
             }
@@ -99,9 +99,9 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         const doodleParallax = el.querySelectorAll('.doodle-parallax');
         doodleParallax.forEach((doodle, idx) => {
           const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
-          const base = Number.isFinite(custom) ? custom : idx % 2 === 0 ? 18 : -16;
-          const range = base * 1.75 * doodleScale;
-          const rotDelta = maxRot > 0 ? (base >= 0 ? maxRot : -maxRot) : 0;
+          const sign = Number.isFinite(custom) ? (custom >= 0 ? 1 : -1) : idx % 2 === 0 ? 1 : -1;
+          const range = sign * 90 * doodleScale;
+          const rotDelta = maxRot > 0 ? sign * maxRot : 0;
 
           gsap.fromTo(
             doodle,
@@ -112,9 +112,9 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
               ease: 'none',
               scrollTrigger: {
                 trigger: el,
-                start: 'top 95%',
-                end: 'bottom 5%',
-                scrub: 0.55,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.35,
                 invalidateOnRefresh: true,
               },
             }
@@ -123,15 +123,15 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
       };
 
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(1.0, 1.0, 2.2);
+        applyDepthParallax(1.0, 1.0, 5.0);
       });
 
       mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(0.7, 0.65, 1.2);
+        applyDepthParallax(0.65, 0.65, 3.0);
       });
 
       mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(0.45, 0.4, 0);
+        applyDepthParallax(0.35, 0.35, 0);
       });
 
       const items = el.querySelectorAll('article, .divide-y > div, .grid > div');
