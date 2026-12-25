@@ -26,7 +26,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       return;
     }
 
-    const introDelay = 0.05;
+    const introDelay = 0.25;
 
     const triggerSmoothScrollNudge = () => {
       const originalScrollBehavior = document.documentElement.style.scrollBehavior;
@@ -116,7 +116,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         gsap.fromTo(
           washes,
           { opacity: 0, scale: 0.94 },
-          { opacity: (i) => (i === 0 ? 0.75 : i === 1 ? 0.55 : 0.45), scale: 1, duration: 0.95, stagger: 0.1, delay: introDelay, ease: 'power2.out', clearProps: 'transform' }
+          { opacity: (i) => (i === 0 ? 0.75 : i === 1 ? 0.55 : 0.45), scale: 1, duration: 1.35, stagger: 0.18, delay: introDelay, ease: 'power2.out', clearProps: 'transform' }
         );
       }
 
@@ -125,7 +125,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         gsap.fromTo(
           blueWash,
           { opacity: 0, scale: 0.96 },
-          { opacity: 0.9, scale: 1, duration: 1.1, delay: introDelay + 0.15, ease: 'power2.out', clearProps: 'transform' }
+          { opacity: 0.9, scale: 1, duration: 1.4, delay: introDelay + 0.35, ease: 'power2.out', clearProps: 'transform' }
         );
       }
 
@@ -133,7 +133,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         gsap.set(swooshMaskPath, { strokeDasharray: swooshMaskLen, strokeDashoffset: swooshMaskLen });
       }
       if (buildNoteEl) {
-        gsap.set(buildNoteEl, { clipPath: 'inset(0 100% 0 0)', opacity: 1 });
+        gsap.set(buildNoteEl, { clipPath: 'inset(0 0 100% 0)', opacity: 1 });
       }
       if (planeTrailMaskPath && planeTrailMaskLen > 0) {
         gsap.set(planeTrailMaskPath, { strokeDasharray: planeTrailMaskLen, strokeDashoffset: planeTrailMaskLen });
@@ -222,49 +222,49 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           },
         });
 
-        // 1. Portrait appears centered while washes fade in, swoosh draws, and Build note traces
+        // 1. Portrait settles centered while washes fade in, swoosh draws, and Build note traces
         tl.to(portraitRef.current, {
           scale: 1,
-          duration: 0.45,
+          duration: 0.65,
           ease: 'power2.out',
         });
 
         if (swooshMaskPath && swooshMaskLen > 0) {
           tl.to(
             swooshMaskPath,
-            { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut' },
-            '<'
+            { strokeDashoffset: 0, duration: 1.35, ease: 'power2.inOut' },
+            '+=0.05'
           );
         }
 
         if (buildNoteEl) {
           tl.to(
             buildNoteEl,
-            { clipPath: 'inset(0 0% 0 0)', duration: 0.7, ease: 'power2.inOut' },
-            '<+=0.15'
+            { clipPath: 'inset(0 0 0% 0)', duration: 1.25, ease: 'power2.inOut' },
+            '<+=0.45'
           );
         }
 
-        // 2. Slide portrait left to reveal text column
+        // 2. Pause briefly, then slide portrait left to reveal text column
         tl.to(
           portraitRef.current,
           {
             x: 0,
-            duration: 0.8,
+            duration: 1.2,
             ease: 'power3.inOut',
             clearProps: 'transform',
           },
-          '-=0.1'
+          '+=0.2'
         ).to(
           textRef.current,
           {
             opacity: 1,
             x: 0,
-            duration: 0.55,
+            duration: 0.95,
             ease: 'power3.out',
             clearProps: 'transform',
           },
-          '-=0.55'
+          '-=0.7'
         );
 
         if (staggerEls && staggerEls.length > 0) {
@@ -272,35 +272,35 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
             staggerEls,
             {
               y: 0,
-              duration: 0.4,
-              stagger: 0.04,
+              duration: 0.65,
+              stagger: 0.08,
               ease: 'power3.out',
               clearProps: 'transform',
             },
-            '-=0.45'
+            '-=0.65'
           );
         }
 
-        // 3. Draw spiral arrow & fly paper plane tracing its dotted trail
+        // 3. Draw spiral arrow calmly, then fly paper plane tracing its dotted trail
         if (arrowMaskPath && arrowMaskLen > 0) {
           tl.to(
             arrowMaskPath,
             {
               strokeDashoffset: 0,
-              duration: 0.9,
+              duration: 1.35,
               ease: 'power2.inOut',
             },
-            '-=0.2'
+            '+=0.05'
           );
           if (arrowHeads && arrowHeads.length > 0) {
             tl.to(
               arrowHeads,
               {
                 opacity: 0.92,
-                duration: 0.2,
+                duration: 0.35,
                 ease: 'power2.out',
               },
-              '-=0.16'
+              '-=0.25'
             );
           }
         }
@@ -312,7 +312,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
               opacity: 0.9,
               scale: 1,
               rotation: 0,
-              duration: 0.35,
+              duration: 0.55,
               ease: 'power2.out',
             },
             '<'
@@ -322,14 +322,14 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         if (planeTrailMaskPath && planeTrailMaskLen > 0) {
           tl.to(
             planeTrailMaskPath,
-            { strokeDashoffset: 0, duration: 0.85, ease: 'power2.out' },
-            '-=0.55'
+            { strokeDashoffset: 0, duration: 1.35, ease: 'power2.inOut' },
+            '-=0.65'
           );
         }
         if (planeBodyEl) {
           tl.to(
             planeBodyEl,
-            { x: 0, y: 0, opacity: 1, duration: 0.85, ease: 'power2.out' },
+            { x: 0, y: 0, opacity: 1, duration: 1.35, ease: 'power2.inOut' },
             '<'
           );
         }
@@ -458,7 +458,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                 <svg viewBox="0 0 890 660" className="w-full h-auto" aria-hidden="true">
                   <defs>
                     <mask id="hero-plane-trail-mask" maskUnits="userSpaceOnUse">
-                      <path className="hero-plane-trail-mask-path" d="M 100 620 Q 340 620 555 390" fill="none" stroke="#ffffff" strokeWidth="70" strokeLinecap="round" />
+                      <path className="hero-plane-trail-mask-path" d="M 180.0 590.4 L 211.2 538.2 L 211.8 480.6 L 170.6 436.1 L 112.1 442.0 L 73.6 488.9 L 85.0 547.8 L 128.3 590.2 L 185.6 614.3 L 244.3 619.1 L 304.4 609.4 L 360.1 585.3 L 412.4 552.0 L 458.2 510.5 L 498.9 465.3 L 530.1 415.5" fill="none" stroke="#ffffff" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round" />
                     </mask>
                   </defs>
                   <g mask="url(#hero-plane-trail-mask)">
