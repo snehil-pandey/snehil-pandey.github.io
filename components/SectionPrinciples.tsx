@@ -25,7 +25,7 @@ const SectionPrinciples: React.FC = () => {
               </p>
             </div>
             {/* Small hand-drawn 4-point star ink mark */}
-            <svg className="draw-svg hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <svg className="hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
               <path d="M14 4C14.4 9.5 18.5 13.6 24 14C18.5 14.4 14.4 18.5 14 24C13.6 18.5 9.5 14.4 4 14C9.5 13.6 13.6 9.5 14 4Z" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round"></path>
             </svg>
           </header>

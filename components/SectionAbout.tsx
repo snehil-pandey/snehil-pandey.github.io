@@ -7,7 +7,7 @@ const SectionAbout: React.FC = () => {
   useSectionReveal(sectionRef);
 
   return (
-<section id="about" ref={sectionRef} className="reveal-section min-h-screen w-full flex flex-col justify-center relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
+<section id="about" ref={sectionRef} className="reveal-section relative py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
         <div className="max-w-6xl mx-auto w-full flex flex-col gap-16 relative">
           <div className="border-t border-light-outline-variant/80 pt-10">
             {/* Top Split: Narrative + Tilted Polaroid */}

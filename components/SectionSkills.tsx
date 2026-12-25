@@ -5,22 +5,22 @@ import { SKILLS_CONTENT } from '../src/data/portfolioContent';
 const SKILL_CARD_EYEBROWS = ['01 / Interface', '02 / Persistence', '03 / Efficiency', '04 / Craft'];
 
 const SKILL_CARD_ICONS = [
-  <svg key="0" className="draw-svg w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+  <svg key="0" className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
     <rect x="3" y="5" width="22" height="18" rx="2" fill="#EFE6D8" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.15"></rect>
     <path d="M3 10H25M9 10V23" stroke="currentColor" strokeWidth="1.1"></path>
     <path d="M13 15H21M13 18.5H18" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
   </svg>,
-  <svg key="1" className="draw-svg w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+  <svg key="1" className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
     <ellipse cx="14" cy="7.5" rx="8" ry="3" fill="#F3DDD4" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15"></ellipse>
     <path d="M6 7.5V20.5C6 22.15 9.58 23.5 14 23.5C18.42 23.5 22 22.15 22 20.5V7.5" stroke="currentColor" strokeWidth="1.15"></path>
     <path d="M6 14C6 15.65 9.58 17 14 17C18.42 17 22 15.65 22 14" stroke="currentColor" strokeWidth="1.1"></path>
   </svg>,
-  <svg key="2" className="draw-svg w-7 h-7 text-olive-accent shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+  <svg key="2" className="w-7 h-7 text-olive-accent shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
     <rect x="7" y="7" width="14" height="14" rx="2" fill="#E4E9DC" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15"></rect>
     <rect x="11" y="11" width="6" height="6" rx="0.5" stroke="currentColor" strokeWidth="1"></rect>
     <path d="M11 4V7M17 4V7M11 21V24M17 21V24M4 11H7M4 17H7M21 11H24M21 17H24" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"></path>
   </svg>,
-  <svg key="3" className="draw-svg w-7 h-7 text-light-on-surface-variant shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+  <svg key="3" className="w-7 h-7 text-light-on-surface-variant shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
     <circle cx="7.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15"></circle>
     <circle cx="20.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15"></circle>
     <circle cx="14" cy="20.5" r="2.5" fill="#F3DDD4" stroke="currentColor" strokeWidth="1.15"></circle>
@@ -52,7 +52,7 @@ const SectionSkills: React.FC = () => {
               </p>
             </div>
             {/* Small editorial drafting compass SVG */}
-            <svg className="draw-svg hidden sm:block w-10 h-10 text-light-on-surface-variant shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <svg className="hidden sm:block w-10 h-10 text-light-on-surface-variant shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
               <circle cx="20" cy="11" r="2.5" stroke="currentColor" strokeWidth="1.2"></circle>
               <path d="M18.5 13.5L11 32M21.5 13.5L29 32M13.5 25H26.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"></path>
             </svg>

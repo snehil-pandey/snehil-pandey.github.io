@@ -54,35 +54,6 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         }
       }
 
-      const drawSvgs = el.querySelectorAll('svg.draw-svg');
-      if (drawSvgs.length > 0) {
-        drawSvgs.forEach((svg) => {
-          const geometries = svg.querySelectorAll('path, circle, rect, ellipse, line, polyline, polygon');
-          geometries.forEach((geom) => {
-            try {
-              const shape = geom as SVGGeometryElement;
-              if (typeof shape.getTotalLength !== 'function') return;
-              const len = shape.getTotalLength();
-              if (!len || !Number.isFinite(len)) return;
-              gsap.set(shape, { strokeDasharray: len, strokeDashoffset: len });
-              gsap.to(shape, {
-                strokeDashoffset: 0,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: svg,
-                  start: 'top 88%',
-                  end: 'top 48%',
-                  scrub: true,
-                  invalidateOnRefresh: true,
-                },
-              });
-            } catch {
-              // Ignore non-measurable SVG elements
-            }
-          });
-        });
-      }
-
       const items = el.querySelectorAll('article, .divide-y > div, .grid > div');
       if (items.length > 0) {
         items.forEach((item, idx) => {
