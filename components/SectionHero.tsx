@@ -1,5 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+
+gsap.registerPlugin(MotionPathPlugin);
 
 interface SectionHeroProps {
   startAnimation?: boolean;
@@ -109,6 +112,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       const buildLine2 = sectionRef.current?.querySelector('.hero-build-line-2');
       const buildLine3 = sectionRef.current?.querySelector('.hero-build-line-3');
       const planeDashes = sectionRef.current?.querySelectorAll('.hero-plane-dash');
+      const planeFlightPath = sectionRef.current?.querySelector('.hero-plane-flight-path') as SVGPathElement | null;
       const planeBodyEl = sectionRef.current?.querySelector('.hero-plane-body');
 
       if (washes && washes.length > 0) {
@@ -144,7 +148,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         gsap.set(planeDashes, { opacity: 0 });
       }
       if (planeBodyEl) {
-        gsap.set(planeBodyEl, { x: -75, y: 58, rotation: 22, transformOrigin: '50% 50%', opacity: 0 });
+        gsap.set(planeBodyEl, { opacity: 0 });
       }
 
       mm.add('(max-width: 767px)', () => {
@@ -326,29 +330,42 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           );
         }
 
-        if (planeDashes && planeDashes.length > 0) {
-          tl.to(
-            planeDashes,
-            {
-              opacity: 1,
-              duration: 0.14,
-              stagger: 0.065,
-              ease: 'power1.out',
-            },
-            '-=0.55'
-          );
-        }
-        if (planeBodyEl) {
+        if (planeBodyEl && planeFlightPath) {
+          const flightDuration = 1.65;
           tl.to(
             planeBodyEl,
             {
-              keyframes: [
-                { x: -42, y: 34, rotation: 11, opacity: 1, duration: 0.45, ease: 'power1.out' },
-                { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.55, ease: 'power2.out' },
-              ],
+              opacity: 1,
+              duration: 0.12,
+              ease: 'power1.out',
             },
-            '-=0.62'
+            '-=0.55'
+          ).to(
+            planeBodyEl,
+            {
+              motionPath: {
+                path: planeFlightPath,
+                align: planeFlightPath,
+                alignOrigin: [0.32, 0.72],
+                autoRotate: 42,
+              },
+              duration: flightDuration,
+              ease: 'power1.inOut',
+            },
+            '<'
           );
+          if (planeDashes && planeDashes.length > 0) {
+            tl.to(
+              planeDashes,
+              {
+                opacity: 1,
+                duration: 0.12,
+                stagger: flightDuration / (planeDashes.length + 2),
+                ease: 'power1.out',
+              },
+              '<'
+            );
+          }
         }
       });
     }, sectionRef);
@@ -477,6 +494,12 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
               {/* Crisp vector paper-plane illustration */}
               <div className="hero-plane hidden md:block absolute right-2 -bottom-6 w-24 h-auto object-contain opacity-85 pointer-events-none select-none" aria-hidden="true">
                 <svg viewBox="0 0 890 660" className="w-full h-auto" aria-hidden="true">
+                  <path
+                    className="hero-plane-flight-path"
+                    d="M 180.0 590.4 L 211.2 538.2 L 211.8 480.6 L 170.6 436.1 L 112.1 442.0 L 73.6 488.9 L 85.0 547.8 L 128.3 590.2 L 185.6 614.3 L 244.3 619.1 L 304.4 609.4 L 360.1 585.3 L 412.4 552.0 L 458.2 510.5 L 498.9 465.3 L 530.1 415.5 L 585.0 345.0"
+                    fill="none"
+                    stroke="none"
+                  />
                   <g className="hero-plane-trail">
                       <path className="hero-plane-dash" d="M189.0 576.0L184.6 578.2L182.7 581.9L180.7 585.5L178.4 589.0L175.2 591.8L172.5 595.0L169.7 598.3L167.9 602.9L169.3 604.3L173.8 602.5L177.3 599.6L180.7 596.3L182.7 592.2L185.5 588.9L188.1 585.5L190.7 582.1L190.9 577.2Z" fill="#33353c" fill-opacity="0.75"/>
                       <path className="hero-plane-dash" d="M216.0 521.6L212.4 524.8L210.7 528.7L209.1 532.8L208.3 537.1L207.8 541.4L205.8 545.2L203.2 549.0L203.1 554.3L204.7 555.2L209.2 552.4L211.2 548.1L213.3 543.6L215.5 539.2L216.9 535.0L217.7 531.0L218.7 526.9L217.9 522.2Z" fill="#33353c" fill-opacity="0.75"/>
