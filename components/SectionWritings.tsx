@@ -51,7 +51,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
                   <img
                     src={cover}
                     alt={art.name}
-                    className="w-full aspect-[4/3] object-cover photo-warm-mono transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="sm:col-span-8 flex flex-col gap-2">

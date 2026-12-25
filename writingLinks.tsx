@@ -24,7 +24,7 @@ export interface WritingLink {
 
 export const writingLinks: WritingLink[] = [
   {
-    image: '/assets/photos/writing-cover-primary.png',
+    image: '/assets/photos/writing-silicon-basics.jpg',
     date: 'March 2026',
     category: 'CS Notes Series',
     actionLabel: 'Read Series',
@@ -70,7 +70,20 @@ export const writingLinks: WritingLink[] = [
     ],
   },
   {
-    image: '/assets/photos/writing-cover-secondary.png',
+    image: '/assets/photos/writing-ai-knowledge.jpg',
+    date: 'Medium',
+    category: 'Essay',
+    actionLabel: 'Read on Medium',
+    name: 'The Knowledge We Lose While AI Helps Us Build',
+    description:
+      'Reflections on the trade-off between speed and depth when outsourcing code generation and debugging to AI — and why fundamentals still matter.',
+    link: 'https://snehil-pandey.medium.com/the-knowledge-we-lose-while-ai-helps-us-build-df5bde3efbe5',
+    isMD: false,
+    isBunch: false,
+    type: 'writing',
+  },
+  {
+    image: '/assets/photos/writing-split-factorial.jpg',
     date: 'Medium',
     category: 'Algorithm Essay',
     actionLabel: 'Read on Medium',
@@ -83,13 +96,13 @@ export const writingLinks: WritingLink[] = [
     type: 'writing',
   },
   {
-    image: '/assets/photos/writing-cover-primary.png',
+    image: '/assets/photos/writing-dreamy-destiny.jpg',
     date: 'Ongoing Serial',
     category: 'Web Serial',
     actionLabel: 'Read Series',
     name: 'Dreamy Destiny',
     description:
-      'A romance, slice-of-life, and workplace web serial — 5 chapters live and ongoing.',
+      'A romance, slice-of-life, and workplace web serial — 13 chapters live and ongoing.',
     link: 'https://snehil-pandey.github.io/web-stories/dreamy-destiny/',
     repoLink: 'https://github.com/snehil-pandey/web-stories',
     isMD: false,
@@ -97,7 +110,7 @@ export const writingLinks: WritingLink[] = [
     type: 'writing',
   },
   {
-    image: '/assets/photos/writing-cover-secondary.png',
+    image: '/assets/photos/writing-how-we-think.jpg',
     date: 'Standalone',
     category: 'Short Story',
     actionLabel: 'Read Story',
@@ -111,7 +124,7 @@ export const writingLinks: WritingLink[] = [
     type: 'writing',
   },
   {
-    image: '/assets/photos/writing-cover-primary.png',
+    image: '/assets/photos/writing-the-null.jpg',
     date: 'April 2023',
     category: 'Short Story',
     actionLabel: 'Read Story',
