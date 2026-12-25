@@ -82,9 +82,9 @@ const SectionAbout: React.FC = () => {
                 />
                 <div className="overflow-hidden bg-light-surface-container-low">
                   <img
-                    src="https://picsum.photos/seed/about/400/500"
-                    alt="Karnataka, 2026"
-                    className="w-full aspect-[4/5] object-cover photo-warm-mono"
+                    src="/assets/stitch/illustrations/about-field-notes.png"
+                    alt="Field notes photograph from Tumkur"
+                    className="w-full aspect-[4/3] object-cover photo-warm-mono"
                   />
                 </div>
                 <figcaption className="mt-3 text-center font-headline italic text-title-md text-light-on-surface-variant">
@@ -128,7 +128,7 @@ const SectionAbout: React.FC = () => {
         src="/assets/stitch/botanical/corner-arrangement.svg"
         alt=""
         aria-hidden="true"
-        className="hidden lg:block absolute -bottom-10 -left-10 w-60 h-auto opacity-75 pointer-events-none select-none"
+        className="hidden lg:block absolute -bottom-8 -right-6 w-52 h-auto opacity-75 pointer-events-none select-none"
       />
     </section>
   );

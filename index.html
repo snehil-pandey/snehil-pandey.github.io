@@ -28,8 +28,9 @@
     <meta property="twitter:image" content="https://picsum.photos/seed/portfolio-og/1200/630">
 
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <script>
-      tailwind.config = {
+    <script id="tailwind-config">
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
         darkMode: 'class',
         theme: {
           extend: {

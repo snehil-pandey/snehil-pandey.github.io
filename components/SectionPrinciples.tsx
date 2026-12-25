@@ -68,6 +68,12 @@ const SectionPrinciples: React.FC = () => {
     <section id="principles" ref={sectionRef} className="relative py-20 md:py-28 px-page-margin scroll-mt-20 overflow-hidden">
       <div className="max-w-5xl mx-auto flex flex-col gap-12 border-t border-light-outline-variant/80 pt-10 relative">
         <img
+          src="/assets/stitch/washes/muted-olive-wash.webp"
+          alt=""
+          aria-hidden="true"
+          className="hidden md:block absolute -left-24 top-24 w-64 h-auto opacity-45 pointer-events-none select-none mix-blend-multiply"
+        />
+        <img
           src="/assets/stitch/washes/pigment-dab-terracotta.webp"
           alt=""
           aria-hidden="true"
