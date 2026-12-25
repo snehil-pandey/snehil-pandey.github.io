@@ -56,39 +56,24 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       const mm = gsap.matchMedia();
 
-      const applyDepthParallax = (washScale: number, doodleScale: number, maxRot: number) => {
+      const applyDepthParallax = (doodleScale: number, maxRot: number) => {
+        const settleAtRest = el.id === 'education';
+
         const parallaxWashes = el.querySelectorAll('.wash-parallax');
-        parallaxWashes.forEach((wash, idx) => {
+        parallaxWashes.forEach((wash) => {
           const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
-          const driftY = (idx % 2 === 0 ? 42 : -36) * washScale;
 
           gsap.fromTo(
             wash,
-            { opacity: 0, scale: 0.9 },
+            { opacity: 0, scale: 0.94 },
             {
               opacity: targetOpacity,
-              scale: 1.06,
+              scale: 1,
               ease: 'none',
               scrollTrigger: {
                 trigger: el,
                 start: 'top 98%',
-                end: 'center 35%',
-                scrub: 0.4,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-
-          gsap.fromTo(
-            wash,
-            { y: driftY },
-            {
-              y: -driftY,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
+                end: settleAtRest ? 'bottom 95%' : 'center 35%',
                 scrub: 0.4,
                 invalidateOnRefresh: true,
               },
@@ -100,20 +85,22 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         doodleParallax.forEach((doodle, idx) => {
           const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
           const sign = Number.isFinite(custom) ? (custom >= 0 ? 1 : -1) : idx % 2 === 0 ? 1 : -1;
-          const range = sign * 90 * doodleScale;
-          const rotDelta = maxRot > 0 ? sign * maxRot : 0;
+          const useParentTrigger = (doodle as HTMLElement).dataset.parallaxTrigger === 'parent';
+          const triggerEl = useParentTrigger && doodle.parentElement ? doodle.parentElement : el;
+          const range = sign * (useParentTrigger ? 60 : 90) * doodleScale;
+          const rotDelta = maxRot > 0 && !useParentTrigger ? sign * maxRot : 0;
 
           gsap.fromTo(
             doodle,
-            { y: range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
+            { y: settleAtRest ? Math.abs(range) : range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
             {
-              y: -range,
-              rotation: rotDelta ? `+=${rotDelta * 2}` : undefined,
+              y: settleAtRest ? 0 : -range,
+              rotation: settleAtRest ? (rotDelta ? `+=${rotDelta}` : undefined) : (rotDelta ? `+=${rotDelta * 2}` : undefined),
               ease: 'none',
               scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
+                trigger: triggerEl,
+                start: useParentTrigger ? 'top 92%' : 'top bottom',
+                end: settleAtRest ? 'bottom bottom' : (useParentTrigger ? 'bottom 8%' : 'bottom top'),
                 scrub: 0.35,
                 invalidateOnRefresh: true,
               },
@@ -123,15 +110,15 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
       };
 
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(1.0, 1.0, 5.0);
+        applyDepthParallax(1.0, 5.0);
       });
 
       mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(0.65, 0.65, 3.0);
+        applyDepthParallax(0.65, 3.0);
       });
 
       mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(0.35, 0.35, 0);
+        applyDepthParallax(0.35, 0);
       });
 
       const items = el.querySelectorAll('article, .divide-y > div, .grid > div');

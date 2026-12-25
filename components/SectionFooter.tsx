@@ -34,36 +34,20 @@ const SectionFooter: React.FC = () => {
 
         const mm = gsap.matchMedia();
 
-        const applyFooterDepth = (washScale: number, doodleScale: number, maxRot: number) => {
+        const applyFooterDepth = (doodleScale: number, maxRot: number) => {
           const footerWashes = footerRef.current?.querySelectorAll('.wash-parallax') || [];
-          footerWashes.forEach((wash, idx) => {
+          footerWashes.forEach((wash) => {
             const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
-            const driftY = (idx % 2 === 0 ? 40 : -34) * washScale;
             gsap.fromTo(
               wash,
-              { opacity: 0, scale: 0.9 },
+              { opacity: 0, scale: 0.94 },
               {
                 opacity: targetOpacity,
-                scale: 1.06,
+                scale: 1,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: footerRef.current,
                   start: 'top 95%',
-                  end: 'center 50%',
-                  scrub: 0.4,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
-            gsap.fromTo(
-              wash,
-              { y: driftY },
-              {
-                y: -driftY,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: footerRef.current,
-                  start: 'top bottom',
                   end: 'bottom bottom',
                   scrub: 0.4,
                   invalidateOnRefresh: true,
@@ -76,14 +60,15 @@ const SectionFooter: React.FC = () => {
           footerDoodles.forEach((doodle, idx) => {
             const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
             const sign = Number.isFinite(custom) ? (custom >= 0 ? 1 : -1) : idx % 2 === 0 ? 1 : -1;
-            const range = sign * 80 * doodleScale;
-            const rotDelta = maxRot > 0 ? sign * maxRot : 0;
+            const startY = Math.abs(sign) * 72 * doodleScale;
+            const startRot = maxRot > 0 ? sign * maxRot : 0;
+            // Start slightly above rest and settle strictly at y: 0, rotation: 0 — never exceed below bottom
             gsap.fromTo(
               doodle,
-              { y: range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
+              { y: -startY, rotation: startRot ? `-=${startRot}` : undefined },
               {
-                y: -range,
-                rotation: rotDelta ? `+=${rotDelta * 2}` : undefined,
+                y: 0,
+                rotation: startRot ? `+=${startRot}` : undefined,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: footerRef.current,
@@ -98,13 +83,13 @@ const SectionFooter: React.FC = () => {
         };
 
         mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(1.0, 1.0, 4.5);
+          applyFooterDepth(1.0, 4.5);
         });
         mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(0.65, 0.65, 2.5);
+          applyFooterDepth(0.65, 2.5);
         });
         mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(0.35, 0.35, 0);
+          applyFooterDepth(0.35, 0);
         });
       }
     }, footerRef);
@@ -122,8 +107,8 @@ const SectionFooter: React.FC = () => {
       <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" data-parallax-y="16" className="doodle-parallax hidden md:block absolute -left-16 -bottom-16 w-[380px] lg:w-[440px] h-auto object-contain opacity-35 pointer-events-none select-none" />
       {/* Tall leafy branch on right (footer only) */}
       <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" data-parallax-y="-18" className="doodle-parallax hidden md:block absolute right-6 lg:right-14 bottom-44 lg:bottom-52 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
-      {/* Supplied warm terracotta dark pigment cloud on right */}
-      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="wash-parallax absolute -right-16 -bottom-16 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
+      {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
+      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="wash-parallax absolute -right-8 bottom-24 md:bottom-28 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
       <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
         <div className="flex-1 flex flex-col justify-center items-center md:items-start text-center md:text-left">
@@ -210,7 +195,7 @@ const SectionFooter: React.FC = () => {
 
         <div className="relative z-20 border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-row justify-center md:justify-between items-center gap-4 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.2em] sm:tracking-[0.35em]">
           <div className="flex items-center gap-2.5">
-            <span className="font-headline italic text-title-md text-dark-on-surface tracking-normal normal-case">SP.</span>
+            <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
             <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>
           </div>
 
