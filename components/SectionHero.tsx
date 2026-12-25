@@ -261,7 +261,15 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
 
   return (
 <section id="hero" ref={sectionRef} className="min-h-screen w-full overflow-hidden relative flex flex-col items-center justify-center pt-16 pb-8 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20">
-        <div ref={contentRef} className="max-w-5xl mx-auto w-full relative">
+        {/* Very light blue watercolor wash on the right edge to balance the hero */}
+        <img
+          src="/assets/stitch/washes/blue-capabilities.webp"
+          alt=""
+          aria-hidden="true"
+          className="hidden sm:block absolute right-0 bottom-0 md:top-1/2 md:-translate-y-1/2 w-[300px] md:w-[440px] lg:w-[520px] h-auto object-contain opacity-75 md:opacity-85 pointer-events-none select-none mix-blend-multiply z-0"
+        />
+
+        <div ref={contentRef} className="max-w-5xl mx-auto w-full relative z-10">
           <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-14 lg:gap-16">
             {/* Portrait with Organic Watercolor Pigment Wash (Left Half, Centered) */}
             <div ref={portraitRef} className="flex items-center justify-center md:justify-end relative md:h-[430px] z-20 shrink-0">
