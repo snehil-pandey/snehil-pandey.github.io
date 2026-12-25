@@ -1,109 +1,129 @@
-
 import React from 'react';
-import { DOODLES } from '../constants';
+
+const clusters = [
+  {
+    number: '01 / Interface',
+    title: 'Frontend Systems',
+    description:
+      'Building responsive, instant interfaces, desktop views, and component systems that remain smooth under heavy interaction.',
+    tools: ['React', 'TypeScript', 'Flutter', 'Tailwind CSS', 'HTML/CSS'],
+    icon: (
+      <svg className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="22" height="18" rx="2" fill="#EFE6D8" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.15" />
+        <path d="M3 10H25M9 10V23" stroke="currentColor" strokeWidth="1.1" />
+        <path d="M13 15H21M13 18.5H18" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    number: '02 / Persistence',
+    title: 'Backend & Local Data',
+    description:
+      'Designing REST APIs, offline-first local databases, and reliable schema models for zero checkout latency.',
+    tools: ['FastAPI', 'Python', 'Node.js', 'SQLite', 'SQL', 'Express'],
+    icon: (
+      <svg className="w-7 h-7 text-light-tertiary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <ellipse cx="14" cy="7.5" rx="8" ry="3" fill="#F3DDD4" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15" />
+        <path d="M6 7.5V20.5C6 22.15 9.58 23.5 14 23.5C18.42 23.5 22 22.15 22 20.5V7.5" stroke="currentColor" strokeWidth="1.15" />
+        <path d="M6 14C6 15.65 9.58 17 14 17C18.42 17 22 15.65 22 14" stroke="currentColor" strokeWidth="1.1" />
+      </svg>
+    ),
+  },
+  {
+    number: '03 / Efficiency',
+    title: 'Low-Resource Systems',
+    description:
+      'Optimizing memory footprints, local vector execution, and CPU performance for low-spec hardware and budget devices.',
+    tools: ['C++', 'Python', 'ONNX Runtime', 'Performance Profiling'],
+    icon: (
+      <svg className="w-7 h-7 text-olive-accent shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="7" y="7" width="14" height="14" rx="2" fill="#E4E9DC" fillOpacity="0.7" stroke="currentColor" strokeWidth="1.15" />
+        <rect x="11" y="11" width="6" height="6" rx="0.5" stroke="currentColor" strokeWidth="1" />
+        <path d="M11 4V7M17 4V7M11 21V24M17 21V24M4 11H7M4 17H7M21 11H24M21 17H24" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    number: '04 / Craft',
+    title: 'Engineering Workflow',
+    description:
+      'Maintainable architecture, clean git commits, system debugging, and thorough technical documentation.',
+    tools: ['Git & GitHub', 'Linux / Bash', 'REST Architecture', 'Unit Testing'],
+    icon: (
+      <svg className="w-7 h-7 text-light-on-surface-variant shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="7.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15" />
+        <circle cx="20.5" cy="8.5" r="2.5" fill="#EFE6D8" stroke="currentColor" strokeWidth="1.15" />
+        <circle cx="14" cy="20.5" r="2.5" fill="#F3DDD4" stroke="currentColor" strokeWidth="1.15" />
+        <path d="M10 8.5H18M9 10.5L12.5 18M19 10.5L15.5 18" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+];
 
 const SectionSkills: React.FC = () => {
-  const clusters = [
-    {
-      number: "01",
-      title: "Frontend Systems",
-      description: "Building responsive, instant interfaces, desktop views, and component systems that remain smooth under heavy interaction.",
-      tools: ["React", "TypeScript", "Flutter", "Tailwind CSS", "HTML/CSS"],
-      doodle: <DOODLES.SparkleStar className="w-6 h-6 text-zinc-300" />
-    },
-    {
-      number: "02",
-      title: "Backend & Local Data",
-      description: "Designing REST APIs, offline-first local databases, and reliable schema models for zero checkout latency.",
-      tools: ["FastAPI", "Python", "Node.js", "SQLite", "SQL", "Express"],
-      doodle: <DOODLES.Wave className="w-10 h-3 text-zinc-300" />
-    },
-    {
-      number: "03",
-      title: "Low-Resource Systems",
-      description: "Optimizing memory footprints, local vector execution, and CPU performance for low-spec hardware and budget devices.",
-      tools: ["C++", "Python", "ONNX Runtime", "Performance Profiling"],
-      doodle: <DOODLES.Pin className="w-5 h-5 text-zinc-300" />
-    },
-    {
-      number: "04",
-      title: "Engineering Workflow",
-      description: "Maintainable architecture, clean git commits, system debugging, and thorough technical documentation.",
-      tools: ["Git & GitHub", "Linux / Bash", "REST Architecture", "Unit Testing"],
-      doodle: <DOODLES.Scribble className="w-8 h-8 text-zinc-300" />
-    }
-  ];
-
   return (
-    <section id="skills" className="py-28 md:py-36 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 bg-white relative scroll-mt-20">
-      <div className="max-w-7xl mx-auto relative z-10">
-        
-        {/* Header */}
-        <div className="mb-16 md:mb-20 text-center md:text-left">
-          <div className="flex items-center justify-center md:justify-start gap-3 text-zinc-400 mb-3">
-            <span className="text-xs font-bold tracking-[0.25em] uppercase">Capabilities</span>
-            <DOODLES.Wave className="w-10 h-3" />
-          </div>
-          <h2 className="serif text-4xl sm:text-5xl md:text-6xl italic text-zinc-900 mb-4">Technical Capabilities.</h2>
-          <p className="text-zinc-500 text-sm sm:text-base md:text-lg max-w-2xl leading-relaxed">
+    <section id="skills" className="relative py-20 md:py-28 px-page-margin scroll-mt-20 overflow-hidden">
+      <div className="max-w-5xl mx-auto flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+        {/* Headphones + blue watercolor wash in right margin */}
+        <img
+          src="/assets/stitch/washes/blue-capabilities.webp"
+          alt=""
+          aria-hidden="true"
+          className="hidden xl:block absolute -right-28 top-6 w-56 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply"
+        />
+        <img
+          src="/assets/stitch/illustrations/headphones.svg"
+          alt=""
+          aria-hidden="true"
+          className="hidden xl:block absolute -right-20 top-10 w-24 h-auto object-contain opacity-80 pointer-events-none select-none"
+        />
+
+        <header className="flex flex-col gap-2.5 relative z-10">
+          <span className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
+            Capabilities
+          </span>
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface italic">
+            Technical Capabilities.
+          </h2>
+          <p className="font-body text-body-md text-light-on-surface-variant max-w-prose">
             How I translate theoretical fundamentals into practical software, low-end hardware optimization, and offline reliability.
           </p>
-        </div>
+        </header>
 
-        {/* Spacious Capability Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14">
-          {clusters.map((cluster, i) => (
-            <div 
-              key={i} 
-              className="group relative bg-[#fafafa] border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 p-8 sm:p-10 rounded-2xl transition-all duration-300 flex flex-col justify-between"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+          {clusters.map((cluster, idx) => (
+            <article
+              key={idx}
+              className="bg-light-surface-container-lowest border border-light-outline-variant rounded p-7 flex flex-col justify-between gap-5 transition-colors duration-300 hover:border-light-primary"
             >
-              {/* Top Accent & Number */}
-              <div className="flex items-center justify-between mb-6">
-                <span className="text-xs font-bold text-zinc-300 tracking-widest font-mono">
-                  SECTION {cluster.number}
-                </span>
-                <div className="opacity-60 group-hover:opacity-100 transition-opacity">
-                  {cluster.doodle}
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                    {cluster.number}
+                  </span>
+                  {cluster.icon}
                 </div>
-              </div>
-
-              {/* Title & Description */}
-              <div className="mb-8">
-                <h3 className="serif text-2xl sm:text-3xl md:text-4xl text-zinc-900 mb-4 font-normal group-hover:italic transition-all">
+                <h3 className="font-title text-title-lg text-light-on-surface">
                   {cluster.title}
                 </h3>
-                <p className="text-zinc-600 text-sm sm:text-base leading-relaxed font-normal">
+                <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
                   {cluster.description}
                 </p>
               </div>
 
-              {/* Tools Tags */}
-              <div className="pt-6 border-t border-zinc-200/60">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 block mb-3">
-                  Core Technologies:
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {cluster.tools.map((tool, j) => (
-                    <span 
-                      key={j} 
-                      className="text-xs bg-white text-zinc-800 font-medium px-3 py-1 rounded-md border border-zinc-200/80 shadow-2xs group-hover:border-zinc-300 transition-colors"
-                    >
-                      {tool}
-                    </span>
-                  ))}
-                </div>
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-light-outline-variant/60">
+                {cluster.tools.map((tool, tIdx) => (
+                  <span key={tIdx} className="highlighter-chip font-label text-label-sm">
+                    {tool}
+                  </span>
+                ))}
               </div>
-            </div>
+            </article>
           ))}
         </div>
-
       </div>
-
-      {/* Background Decor */}
-      <DOODLES.DotCluster className="absolute bottom-12 right-12 w-28 text-zinc-100 pointer-events-none z-0" />
     </section>
   );
 };
 
 export default SectionSkills;
-

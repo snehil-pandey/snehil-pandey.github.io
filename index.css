@@ -1,8 +1,8 @@
 
 /* Global Responsiveness & Typography Scaling */
 :root {
-  --font-sans: 'Inter', sans-serif;
-  --font-serif: 'Instrument Serif', serif;
+  --font-sans: 'Lato', 'Inter', sans-serif;
+  --font-serif: 'Cormorant', 'Instrument Serif', serif;
 }
 
 html,
@@ -44,11 +44,45 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background-color: #fafafa;
-  color: #1a1a1a;
+  background-color: #FBF9F4;
+  color: #1B1C19;
   overflow-x: hidden;
   margin: 0;
   padding: 0;
+}
+
+.paper-grain {
+  background-image: url("/assets/stitch/textures/ivory-grain.png");
+  background-size: 512px 512px;
+  background-repeat: repeat;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+}
+
+.photo-warm-mono {
+  filter: grayscale(88%) contrast(1.04) sepia(8%);
+  transition: filter 400ms ease-out, transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .photo-warm-mono {
+  filter: grayscale(55%) contrast(1.05) sepia(10%);
+}
+
+.highlighter-chip {
+  background: linear-gradient(104deg, rgba(239, 230, 216, 0.4) 0%, rgba(239, 230, 216, 0.92) 8%, rgba(243, 221, 212, 0.72) 92%, rgba(239, 230, 216, 0.4) 100%);
+  color: #2B2C2E;
+  padding: 3px 10px;
+  border-radius: 3px;
+}
+
+.ink-dashed-frame {
+  border: 1.5px dashed rgba(61, 64, 69, 0.34);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-warm-mono {
+    transition: none !important;
+  }
 }
 
 .serif {

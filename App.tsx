@@ -157,7 +157,9 @@ const App: React.FC = () => {
   }, [contentMounted]);
 
   return (
-    <div ref={rootRef} className="relative min-h-screen">
+    <div ref={rootRef} className="relative min-h-screen bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+      {/* Subtle tactile cotton-paper grain overlay */}
+      <div className="paper-grain fixed inset-0 pointer-events-none z-40" aria-hidden="true" />
       <PageIntro onIntroComplete={handleIntroComplete} />
 
       <Navbar isHidden={!!selectedArticle} />
@@ -165,10 +167,10 @@ const App: React.FC = () => {
       {/* Background Fixed Layer */}
       <div ref={doodlesRef} className={`fixed inset-0 pointer-events-none z-[-1] ${selectedArticle ? 'invisible' : ''}`}>
         {/* Base doodles (visible on all screens with fixed subtle sizing) */}
-        <DOODLES.Star className="floating-doodle parallax-left absolute top-[16%] left-[5%] w-10 sm:w-12 text-zinc-200" />
-        <DOODLES.Wave className="floating-doodle parallax-right absolute top-[42%] right-[5%] w-20 sm:w-24 text-zinc-200 rotate-12" />
-        <DOODLES.Cloud className="floating-doodle parallax-left absolute top-[72%] left-[5%] w-16 sm:w-20 text-zinc-200" />
-        <DOODLES.DotCluster className="floating-doodle parallax-right absolute bottom-[8%] right-[5%] w-14 sm:w-16 text-zinc-200" />
+        <DOODLES.Star className="floating-doodle parallax-left absolute top-[16%] left-[5%] w-10 sm:w-12 text-warm-stone/60" />
+        <DOODLES.Wave className="floating-doodle parallax-right absolute top-[42%] right-[5%] w-20 sm:w-24 text-warm-stone/60 rotate-12" />
+        <DOODLES.Cloud className="floating-doodle parallax-left absolute top-[72%] left-[5%] w-16 sm:w-20 text-warm-stone/60" />
+        <DOODLES.DotCluster className="floating-doodle parallax-right absolute bottom-[8%] right-[5%] w-14 sm:w-16 text-warm-stone/60" />
 
         {/* High COUNT of subtle/small doodles ONLY for ultra-wide / 4K screens (>= 2000px) tightly clustered around 4 CORNERS */}
         {/* TOP-LEFT CORNER CLUSTER */}

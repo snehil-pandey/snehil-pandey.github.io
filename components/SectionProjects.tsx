@@ -1,11 +1,9 @@
-
-import React, { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react';
+import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { gsap } from 'gsap';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DOODLES } from '../constants';
+import { ArrowUpRight, ExternalLink, Maximize2 } from 'lucide-react';
 import { WritingLink } from '../writingLinks';
 
-// Lazy-load modal to avoid mounting full-screen portal and gesture handlers in initial render
 const ProjectGalleryModal = lazy(() => import('./ProjectGalleryModal'));
 
 export interface FeaturedProject {
@@ -19,13 +17,14 @@ export interface FeaturedProject {
   snapshots?: string[];
   projectUrl?: string;
   repoLink?: string;
-  link: string; // for article modal or README
+  link: string;
   isLiveAvail?: boolean;
   statusBadge?: string;
   statusHoverText?: string;
   primaryActionLabel?: string;
   slideshowIntervalMs?: number;
   enableGallery?: boolean;
+  illustration?: string;
 }
 
 interface SectionProjectsProps {
@@ -35,31 +34,24 @@ interface SectionProjectsProps {
 interface ProjectCardProps {
   project: FeaturedProject;
   idx: number;
-  layoutVariant?: 'hero' | 'wide' | 'compact' | 'standard';
+  isHero?: boolean;
   onOpenProject: (project: WritingLink) => void;
-  onOpenGallery?: (images: string[], initialIndex: number, projectName: string) => void;
+  onOpenGallery: (images: string[], initialIndex: number, projectName: string) => void;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ 
-  project, 
-  idx, 
-  layoutVariant = 'standard',
-  onOpenProject, 
-  onOpenGallery 
+const ProjectCard: React.FC<ProjectCardProps> = ({
+  project,
+  idx,
+  isHero = false,
+  onOpenProject,
+  onOpenGallery,
 }) => {
-  const images = (project.snapshots && project.snapshots.length > 0)
-    ? project.snapshots
-    : [project.image];
-  
+  const images =
+    project.snapshots && project.snapshots.length > 0 ? project.snapshots : [project.image];
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isMobileActive, setIsMobileActive] = useState(false);
-
-  const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-
-  const projectStarDoodles = [DOODLES.WobbleStar, DOODLES.BurstStar, DOODLES.SparkleStar, DOODLES.Star];
-  const StarIcon = projectStarDoodles[idx % projectStarDoodles.length];
 
   const isPlaying = (isHovered || isMobileActive) && images.length > 1;
   const slideDuration = project.slideshowIntervalMs ?? 1800;
@@ -70,33 +62,25 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       setCurrentImageIndex(0);
       return;
     }
-
     const timer = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % images.length);
     }, slideDuration);
-
     return () => clearInterval(timer);
   }, [isPlaying, images.length, slideDuration]);
 
-  // GSAP Smooth Slide Animation on Image Change
   useEffect(() => {
     if (trackRef.current) {
       gsap.to(trackRef.current, {
         xPercent: -currentImageIndex * 100,
         duration: 0.6,
         ease: 'power3.out',
-        overwrite: 'auto'
+        overwrite: 'auto',
       });
     }
   }, [currentImageIndex]);
 
   const handleCardClick = (e: React.MouseEvent) => {
-    // If click originated from interactive elements (buttons, links, or image container), don't toggle mobile slideshow
-    if ((e.target as HTMLElement).closest('button, a, [data-prevent-card-toggle]')) {
-      return;
-    }
-
-    // Toggle active slideshow mode for mobile / touch devices
+    if ((e.target as HTMLElement).closest('button, a, [data-prevent-card-toggle]')) return;
     if ('ontouchstart' in window || window.matchMedia('(pointer: coarse)').matches) {
       setIsMobileActive((prev) => !prev);
     }
@@ -104,246 +88,200 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
   const handleImageClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-
-    // If gallery is disabled for this project, just toggle mobile slideshow if touch
     if (!isGalleryEnabled) {
       if ('ontouchstart' in window || window.matchMedia('(pointer: coarse)').matches) {
         setIsMobileActive((prev) => !prev);
       }
       return;
     }
-
-    // Condition: Open gallery ONLY for laptop or tablet (min-width: 768px), not mobile phones
-    // Regardless of landscape or portrait orientation on phones.
     const isMobileDevice = window.matchMedia('(max-width: 767px)').matches;
     if (isMobileDevice) {
-      // On mobile, just toggle timed slideshow playback on tap
       setIsMobileActive((prev) => !prev);
       return;
     }
-
-    // On laptop or tablet, open the manual gallery modal without caching previous slides
-    if (onOpenGallery) {
-      onOpenGallery(images, currentImageIndex, project.name);
-    }
+    onOpenGallery(images, currentImageIndex, project.name);
   };
 
-  // Determine grid column spans based on layoutVariant
-  const isHeroLayout = layoutVariant === 'hero';
-
-  // For all cards after the 1st hero card (e.g. Park Here and Root Analyser),
-  // they display as equal 6-col width (equal width & height) with stacked preview & details.
-  const imageColSpan = isHeroLayout ? 'lg:col-span-7' : 'col-span-12';
-  const detailsColSpan = isHeroLayout ? 'lg:col-span-5' : 'col-span-12';
+  const openCaseStudy = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onOpenProject({
+      image: project.image,
+      date: '',
+      name: project.name,
+      description: project.tagline,
+      link: project.link,
+      repoLink: project.repoLink,
+      projectUrl: project.projectUrl,
+      isLiveAvail: project.isLiveAvail,
+      type: 'project',
+      isMD: true,
+    });
+  };
 
   return (
     <motion.div
-      initial={idx >= 3 ? { height: 0, opacity: 0, marginTop: 0 } : false}
-      animate={{ 
-        height: 'auto', 
-        opacity: 1, 
-        marginTop: 0 
-      }}
-      exit={{ height: 0, opacity: 0, marginTop: 0 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`pt-4 overflow-hidden flex flex-col ${
-        isHeroLayout 
-          ? 'col-span-12' 
-          : 'col-span-12 lg:col-span-6'
-      }`}
+      initial={idx >= 3 ? { height: 0, opacity: 0 } : false}
+      animate={{ height: 'auto', opacity: 1 }}
+      exit={{ height: 0, opacity: 0 }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      className={isHero ? 'col-span-12 relative' : 'col-span-12 lg:col-span-6 flex'}
     >
-      <div 
+      {isHero && (
+        <>
+          <img
+            src="/assets/stitch/washes/corner-top-right.webp"
+            alt=""
+            aria-hidden="true"
+            className="hidden md:block absolute -top-12 -right-14 w-80 h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply z-0"
+          />
+          <img
+            src="/assets/stitch/projects/calculator.svg"
+            alt=""
+            aria-hidden="true"
+            className="hidden xl:block absolute -left-24 top-10 w-28 h-auto object-contain opacity-80 pointer-events-none select-none z-0"
+          />
+        </>
+      )}
+
+      <article
         onClick={handleCardClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`group bg-white border-2 border-dashed border-zinc-200/90 hover:border-zinc-800 transition-colors duration-500 rounded-2xl shadow-xs hover:shadow-md grid grid-cols-1 ${
-          isHeroLayout ? 'lg:grid-cols-12' : 'grid-cols-1'
-        } gap-6 sm:gap-8 md:gap-10 items-stretch relative cursor-pointer h-full ${
-          isHeroLayout 
-            ? 'p-6 sm:p-8 md:p-12 border-zinc-300' 
-            : 'p-6 sm:p-8 flex flex-col justify-between'
+        className={`group relative z-10 w-full bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 md:p-8 flex flex-col justify-between gap-6 transition-colors duration-300 hover:border-light-primary ${
+          isHero ? 'lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center' : ''
         }`}
       >
-        {/* Doodle Pin Accent */}
-        <div className="absolute -top-3 left-8 sm:left-12 bg-white px-2 py-0.5 rounded-full border border-zinc-200 flex items-center gap-1.5 z-20">
-          <DOODLES.Pin className="w-3.5 h-3.5 text-zinc-800" />
-          <span className="text-[10px] font-mono uppercase text-zinc-500 font-bold tracking-widest">
-            {isHeroLayout ? 'PRIMARY SHOWCASE · 01' : `CASE NO. 0${idx + 1}`}
-          </span>
-        </div>
+        {isHero && (
+          <img
+            src="/assets/stitch/textures/masking-tape-beige.png"
+            alt=""
+            aria-hidden="true"
+            className="hidden md:block absolute -top-3.5 left-12 w-24 h-auto pointer-events-none select-none opacity-85 z-20"
+          />
+        )}
 
-        {/* Image Preview Column with GSAP Slide Effect */}
-        <div className={`${imageColSpan} w-full flex flex-col justify-center`}>
-          <div 
-            ref={containerRef} 
-            data-prevent-card-toggle="true"
-            onClick={handleImageClick}
-            className={`relative overflow-hidden rounded-xl bg-zinc-100 border border-zinc-200/80 aspect-[16/10] select-none ${
-              isGalleryEnabled ? 'cursor-pointer group/image transition-all hover:border-zinc-400' : ''
-            }`}
-            title={isGalleryEnabled ? "Click to view full gallery (Laptop & Tablet only)" : undefined}
-          >
-            {/* GSAP Sliding Track */}
-            <div ref={trackRef} className="flex h-full w-full">
-              {images.map((imgSrc, imgIdx) => (
-                <div key={imgIdx} className="w-full h-full min-w-full shrink-0 overflow-hidden flex items-center justify-center bg-zinc-100">
-                  <img 
-                    src={imgSrc} 
-                    alt={`${project.name} preview ${imgIdx + 1}`}
-                    loading={idx === 0 && imgIdx === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    className="h-full w-auto max-w-none object-contain grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105 transform-gpu"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="absolute top-3 left-3 bg-zinc-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full backdrop-blur-sm flex items-center gap-1.5 z-10">
-              <StarIcon className="w-3.5 h-3.5 text-zinc-300" />
-              <span>{isPlaying ? `Snap ${currentImageIndex + 1} / ${images.length}` : `${images.length} Snaps`}</span>
-            </div>
-
-            {/* Click to expand badge on hover for tablet/desktop */}
-            {isGalleryEnabled && images.length > 1 && (
-              <div className="hidden md:flex absolute top-3 right-3 bg-zinc-900/70 hover:bg-zinc-900 text-white text-[9px] uppercase tracking-wider font-mono px-2.5 py-1 rounded-full backdrop-blur-sm items-center gap-1 opacity-0 group-hover/image:opacity-100 transition-opacity z-10 border border-white/20">
-                <span>View Gallery</span>
+        {/* Media Slideshow */}
+        <div
+          data-prevent-card-toggle
+          onClick={handleImageClick}
+          className={`relative overflow-hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low cursor-pointer ${
+            isHero ? 'lg:col-span-7 aspect-[16/10]' : 'aspect-[16/10]'
+          }`}
+        >
+          <div ref={trackRef} className="flex w-full h-full">
+            {images.map((src, sIdx) => (
+              <div key={sIdx} className="w-full h-full shrink-0 flex items-center justify-center bg-light-surface-container-low">
+                <img
+                  src={src}
+                  alt={`${project.name} preview ${sIdx + 1}`}
+                  loading={idx === 0 && sIdx === 0 ? 'eager' : 'lazy'}
+                  className="w-full h-full object-contain photo-warm-mono"
+                />
               </div>
-            )}
-
-            {/* Slideshow Progress Bar & Dots - Only visible during active slideshow */}
-            {isPlaying && images.length > 1 && (
-              <div className="absolute bottom-3 left-3 right-3 flex justify-center items-center gap-1.5 z-10 bg-zinc-900/60 backdrop-blur-md py-1.5 px-3 rounded-full w-max mx-auto transition-opacity duration-300">
-                {images.map((_, dotIdx) => (
-                  <div 
-                    key={dotIdx} 
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      dotIdx === currentImageIndex 
-                        ? 'w-4 bg-white' 
-                        : 'w-1.5 bg-white/40'
-                    }`}
-                  />
-                ))}
-              </div>
-            )}
+            ))}
           </div>
+
+          {images.length > 1 && (
+            <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 bg-light-surface/90 backdrop-blur-xs px-2.5 py-1 rounded-full border border-light-outline-variant/80">
+              {images.map((_, dIdx) => (
+                <span
+                  key={dIdx}
+                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                    dIdx === currentImageIndex ? 'bg-light-tertiary' : 'bg-light-outline-variant'
+                  }`}
+                />
+              ))}
+              {isGalleryEnabled && (
+                <Maximize2 className="w-3 h-3 ml-1 text-light-on-surface-variant hidden md:inline" />
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Details Column */}
-        <div className={`${detailsColSpan} flex flex-col justify-between h-full`}>
-          <div>
-            {/* Title & Tagline */}
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/60 pb-4 mb-4">
-              <div className="relative inline-grid grid-cols-1 grid-rows-1">
-                <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight invisible italic col-start-1 row-start-1 select-none pointer-events-none" aria-hidden="true">
+        {/* Project Details */}
+        <div className={`flex flex-col justify-between gap-4 ${isHero ? 'lg:col-span-5' : 'flex-1'}`}>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h3 className="font-title text-title-lg text-light-on-surface">
                   {project.name}
                 </h3>
-                <h3 className="serif text-3xl sm:text-4xl text-zinc-900 font-normal leading-tight col-start-1 row-start-1 transition-all duration-300 group-hover:italic">
-                  {project.name}
-                </h3>
+                {project.illustration && !isHero && (
+                  <img
+                    src={project.illustration}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-8 h-auto object-contain opacity-85 pointer-events-none select-none"
+                  />
+                )}
               </div>
-              <span className="text-xs italic text-zinc-500 font-serif">
-                {project.tagline}
-              </span>
+
+              {project.statusBadge && (
+                <div className="relative group/badge">
+                  <span className="font-label text-label-sm uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant">
+                    {project.statusBadge}
+                  </span>
+                  {project.statusHoverText && (
+                    <span className="pointer-events-none opacity-0 group-hover/badge:opacity-100 transition-opacity absolute right-0 -top-8 whitespace-nowrap px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-label text-[11px] shadow-sm z-30">
+                      {project.statusHoverText}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Problem Statement */}
-            <div className="mb-5">
-              <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5 flex items-center gap-2">
-                <span>The Operational Problem</span>
-                <DOODLES.Wave className="w-8 h-2 text-zinc-300" />
-              </h4>
-              <p className="text-zinc-700 text-sm sm:text-base leading-relaxed">
+            <span className="font-label text-label-sm text-light-tertiary">
+              {project.tagline}
+            </span>
+
+            <div className="flex flex-col gap-1">
+              <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                The Context &amp; The Problem
+              </span>
+              <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
                 {project.problem}
               </p>
             </div>
 
-            {/* What Was Built */}
-            <div className="mb-6">
-              <h4 className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold mb-2">
-                Key Features & Engineering
-              </h4>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-zinc-600">
-                {project.built.map((item, bIdx) => (
-                  <li key={bIdx} className="flex items-start gap-2">
-                    <span className="text-zinc-400 font-bold">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+              {project.built.map((item, bIdx) => (
+                <li key={bIdx} className="flex items-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-light-tertiary mt-2 shrink-0" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
 
-            {/* Tech Stack Badges */}
-            <div className="mb-8 flex flex-wrap items-center gap-2">
-              <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mr-2">
-                Stack:
-              </span>
-              {project.stack.map((tech, sIdx) => (
-                <span 
-                  key={sIdx}
-                  className="px-2.5 py-1 bg-zinc-50 text-zinc-800 text-[11px] font-medium rounded-md border border-dashed border-zinc-300 font-mono"
-                >
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {project.stack.map((tech, tIdx) => (
+                <span key={tIdx} className="highlighter-chip font-label text-label-sm">
                   {tech}
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-zinc-200/60">
+          <footer className="flex flex-wrap items-center gap-3 pt-2 border-t border-light-outline-variant/60">
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenProject({
-                  name: project.name,
-                  description: project.problem,
-                  date: "2024",
-                  link: project.link,
-                  repoLink: project.repoLink,
-                  projectUrl: project.projectUrl,
-                  isMD: true,
-                  isLiveAvail: project.isLiveAvail,
-                  type: 'project',
-                  image: project.image
-                });
-              }}
-              className="px-5 py-2.5 bg-zinc-900 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-800 transition-colors flex items-center gap-2 group/btn cursor-pointer z-10"
+              type="button"
+              onClick={openCaseStudy}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm uppercase tracking-wider transition-colors hover:bg-light-primary-container cursor-pointer"
             >
-              <span>{project.primaryActionLabel || "Read Architectural Notes"}</span>
-              <DOODLES.Wave className="w-8 h-2 text-zinc-400 transition-transform duration-300 group-hover/btn:translate-x-1 hidden sm:inline-block" />
+              <span>{project.primaryActionLabel ?? 'Read Architecture'}</span>
             </button>
 
-            {project.statusBadge ? (
-              <div 
-                className="group/badge relative px-4 py-2 bg-zinc-100 text-zinc-700 border border-dashed border-zinc-300 rounded-full text-xs font-mono font-medium flex items-center gap-1.5 z-10 select-none cursor-default"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 animate-pulse shrink-0" />
-                <span className="text-zinc-600">
-                  {project.statusBadge}
-                </span>
-
-                {/* Floating Tooltip Bubble on Hover (Does not resize or shift the badge content) */}
-                {project.statusHoverText && (
-                  <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/badge:flex flex-col items-center z-50 whitespace-nowrap">
-                    <div className="bg-zinc-900 text-white text-[11px] font-sans font-normal py-1.5 px-3 rounded-lg shadow-xl border border-zinc-700/60 leading-tight">
-                      {project.statusHoverText}
-                    </div>
-                    {/* Tooltip caret / arrow */}
-                    <div className="w-2 h-2 bg-zinc-900 rotate-45 -mt-1 border-r border-b border-zinc-700/60" />
-                  </div>
-                )}
-              </div>
-            ) : project.projectUrl ? (
+            {project.isLiveAvail && project.projectUrl && (
               <a
                 href={project.projectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="px-5 py-2.5 bg-zinc-100 text-zinc-800 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-zinc-200 transition-colors border border-zinc-200 z-10"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary transition-colors"
               >
-                Live Demo ↗
+                <span>Live App</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </a>
-            ) : null}
+            )}
 
             {project.repoLink && (
               <a
@@ -351,198 +289,130 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="text-xs text-zinc-500 hover:text-zinc-900 font-medium underline underline-offset-4 ml-auto z-10"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-on-surface transition-colors ml-auto"
               >
-                Source Code
+                <span>Source Code</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             )}
-          </div>
+          </footer>
         </div>
-      </div>
+      </article>
     </motion.div>
   );
 };
 
 const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const buttonContainerRef = useRef<HTMLDivElement>(null);
-  const prevExpanded = useRef(false);
   const [showAllProjects, setShowAllProjects] = useState(false);
-
-  useLayoutEffect(() => {
-    // Only scroll if we were expanded and now we are not
-    if (prevExpanded.current && !showAllProjects && buttonContainerRef.current) {
-      // Dynamic scroll tracking to follow the button as it moves up
-      const targetOffset = window.innerHeight * 0.8;
-      
-      gsap.to({}, {
-        duration: 0.8,
-        ease: 'expo.out',
-        onUpdate: function() {
-          if (buttonContainerRef.current) {
-            const rect = buttonContainerRef.current.getBoundingClientRect();
-            const absoluteY = window.scrollY + rect.top;
-            window.scrollTo({
-              top: absoluteY - targetOffset,
-              behavior: 'auto'
-            });
-          }
-        }
-      });
-    }
-    prevExpanded.current = showAllProjects;
-  }, [showAllProjects]);
 
   const featuredProjects: FeaturedProject[] = [
     {
-      id: "hisab-pro",
-      name: "HisabPro",
-      tagline: "Offline-First Enterprise ERP & POS Desktop Engine",
-      problem: "Small-to-medium retail and wholesale merchants require instantaneous point-of-sale checkout, GST-compliant invoicing, and inventory tracking without cloud reliance, subscription costs, or internet latency.",
+      id: 'hisab-pro',
+      name: 'HisabPro',
+      tagline: 'Offline-First Enterprise ERP & POS Desktop Engine',
+      problem:
+        'Small-to-medium retail and wholesale merchants require instantaneous point-of-sale checkout, GST-compliant invoicing, and inventory tracking without cloud reliance, subscription costs, or internet latency.',
       built: [
-        "Offline-first SQLite local engine running in WAL mode with <15ms atomic commits",
-        "Authoritative 28-precision fixed Decimal financial engine for zero tax & discount rounding errors",
-        "Statutory Indian GST compliance engine generating automated GSTR-1, GSTR-3B, & HSN registers",
-        "Declarative JSON invoice designer with live preview and hardware thermal receipt spooling"
+        'Offline-first SQLite local engine running in WAL mode with <15ms atomic commits',
+        'Authoritative 28-precision fixed Decimal financial engine for zero tax & discount rounding errors',
+        'Statutory Indian GST compliance engine generating automated GSTR-1, GSTR-3B, & HSN registers',
+        'Declarative JSON invoice designer with live preview and hardware thermal receipt spooling',
       ],
-      stack: ["Python", "PyQt6", "SQLite", "SQLAlchemy 2.0", "FastAPI"],
-      image: "/projects/hisab-pro/main.png",
+      stack: ['Python', 'PyQt6', 'SQLite', 'SQLAlchemy 2.0', 'FastAPI'],
+      image: '/projects/hisab-pro/main.png',
       snapshots: [
-        "/projects/hisab-pro/main.png",
-        "/projects/hisab-pro/checkout_invoice.gif",
-        "/projects/hisab-pro/inventory_management.gif",
-        "/projects/hisab-pro/money_ledger.gif",
-        "/projects/hisab-pro/invoice_designer.gif",
-        "/projects/hisab-pro/gst_report.gif"
+        '/projects/hisab-pro/main.png',
+        '/projects/hisab-pro/checkout_invoice.gif',
+        '/projects/hisab-pro/inventory_management.gif',
+        '/projects/hisab-pro/money_ledger.gif',
+        '/projects/hisab-pro/invoice_designer.gif',
+        '/projects/hisab-pro/gst_report.gif',
       ],
-      link: "/docs/hisab-pro-architecture.md",
+      link: '/docs/hisab-pro-architecture.md',
       isLiveAvail: false,
-      statusBadge: "On-demand project",
-      statusHoverText: "Public app will be available soon"
+      statusBadge: 'On-demand project',
+      statusHoverText: 'Public app will be available soon',
     },
     {
-      id: "park-here",
-      name: "Park Here",
-      tagline: "Smart Parking Occupancy & Routing System",
-      problem: "Drivers in congested institutional and urban campuses circle endlessly for open slots without real-time sensor occupancy maps, space reservation, or live navigation.",
+      id: 'park-here',
+      name: 'Park Here',
+      tagline: 'Smart Parking Occupancy & Routing System',
+      problem:
+        'Drivers in congested institutional and urban campuses circle endlessly for open slots without real-time sensor occupancy maps, space reservation, or live navigation.',
       built: [
-        "Distributed IoT camera & hardware sensor occupancy detection with sub-100ms sync",
-        "Interactive live spot routing engine with geospatial maps and automatic bay reservations",
-        "Cross-platform Flutter application with real-time Firebase & local offline fallback cache",
-        "Automated gate ticketing with time-elapsed fare calculations and QR pass generation"
+        'Distributed IoT camera & hardware sensor occupancy detection with sub-100ms sync',
+        'Interactive live spot routing engine with geospatial maps and automatic bay reservations',
+        'Cross-platform Flutter application with real-time Firebase & local offline fallback cache',
+        'Automated gate ticketing with time-elapsed fare calculations and QR pass generation',
       ],
-      stack: ["Flutter", "Dart", "Python", "OpenCV", "Firebase", "FastAPI"],
-      image: "/projects/park-here/hardware_sensor_setup.png",
+      stack: ['Flutter', 'Dart', 'Python', 'OpenCV', 'Firebase', 'FastAPI'],
+      image: '/projects/park-here/hardware_sensor_setup.png',
       snapshots: [
-        "/projects/park-here/hardware_sensor_setup.png",
-        "/projects/park-here/occupancy_flow_2.jpg",
-        "/projects/park-here/occupancy_flow_1.jpg",
-        "/projects/park-here/stream_overview.jpg"
+        '/projects/park-here/hardware_sensor_setup.png',
+        '/projects/park-here/occupancy_flow_2.jpg',
+        '/projects/park-here/occupancy_flow_1.jpg',
+        '/projects/park-here/stream_overview.jpg',
       ],
-      link: "/docs/park-here-architecture.md",
-      repoLink: "https://github.com/snehil-pandey",
+      link: '/docs/park-here-architecture.md',
+      repoLink: 'https://github.com/snehil-pandey',
       isLiveAvail: false,
-      statusBadge: "Verified System",
-      statusHoverText: "Full engineering report available"
+      statusBadge: 'Verified System',
+      statusHoverText: 'Full engineering report available',
+      illustration: '/assets/stitch/projects/marker-and-route.svg',
     },
     {
-      id: "root-analyser",
-      name: "Root Analyser",
-      tagline: "Interactive Numerical Methods Visualization Engine",
-      problem: "Engineering and math students struggle to build spatial intuition about root-finding convergence rates, bracket errors, and asymptotic behavior across classic numerical algorithms.",
+      id: 'root-analyser',
+      name: 'Root Analyser',
+      tagline: 'Interactive Numerical Methods Visualization Engine',
+      problem:
+        'Engineering and math students struggle to build spatial intuition about root-finding convergence rates, bracket errors, and asymptotic behavior across classic numerical algorithms.',
       built: [
-        "Interactive comparison of Bisection, Regula-Falsi, Newton-Raphson, and Secant methods",
-        "Dynamic function visualization with real-time iteration step-by-step plotting",
-        "Adjustable numeric precision limits and divergence detection",
-        "Zero external computation dependencies running entirely in-browser"
+        'Interactive comparison of Bisection, Regula-Falsi, Newton-Raphson, and Secant methods',
+        'Dynamic function visualization with real-time iteration step-by-step plotting',
+        'Adjustable numeric precision limits and divergence detection',
+        'Zero external computation dependencies running entirely in-browser',
       ],
-      stack: ["React", "TypeScript", "Recharts", "Vite", "TailwindCSS"],
-      image: "/projects/root-analyser/preview.png",
+      stack: ['React', 'TypeScript', 'Recharts', 'Vite', 'TailwindCSS'],
+      image: '/projects/root-analyser/preview.png',
       snapshots: [
-        "/projects/root-analyser/preview.png",
-        "/projects/root-analyser/snap_1.jpg",
-        "/projects/root-analyser/snap_2.jpg"
+        '/projects/root-analyser/preview.png',
+        '/projects/root-analyser/snap_1.jpg',
+        '/projects/root-analyser/snap_2.jpg',
       ],
-      projectUrl: "https://root-analyser.vercel.app/",
-      repoLink: "https://github.com/snehil-pandey/root-analyser",
-      link: "/docs/root-analyser-doc.md",
-      isLiveAvail: true
+      projectUrl: 'https://root-analyser.vercel.app/',
+      repoLink: 'https://github.com/snehil-pandey/root-analyser',
+      link: '/docs/root-analyser-doc.md',
+      isLiveAvail: true,
+      illustration: '/assets/stitch/projects/function-curve.svg',
     },
     {
-      id: "md-renderer",
-      name: "Declarative MD Engine",
-      tagline: "Dynamic Theme-Driven Markdown Reader Service",
-      problem: "Technical writers and storytellers need a zero-bundle markdown rendering pipeline that converts raw text into themed, interactive reading layouts with KaTeX, Mermaid, and custom typographic schemas.",
+      id: 'md-renderer',
+      name: 'Declarative MD Engine',
+      tagline: 'Dynamic Theme-Driven Markdown Reader Service',
+      problem:
+        'Technical writers and storytellers need a zero-bundle markdown rendering pipeline that converts raw text into themed, interactive reading layouts with KaTeX, Mermaid, and custom typographic schemas.',
       built: [
-        "Custom JSON-driven theme engine (poem, story, scientific-doc, ancient-script)",
-        "Unified server-side and client-side AST pipeline supporting GFM and mathematical syntax",
-        "Dynamic layout generation with zero client overhead and hot-reload theme switching",
-        "Integrated diagram compiler for automated Mermaid flowchart & sequence generation"
+        'Custom JSON-driven theme engine (poem, story, scientific-doc, ancient-script)',
+        'Unified server-side and client-side AST pipeline supporting GFM and mathematical syntax',
+        'Dynamic layout generation with zero client overhead and hot-reload theme switching',
+        'Integrated diagram compiler for automated Mermaid flowchart & sequence generation',
       ],
-      stack: ["Node.js", "Express", "Markdown-it", "Highlight.js", "KaTeX"],
-      image: "/projects/hisab-pro/invoice_designer.gif",
+      stack: ['Node.js', 'Express', 'Markdown-it', 'Highlight.js', 'KaTeX'],
+      image: '/projects/hisab-pro/invoice_designer.gif',
       snapshots: [
-        "/projects/hisab-pro/invoice_designer.gif",
-        "/projects/hisab-pro/main.png",
-        "/projects/hisab-pro/checkout_invoice.gif"
+        '/projects/hisab-pro/invoice_designer.gif',
+        '/projects/hisab-pro/main.png',
+        '/projects/hisab-pro/checkout_invoice.gif',
       ],
-      link: "/docs/md-renderer-doc.md",
-      repoLink: "https://github.com/snehil-pandey",
-      isLiveAvail: false
+      link: '/docs/md-renderer-doc.md',
+      repoLink: 'https://github.com/snehil-pandey',
+      isLiveAvail: false,
+      illustration: '/assets/stitch/projects/document-typography.svg',
     },
-    {
-      id: "thermal-print-engine",
-      name: "Declo Thermal Print Engine",
-      tagline: "Declarative Receipt Printing Engine for ESC/POS Printers",
-      problem: "Legacy thermal POS printers crash or produce garbled receipts when handling custom fonts, dynamic GST tables, or multi-language invoices.",
-      built: [
-        "JSON-to-ESC/POS byte stream compiler for 58mm & 80mm thermal printers",
-        "Declarative layout syntax with auto-wrapping tables & alignment grids",
-        "Hardware fallback mode for low-memory POS micro-controllers",
-        "Pixel-perfect PDF preview renderer matching thermal paper dimensions"
-      ],
-      stack: ["Python", "FastAPI", "SQLite", "ESC/POS", "Flutter"],
-      image: "https://picsum.photos/seed/thermalprint1/800/500",
-      snapshots: [
-        "https://picsum.photos/seed/thermalprint1/800/500",
-        "https://picsum.photos/seed/thermalprint2/800/500",
-        "https://picsum.photos/seed/thermalprint3/800/500"
-      ],
-      projectUrl: "https://react.dev",
-      repoLink: "https://github.com",
-      link: "https://raw.githubusercontent.com/facebook/react/main/README.md",
-      isLiveAvail: true
-    },
-    {
-      id: "delta-sync-engine",
-      name: "Relay Sync Protocol",
-      tagline: "Bandwidth-Aware SQLite Local Replication Engine",
-      problem: "Field workers in remote areas encounter patchy 2G/3G connections, causing data loss or duplicate entries during cloud database sync.",
-      built: [
-        "Conflict-free replicated data types (CRDT) for offline local state merge",
-        "Bandwidth-aware delta compression reducing sync payload by up to 80%",
-        "Automatic retry queue with exponential backoff & battery preservation",
-        "SQLite trigger-based change-log tracker requiring zero app overhead"
-      ],
-      stack: ["SQLite", "C++", "Python", "FastAPI", "Node.js"],
-      image: "https://picsum.photos/seed/deltasync1/800/500",
-      snapshots: [
-        "https://picsum.photos/seed/deltasync1/800/500",
-        "https://picsum.photos/seed/deltasync2/800/500",
-        "https://picsum.photos/seed/deltasync3/800/500"
-      ],
-      projectUrl: "https://framer.com/motion",
-      repoLink: "https://github.com",
-      link: "https://raw.githubusercontent.com/framer/motion/main/README.md",
-      isLiveAvail: true
-    }
   ];
 
   const visibleProjects = showAllProjects ? featuredProjects : featuredProjects.slice(0, 3);
-
-  const handleToggleProjects = () => {
-    setShowAllProjects(!showAllProjects);
-  };
 
   const [galleryState, setGalleryState] = useState<{
     isOpen: boolean;
@@ -553,16 +423,11 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
     isOpen: false,
     images: [],
     initialIndex: 0,
-    projectName: ''
+    projectName: '',
   });
 
   const handleOpenGallery = (images: string[], initialIndex: number, projectName: string) => {
-    setGalleryState({
-      isOpen: true,
-      images,
-      initialIndex,
-      projectName
-    });
+    setGalleryState({ isOpen: true, images, initialIndex, projectName });
   };
 
   const handleCloseGallery = () => {
@@ -570,80 +435,51 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
   };
 
   return (
-    <section id="projects" ref={sectionRef} className="py-20 md:py-28 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 bg-[#fafafa] relative overflow-hidden scroll-mt-20">
-      <div className="max-w-7xl mx-auto relative z-10">
-        
+    <section id="projects" ref={sectionRef} className="relative py-20 md:py-28 px-page-margin scroll-mt-20 overflow-hidden">
+      <div className="max-w-5xl mx-auto flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
         {/* Section Header */}
-        <div className="mb-14 md:mb-20 text-center md:text-left max-md:landscape:text-center">
-          <div className="flex items-center justify-center md:justify-start max-md:landscape:justify-center gap-3 text-zinc-400 mb-3">
-            <span className="text-xs font-bold tracking-[0.25em] uppercase">Built for reality</span>
-            <DOODLES.Wave className="w-10 h-3" />
-          </div>
-          <h2 className="serif text-4xl sm:text-5xl md:text-6xl italic text-zinc-900">Featured Projects.</h2>
-          <p className="mt-3 text-zinc-500 text-sm md:text-base max-w-xl mx-auto md:mx-0 max-md:landscape:mx-auto">
+        <header className="flex flex-col gap-2.5">
+          <span className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
+            Built For Reality
+          </span>
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface italic">
+            Featured Projects.
+          </h2>
+          <p className="font-body text-body-md text-light-on-surface-variant max-w-prose">
             Real software built to solve actual workflow friction, low-hardware limits, and offline requirements.
           </p>
-        </div>
+        </header>
 
-        {/* Project Showcase Grid: Full 12-col Hero Showcase for HisabPro + Asymmetric 7/5 for Vyxen & Root Analyser */}
-        <div className="grid grid-cols-12 gap-y-12 sm:gap-y-16 lg:gap-x-10 items-stretch">
+        {/* Project Grid */}
+        <div className="grid grid-cols-12 gap-y-8 lg:gap-8 items-stretch">
           <AnimatePresence initial={false}>
-            {visibleProjects.map((project, idx) => {
-              // Asymmetric Layout Variant logic:
-              // Index 0: Full width 12-col Hero Showcase
-              // Index 1: 7-col Wide
-              // Index 2: 5-col Compact
-              // Subsequent: Standard or 7/5 alternating
-              const layoutVariant = idx === 0 
-                ? 'hero' 
-                : idx === 1 
-                ? 'wide' 
-                : idx === 2 
-                ? 'compact' 
-                : idx % 2 === 1 
-                ? 'wide' 
-                : 'compact';
-
-              return (
-                <ProjectCard 
-                  key={project.id} 
-                  project={project} 
-                  idx={idx} 
-                  layoutVariant={layoutVariant}
-                  onOpenProject={onOpenProject} 
-                  onOpenGallery={handleOpenGallery}
-                />
-              );
-            })}
+            {visibleProjects.map((project, idx) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                idx={idx}
+                isHero={idx === 0}
+                onOpenProject={onOpenProject}
+                onOpenGallery={handleOpenGallery}
+              />
+            ))}
           </AnimatePresence>
         </div>
 
-        {/* See More Projects Toggle Button */}
+        {/* See More Toggle */}
         {featuredProjects.length > 3 && (
-          <div ref={buttonContainerRef} className="flex justify-center mt-20">
-            <button 
-              onClick={handleToggleProjects}
-              className="group flex flex-col items-center gap-4 transition-all duration-500 cursor-pointer"
+          <div className="flex justify-center pt-4">
+            <button
+              type="button"
+              onClick={() => setShowAllProjects((prev) => !prev)}
+              className="px-7 py-3 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-headline italic text-title-lg text-light-on-surface hover:border-light-primary transition-colors cursor-pointer"
             >
-              <div className="relative overflow-hidden px-8 py-4 border border-zinc-200 bg-white rounded-full hover:border-zinc-800 transition-colors duration-500">
-                <span className="serif text-xl italic text-zinc-900 relative z-10">
-                  {showAllProjects ? 'See Less' : 'See More'}
-                </span>
-                <div className="absolute inset-0 bg-zinc-50 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
-              </div>
-              
-              <div className={`transition-transform duration-500 ${showAllProjects ? 'rotate-180' : ''} hidden sm:block`}>
-                <DOODLES.Wave className="w-12 text-zinc-300 group-hover:text-zinc-800 transition-colors" />
-              </div>
+              {showAllProjects ? 'Show Less' : 'See More Projects'}
             </button>
           </div>
         )}
       </div>
 
-      {/* Decorative Elements */}
-      <DOODLES.DotCluster className="absolute top-1/2 -left-12 w-32 text-zinc-100 opacity-50 z-0" />
-
-      {/* Manual Sliding Image Gallery Modal (Desktop & Tablet only - lazy loaded on open) */}
       {galleryState.isOpen && (
         <Suspense fallback={null}>
           <ProjectGalleryModal

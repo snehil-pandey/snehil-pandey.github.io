@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { DOODLES } from '../constants';
 
 interface SectionHeroProps {
   startAnimation?: boolean;
@@ -11,50 +10,27 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = false, onHer
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const mobileTextRef = useRef<HTMLDivElement>(null);
-  const mobileTextContentRef = useRef<HTMLDivElement>(null);
-  const desktopTextRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!startAnimation) return;
 
-    const introDelay = 0.6;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const triggerSmoothScrollNudge = () => {
-      const originalScrollBehavior = document.documentElement.style.scrollBehavior;
-      document.documentElement.style.scrollBehavior = 'auto';
-
-      const scrollState = { y: window.scrollY };
-      const startY = scrollState.y;
-      const targetY = startY + 60;
-
-      const scrollTl = gsap.timeline({
-        delay: 0.0,
-        onComplete: () => {
-          document.documentElement.style.scrollBehavior = originalScrollBehavior;
-        }
-      });
-
-      scrollTl
-        .to(scrollState, {
-          y: targetY,
-          duration: 0.4,
-          ease: 'sine.inOut',
-          onUpdate: () => window.scrollTo(0, scrollState.y)
-        })
-        .to(scrollState, {
-          y: startY,
-          duration: 0.3,
-          ease: 'sine.inOut',
-          onUpdate: () => window.scrollTo(0, scrollState.y)
-        });
-    };
+    if (prefersReduced) {
+      if (onHeroAnimationComplete) onHeroAnimationComplete();
+      return;
+    }
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(contentRef.current, 
+      gsap.fromTo(
+        contentRef.current,
         { opacity: 1 },
         {
-          opacity: 0.3,
+          opacity: 0.35,
           ease: 'power1.out',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -66,150 +42,133 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = false, onHer
         }
       );
 
-      const mm = gsap.matchMedia();
+      gsap.fromTo(
+        imageRef.current,
+        { opacity: 0, y: 18, scale: 0.98 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.9,
+          delay: 0.25,
+          ease: 'power3.out',
+        }
+      );
 
-      mm.add("(orientation: portrait)", () => {
-        gsap.set(imageRef.current, { opacity: 1, scale: 1, x: 0 });
-        gsap.set(mobileTextRef.current, { opacity: 0 });
-        gsap.set(mobileTextContentRef.current, { x: -40, opacity: 0 });
-
-        const tl = gsap.timeline({ 
-          delay: introDelay,
-          onComplete: () => {
-            if (onHeroAnimationComplete) onHeroAnimationComplete();
-            triggerSmoothScrollNudge();
-          }
-        });
-
-        tl.to(mobileTextRef.current, {
-          opacity: 1, duration: 0.8, ease: 'none'
-        })
-        .to(mobileTextContentRef.current, {
-          x: 0, opacity: 1, duration: 1, ease: 'power3.out'
-        }, "-=0.6");
-      });
-
-      mm.add("(orientation: landscape)", () => {
-        const getCenterOffset = () => {
-          if (!imageRef.current || !sectionRef.current) return 0;
-          gsap.set(imageRef.current, { x: 0 });
-          const imageRect = imageRef.current.getBoundingClientRect();
-          const sectionRect = sectionRef.current.getBoundingClientRect();
-          const imageCenter = imageRect.left + imageRect.width / 2;
-          const sectionCenter = sectionRect.left + sectionRect.width / 2;
-          return sectionCenter - imageCenter;
-        };
-
-        const centerOffset = getCenterOffset();
-
-        gsap.set(desktopTextRef.current, { 
-          opacity: 0, 
-          x: 40,
-          scale: 0.95,
-          zIndex: 10
-        });
-        gsap.set(imageRef.current, { 
-          opacity: 1, 
-          scale: 1, 
-          x: centerOffset, 
-          zIndex: 20
-        });
-
-        const tl = gsap.timeline({ 
-          delay: introDelay,
-          onComplete: () => {
-            if (onHeroAnimationComplete) onHeroAnimationComplete();
-            triggerSmoothScrollNudge();
-          }
-        });
-
-        tl.to(imageRef.current, {
-          x: 0,
-          duration: 1.2,
-          ease: 'power4.inOut'
-        })
-        .to(desktopTextRef.current, {
+      gsap.fromTo(
+        textRef.current,
+        { opacity: 0, x: 24 },
+        {
           opacity: 1,
           x: 0,
-          scale: 1,
-          duration: 1.2,
-          ease: 'power4.inOut'
-        }, "<");
-      });
+          duration: 0.9,
+          delay: 0.35,
+          ease: 'power3.out',
+          onComplete: () => {
+            if (onHeroAnimationComplete) onHeroAnimationComplete();
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
   }, [startAnimation, onHeroAnimationComplete]);
 
   return (
-    <section id="hero" ref={sectionRef} className="h-screen w-full overflow-hidden relative flex flex-col items-center justify-center pt-12 pb-4">
-      <div ref={contentRef} className="max-w-6xl mx-auto w-full flex flex-col landscape:flex-row portrait:items-center landscape:items-center landscape:justify-center items-center px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 relative z-10 py-4 landscape:py-0 landscape:gap-0">
-        
-        {/* Image Section */}
-        <div className="w-full landscape:w-auto flex justify-center landscape:justify-end relative portrait:w-full shrink-0">
-          <div className="relative w-full portrait:max-w-[440px] sm:portrait:max-w-[500px] md:portrait:max-w-[540px] md:landscape:w-[290px] lg:landscape:w-[330px] xl:landscape:w-[370px] max-md:landscape:h-[calc(100vh-100px)] aspect-[4/5] flex items-stretch mx-auto landscape:mx-0">
-            <img 
-              ref={imageRef}
-              src="/snehil-hero-md.jpg"
-              srcSet="/snehil-hero-sm.jpg 600w, /snehil-hero-md.jpg 900w, /snehil-hero-lg.jpg 1200w"
-              sizes="(max-width: 640px) 600px, (max-width: 1024px) 900px, 1200px"
-              alt="Snehil Pandey"
-              className="w-full h-full max-md:landscape:w-auto max-md:landscape:h-full object-cover object-center shadow-xl rounded-sm grayscale-[0.75] contrast-[1.06] brightness-[1.02]"
-            />
-            
-            {/* Portrait Text Overlay (Unchanged) */}
-            <div ref={mobileTextRef} className="portrait:flex landscape:hidden absolute inset-x-0 bottom-0 max-h-[50%] h-auto z-20 flex-col justify-end text-left pointer-events-none">
-              <div className="absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-black/90 via-black/60 to-transparent -z-10 rounded-b-sm" />
-              <div ref={mobileTextContentRef} className="px-5 sm:px-8 md:px-10 pb-5 sm:pb-6 md:pb-8 flex flex-col justify-end pointer-events-auto">
-                <h1 className="text-4xl sm:text-6xl md:text-7xl serif mb-1.5 sm:mb-2 leading-[0.85] tracking-tighter text-white">
-                  Snehil Pandey
-                </h1>
-                <p className="text-[10px] sm:text-xs md:text-sm uppercase tracking-[0.3em] text-zinc-200 mb-2 sm:mb-3 font-bold">
-                  Software Developer & Designer
-                </p>
-                <div className="serif text-xs sm:text-base md:text-lg italic text-zinc-200 leading-tight max-w-[95%] border-l border-white/30 pl-3">
-                  "I like understanding problems deeply and building software that works in the real world."
-                </div>
-              </div>
+    <section
+      id="hero"
+      ref={sectionRef}
+      className="relative overflow-hidden min-h-[calc(100dvh-24px)] flex items-center py-20 md:py-24 px-page-margin pt-24 md:pt-28"
+    >
+      <div ref={contentRef} className="max-w-4xl mx-auto w-full relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8 items-center">
+          {/* Portrait with Organic Watercolor Pigment Wash (Left Half, Centered) */}
+          <div className="flex items-center justify-center relative md:h-[410px]">
+            <div className="relative flex items-center justify-center">
+              {/* Multi-layered watercolor pigment behind portrait */}
+              <img
+                src="/assets/stitch/washes/dusty-blue-cloud.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute -inset-12 w-[420px] max-w-none h-auto object-contain opacity-75 pointer-events-none select-none mix-blend-multiply"
+              />
+              <img
+                src="/assets/stitch/washes/faded-terracotta-cloud.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute -right-10 bottom-2 w-72 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply"
+              />
+              <img
+                src="/assets/stitch/washes/warm-beige-wash.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute -left-10 bottom-6 w-52 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
+              />
+
+              {/* Hand-drawn ink swoosh behind/around portrait */}
+              <img
+                src="/assets/stitch/hero/swoosh-line.svg"
+                alt=""
+                aria-hidden="true"
+                className="hidden sm:block absolute -top-4 -left-14 w-[430px] max-w-none h-auto pointer-events-none select-none opacity-65"
+              />
+
+              {/* Delicate hand-drawn ink 4-point star near portrait corner */}
+              <img
+                src="/assets/stitch/doodles/star-four-point-outline.svg"
+                alt=""
+                aria-hidden="true"
+                className="hidden sm:block absolute -top-4 left-0 md:-left-2 w-9 h-9 pointer-events-none select-none opacity-85"
+              />
+
+              {/* Editorial handwritten margin note */}
+              <img
+                src="/assets/stitch/hero/build-create-explore.webp"
+                alt=""
+                aria-hidden="true"
+                className="hidden sm:block absolute -top-7 -right-8 md:-right-12 w-36 h-auto pointer-events-none select-none opacity-85 mix-blend-multiply"
+              />
+
+              {/* Portrait */}
+              <img
+                ref={imageRef}
+                src="/snehil-hero-md.jpg"
+                srcSet="/snehil-hero-sm.jpg 600w, /snehil-hero-md.jpg 900w, /snehil-hero-lg.jpg 1200w"
+                sizes="(max-width: 640px) 240px, (max-width: 1024px) 270px, 300px"
+                alt="Snehil Pandey"
+                className="relative z-10 w-[235px] sm:w-[270px] md:w-[300px] aspect-[4/5] object-cover object-top rounded-sm shadow-sm photo-warm-mono"
+              />
             </div>
           </div>
-        </div>
 
-        {/* Landscape Text Section */}
-        <div 
-          ref={desktopTextRef} 
-          className="portrait:hidden landscape:flex flex-col justify-center text-left relative z-20 
-            aspect-[4/5] landscape:pl-6 sm:landscape:pl-8 lg:landscape:pl-12"
-        >
-          {/* Mobile Landscape Text Section */}
-          <div className="flex max-md:landscape:flex md:landscape:hidden flex-col justify-center gap-3 sm:gap-4 text-zinc-900 w-full max-md:landscape:flex-1">
-            <div className="flex items-start justify-between w-full">
-              <h1 className="text-4xl sm:text-5xl serif leading-[0.92] tracking-tight">
-                Snehil <br /> Pandey
-              </h1>
-            </div>
-            <p className="text-xs uppercase tracking-[0.25em] text-zinc-400 font-bold">
-              Software Developer & Designer
-            </p>
-            <div className="serif text-xs sm:text-base italic text-zinc-800 leading-snug">
-              "I like understanding problems deeply and building software that works in the real world."
-            </div>
-          </div>
+          {/* Editorial Typography & Intro (Right Half) */}
+          <div ref={textRef} className="flex flex-col gap-5 text-center md:text-left items-center md:items-start relative">
+            <span className="font-label text-label-sm uppercase tracking-[0.2em] text-light-tertiary">
+              Software Developer &amp; Designer
+            </span>
 
-          {/* Tablet & Desktop Landscape Text Section */}
-          <div className="hidden max-md:landscape:hidden md:landscape:flex flex-col justify-center gap-4 lg:gap-6 text-zinc-900 
-            md:landscape:w-[290px] lg:landscape:w-[330px] xl:landscape:w-[370px]">
-            <div className="flex items-start justify-between w-full">
-              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl serif leading-[0.92] tracking-tight">
-                Snehil <br /> Pandey
-              </h1>
-              <DOODLES.SparkleStar className="w-8 h-8 md:w-10 md:h-10 text-zinc-300 mt-2 shrink-0 hidden lg:block" />
-            </div>
-            <p className="text-xs md:text-sm lg:text-base uppercase tracking-[0.15em] text-zinc-400 font-bold">
-              Software Developer & Designer
-            </p>
-            <div className="serif text-base md:text-lg lg:text-xl xl:text-3xl italic text-zinc-800 leading-snug">
-              "I like understanding problems deeply and building software that works in the real world."
+            <h1 className="font-display text-display-lg-mobile sm:text-[48px] sm:leading-[52px] md:text-display-lg text-light-on-surface tracking-tight">
+              Snehil <br className="hidden md:inline" />
+              <span className="italic">Pandey</span>
+            </h1>
+
+            <blockquote className="font-body text-body-lg text-light-on-surface-variant italic border-l-2 border-light-tertiary/40 pl-4 max-w-md text-left text-pretty">
+              &ldquo;I like understanding problems deeply and building software that works in the real world.&rdquo;
+            </blockquote>
+
+            <div className="flex items-center gap-4 pt-2">
+              <a
+                href="#projects"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm uppercase tracking-wider hover:bg-light-primary-container transition-colors"
+              >
+                <span>Selected Work</span>
+              </a>
+              <img
+                src="/assets/stitch/illustrations/paper-plane.svg"
+                alt=""
+                aria-hidden="true"
+                className="hidden sm:block w-14 h-auto opacity-75 pointer-events-none select-none"
+              />
             </div>
           </div>
         </div>

@@ -1,99 +1,99 @@
-
-import React, { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
+import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { DOODLES } from '../constants';
 
-const FooterLink = ({ href, children }: { href: string; children: string }) => (
-  <li>
-    <a 
-      href={href} 
-      className="serif text-lg sm:text-xl md:text-2xl lg:text-3xl group relative inline-grid grid-cols-1 grid-rows-1 transition-all"
-    >
-      {/* Phantom text to preserve width when italicized */}
-      <span className="invisible italic col-start-1 row-start-1 select-none pointer-events-none whitespace-nowrap" aria-hidden="true">
-        {children}
-      </span>
-      {/* Visible text that animates */}
-      <span className="col-start-1 row-start-1 transition-all duration-300 group-hover:italic whitespace-nowrap">
-        {children}
-      </span>
-    </a>
-  </li>
-);
-
 const SectionFooter: React.FC = () => {
-  const footerRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(contentRef.current, 
-        { 
-          opacity: 0, 
-          y: 60 
-        },
-        {
-          opacity: 1,
-          y: 0,
-          ease: 'power1.out',
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: 'top 85%',
-            end: 'top 40%',
-            scrub: true,
-            invalidateOnRefresh: true,
-          }
-        }
-      );
-    }, footerRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <footer id="footer" ref={footerRef} className="min-h-screen max-md:landscape:h-auto bg-[#111111] text-white flex flex-col px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12 relative overflow-hidden w-full">
-      <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col relative z-10">
-        {/* Main Content Area - Centered vertically in the available space on mobile */}
-        <div className="flex-1 flex flex-col justify-center items-center md:items-start max-md:landscape:items-center text-center md:text-left max-md:landscape:text-center">
-          <h2 className="serif text-5xl sm:text-7xl md:text-8xl lg:text-9xl italic mb-8 md:mb-12 opacity-80 leading-tight max-md:landscape:text-5xl">Let’s connect.</h2>
-          
-          <div className="flex flex-col md:flex-row max-md:landscape:flex-row gap-8 md:gap-8 lg:gap-16 xl:gap-32 max-md:landscape:gap-12 w-full justify-between items-center md:items-start max-md:landscape:items-center text-center md:text-left max-md:landscape:text-center">
-            <div className="space-y-3 md:space-y-6 flex flex-col items-center md:items-start">
-              <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-zinc-500">Contact</h4>
-              <ul className="space-y-2 flex flex-col items-center md:items-start">
-                <FooterLink href="mailto:panfam.snehil@gmail.com">panfam.snehil@gmail.com</FooterLink>
-              </ul>
-            </div>
- 
-            <div className="space-y-3 md:space-y-6 flex flex-col items-center md:items-start">
-              <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-zinc-500">Elsewhere</h4>
-              <ul className="space-y-2 flex flex-col items-center md:items-start">
-                <FooterLink href="https://github.com">GitHub</FooterLink>
-                <FooterLink href="https://linkedin.com">LinkedIn</FooterLink>
-                <FooterLink href="https://medium.com">Medium</FooterLink>
-              </ul>
-            </div>
- 
-            <div className="md:ml-auto flex items-center justify-center md:justify-end max-md:landscape:justify-center pt-4 md:pt-0">
-              <button className="bg-white text-black px-6 md:px-8 lg:px-12 py-3.5 md:py-5 lg:py-6 rounded-full font-bold uppercase tracking-widest text-xs sm:text-sm hover:scale-105 transition-transform duration-500 whitespace-nowrap">
-                Contact Me
-              </button>
-            </div>
+    <footer
+      id="footer"
+      className="relative overflow-hidden bg-dark-surface text-dark-on-surface py-20 md:py-28 px-page-margin"
+    >
+      {/* Dark charcoal paper texture */}
+      <div
+        className="absolute inset-0 pointer-events-none select-none opacity-45"
+        style={{
+          backgroundImage: "url('/assets/stitch/dark/charcoal-background.webp')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+        aria-hidden="true"
+      />
+      {/* Dark botanical composition on left */}
+      <img
+        src="/assets/stitch/dark/botanical-composition.webp"
+        alt=""
+        aria-hidden="true"
+        className="hidden md:block absolute -left-8 -bottom-6 w-72 h-auto object-contain opacity-45 pointer-events-none select-none"
+      />
+      {/* Warm terracotta dark pigment cloud on right */}
+      <img
+        src="/assets/stitch/dark/pigment-terracotta.webp"
+        alt=""
+        aria-hidden="true"
+        className="absolute -right-12 -bottom-10 w-80 h-auto object-contain opacity-45 pointer-events-none select-none"
+      />
+
+      <div className="max-w-5xl mx-auto relative z-10 flex flex-col gap-12">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-col gap-2.5">
+            <h2 className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface">
+              Let&rsquo;s <span className="italic text-[#D99B82]">connect.</span>
+            </h2>
+            <p className="font-body text-body-md text-dark-on-surface-variant max-w-md">
+              Open to systems engineering internships, offline-first tooling, and thoughtful collaborations.
+            </p>
           </div>
+
+          <a
+            href="mailto:panfam.snehil@gmail.com"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm uppercase tracking-wider transition-colors hover:bg-[#EFE6D8]"
+          >
+            <span>Contact Me</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
         </div>
 
-        {/* Bottom Bar - Centered on mobile, spread on desktop */}
-        <div className="mt-8 md:mt-32 w-full pt-5 md:pt-12 border-t border-zinc-800 flex flex-row justify-center md:justify-between items-center gap-2 text-zinc-600 text-[10px] sm:text-xs uppercase tracking-[0.15em] sm:tracking-[0.5em] font-bold">
-          <div className="flex items-center justify-center gap-2.5">
-            <DOODLES.LogoWhite className="w-5 h-5 text-zinc-400 opacity-80" />
-            <span className="whitespace-nowrap">Karnataka - 2026</span>
+        <div className="border-t border-dark-outline-variant pt-8 flex flex-wrap items-center justify-between gap-6 font-body text-body-sm text-dark-on-surface-variant">
+          <a
+            href="mailto:panfam.snehil@gmail.com"
+            className="hover:text-dark-on-surface transition-colors"
+          >
+            panfam.snehil@gmail.com
+          </a>
+
+          <div className="flex items-center gap-6">
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-dark-on-surface transition-colors"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://linkedin.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-dark-on-surface transition-colors"
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://medium.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-dark-on-surface transition-colors"
+            >
+              Medium
+            </a>
           </div>
-          <span className="whitespace-nowrap hidden md:inline-block">End of notebook.</span>
+
+          <div className="flex items-center gap-2.5 text-dark-on-surface-variant">
+            <DOODLES.LogoWhite className="w-5 h-5 text-dark-on-surface opacity-80" />
+            <span className="font-label text-label-sm">Karnataka — 2026</span>
+          </div>
         </div>
       </div>
-
-      {/* Final Corner Flourish */}
-      <DOODLES.Scribble className="absolute bottom-[-50px] right-[-50px] w-64 md:w-96 text-zinc-800 opacity-30 rotate-45 pointer-events-none z-0" />
     </footer>
   );
 };

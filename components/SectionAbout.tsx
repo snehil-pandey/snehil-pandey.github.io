@@ -1,98 +1,135 @@
-
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { DOODLES } from '../constants';
 
 const SectionAbout: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const pinRef = useRef<SVGSVGElement>(null);
+  const polaroidRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Scribble draw animation
-      gsap.fromTo(
-        '.draw-scribble',
-        { strokeDasharray: 500, strokeDashoffset: 500 },
-        {
-          strokeDashoffset: 0,
-          ease: 'power1.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 70%',
-            end: 'bottom 80%',
-            scrub: true,
-            invalidateOnRefresh: true,
-          }
-        }
-      );
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Pin rotation animation
-      gsap.fromTo(pinRef.current, 
-        { rotate: 0 },
-        {
-          rotate: 3,
-          ease: 'power1.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-            invalidateOnRefresh: true,
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      if (polaroidRef.current) {
+        gsap.fromTo(
+          polaroidRef.current,
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: polaroidRef.current,
+              start: 'top 85%',
+              once: true,
+            },
           }
-        }
-      );
+        );
+      }
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="about" ref={sectionRef} className="min-h-screen w-full bg-[#fdfdfd] flex flex-col justify-center px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-24 max-md:landscape:py-12 relative overflow-hidden scroll-mt-20">
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 max-md:landscape:grid-cols-2 gap-8 md:gap-16 lg:gap-20 items-center relative z-10">
-        {/* Text Block 1 */}
-        <div className="space-y-6 text-center md:text-left max-md:landscape:text-left">
-          <h2 className="serif text-4xl sm:text-5xl md:text-5xl max-md:landscape:text-3xl italic">Engineering for reality.</h2>
-          <p className="text-base sm:text-lg md:text-lg max-md:landscape:text-sm leading-relaxed text-zinc-700 max-w-md mx-auto md:mx-0 max-md:landscape:mx-0">
-            I am a computer science student engineering software for real-world constraints. Rather than following transient trends, I focus on practical systems, ranging from offline-first local databases for small businesses to software optimization for resource-constrained hardware.
-          </p>
+    <section id="about" ref={sectionRef} className="relative py-20 md:py-28 px-page-margin scroll-mt-20 overflow-hidden">
+      <div className="max-w-5xl mx-auto flex flex-col gap-16 relative">
+        <div className="border-t border-light-outline-variant/80 pt-10">
+          {/* Top Split: Narrative + Tilted Polaroid */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+            <div className="md:col-span-7 flex flex-col gap-5 text-center md:text-left">
+              <span className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
+                About
+              </span>
+              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface italic">
+                Engineering for reality.
+              </h2>
+              <p className="font-body text-body-lg text-light-on-surface-variant max-w-prose mx-auto md:mx-0 text-pretty">
+                I am a computer science student engineering software for real-world constraints. Rather than following transient trends, I focus on practical systems, ranging from offline-first local databases for small businesses to software optimization for resource-constrained hardware.
+              </p>
+            </div>
+
+            <div className="md:col-span-5 flex justify-center md:justify-end relative">
+              {/* Warm pigment washes behind Polaroid */}
+              <img
+                src="/assets/stitch/washes/faded-terracotta-cloud.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute -inset-10 w-[330px] max-w-none h-auto object-contain opacity-60 pointer-events-none select-none mix-blend-multiply"
+              />
+              <img
+                src="/assets/stitch/washes/warm-beige-wash.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute -right-4 -bottom-6 w-52 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply"
+              />
+
+              <figure
+                ref={polaroidRef}
+                className="group relative z-10 bg-light-surface-container-lowest p-3.5 pb-7 border border-light-outline-variant rounded-sm shadow-sm rotate-2 transition-transform duration-500 hover:rotate-0 max-w-[250px] w-full"
+              >
+                {/* Warm beige masking tape detail */}
+                <img
+                  src="/assets/stitch/textures/masking-tape-beige.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-auto pointer-events-none select-none opacity-90"
+                />
+                <div className="overflow-hidden bg-light-surface-container-low">
+                  <img
+                    src="https://picsum.photos/seed/about/400/500"
+                    alt="Karnataka, 2026"
+                    className="w-full aspect-[4/5] object-cover photo-warm-mono"
+                  />
+                </div>
+                <figcaption className="mt-3 text-center font-headline italic text-title-md text-light-on-surface-variant">
+                  Karnataka, 2026
+                </figcaption>
+              </figure>
+            </div>
+          </div>
         </div>
 
-        {/* Image Block 1 - Polaroid Look */}
-        <div className="relative flex justify-center max-md:landscape:justify-center">
-          <div className="bg-white p-4 max-md:landscape:p-2 shadow-xl rotate-3 transform relative transition-transform hover:rotate-0 duration-700 group">
-            <DOODLES.Pin ref={pinRef} className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 text-zinc-800 z-20" />
-            <img 
-              src="https://picsum.photos/seed/about/400/500" 
-              alt="Pasted Photo" 
-              className="w-48 md:w-64 max-md:landscape:w-36 grayscale group-hover:grayscale-0 transition-all duration-1000"
-            />
-            <p className="mt-4 max-md:landscape:mt-2 text-center serif text-lg sm:text-xl md:text-xl max-md:landscape:text-sm italic text-zinc-400">Karnataka, 2026</p>
+        {/* What I build & Where I focus */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 border-t border-light-outline-variant/60 pt-10 relative">
+          <div className="flex flex-col gap-3">
+            <span className="font-label text-label-sm uppercase tracking-widest text-light-tertiary">
+              01 / Practice
+            </span>
+            <h3 className="font-headline text-headline-md text-light-on-surface italic">
+              What I build
+            </h3>
+            <p className="font-body text-body-md text-light-on-surface-variant text-pretty leading-relaxed">
+              I craft reliable desktop &amp; web applications that run fast, work offline, and solve immediate workflow friction for real users.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 relative">
+            <span className="font-label text-label-sm uppercase tracking-widest text-light-tertiary">
+              02 / Direction
+            </span>
+            <h3 className="font-headline text-headline-md text-light-on-surface italic">
+              Where I focus
+            </h3>
+            <p className="font-body text-body-md text-light-on-surface-variant text-pretty leading-relaxed">
+              Low-resource optimization, clean API design, and offline local state management. I build software that feels instant on standard hardware without relying on constant cloud connectivity.
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto w-full mt-24 md:mt-32 space-y-12 text-center md:text-left relative z-10">
-        <div>
-          <h2 className="serif text-4xl sm:text-5xl md:text-5xl italic mb-6">What I build</h2>
-          <p className="text-xl sm:text-2xl md:text-2xl leading-relaxed text-zinc-800">
-            I craft reliable desktop & web applications that run fast, work offline, and solve immediate workflow friction for real users.
-          </p>
-          <DOODLES.DotCluster className="w-10 md:w-12 mt-8 text-zinc-300 mx-auto md:mx-0" />
-        </div>
-
-        <div className="relative">
-          <h2 className="serif text-4xl sm:text-5xl md:text-5xl italic mb-6">Where I focus</h2>
-          <p className="text-base sm:text-lg md:text-lg leading-relaxed text-zinc-600">
-            Low-resource optimization, clean API design, and offline local state management. I build software that feels instant on standard hardware without relying on constant cloud connectivity.
-          </p>
-          <div className="absolute top-0 right-0 hidden md:block">
-            <DOODLES.SparkleStar className="w-8 h-8 text-zinc-300" />
-          </div>
-        </div>
-      </div>
-
-      {/* Decorative Scribbles */}
-      <DOODLES.Scribble className="absolute bottom-8 right-8 w-32 md:w-48 text-zinc-100 draw-scribble opacity-50 md:opacity-100 z-0" />
+      {/* Botanical corner arrangement */}
+      <img
+        src="/assets/stitch/botanical/corner-arrangement.svg"
+        alt=""
+        aria-hidden="true"
+        className="hidden lg:block absolute -bottom-10 -left-10 w-60 h-auto opacity-75 pointer-events-none select-none"
+      />
     </section>
   );
 };
