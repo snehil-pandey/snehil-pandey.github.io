@@ -108,7 +108,7 @@ const SectionFooter: React.FC = () => {
       {/* Tall leafy branch on right (footer only) */}
       <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" data-parallax-y="-18" className="doodle-parallax hidden md:block absolute right-6 lg:right-14 bottom-44 lg:bottom-52 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
-      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="wash-parallax absolute -right-8 bottom-24 md:bottom-28 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
+      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
       <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
         <div className="flex-1 flex flex-col justify-center items-center md:items-start text-center md:text-left">
