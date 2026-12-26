@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUp } from 'lucide-react';
 import { DOODLES } from './constants';
 
 import SectionHero from './components/SectionHero';
@@ -31,8 +30,6 @@ const App: React.FC = () => {
   const [heroFinished, setHeroFinished] = useState(false);
   const [contentMounted, setContentMounted] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<WritingLink | null>(null);
-  const [showScrollTop, setShowScrollTop] = useState(false);
-  const [isPastSkills, setIsPastSkills] = useState(false);
 
   const handleIntroComplete = useCallback(() => {
     setIntroFinished(true);
@@ -98,24 +95,6 @@ const App: React.FC = () => {
     if (!contentMounted) return;
 
     const ctx = gsap.context(() => {
-      // Show/Hide Back to Top button based on About section
-      ScrollTrigger.create({
-        trigger: "#about",
-        start: "bottom center",
-        onToggle: (self) => setShowScrollTop(self.isActive || self.progress > 0),
-        onUpdate: (self) => {
-          setShowScrollTop(self.scroll() > self.start);
-        }
-      });
-
-      ScrollTrigger.create({
-        trigger: "#projects",
-        start: "bottom center",
-        onUpdate: (self) => {
-          setIsPastSkills(self.scroll() > self.start);
-        }
-      });
-
       const prefersReduced =
         typeof window !== 'undefined' &&
         window.matchMedia &&
@@ -258,32 +237,6 @@ const App: React.FC = () => {
         </Suspense>
       )}
 
-      {/* Floating Back to Top Button */}
-      <div 
-        className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[90] transition-all duration-700 transform ${
-          showScrollTop && !selectedArticle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
-        }`}
-      >
-        <button 
-          type="button"
-          aria-label="Back to top"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="bg-dark-surface-container text-dark-on-surface p-2.5 rounded-full flex items-center shadow-2xl hover:bg-light-primary hover:scale-105 active:scale-95 transition-all group overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
-        >
-          <div 
-            className={`flex items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              !isPastSkills ? 'max-w-[140px] opacity-100 pl-4 pr-2 translate-x-0' : 'max-w-0 opacity-0 px-0 translate-x-4'
-            }`}
-          >
-            <span className="font-label text-xs font-medium uppercase tracking-[0.16em] whitespace-nowrap">
-              Back to Top
-            </span>
-          </div>
-          <div className="bg-dark-on-surface/10 p-2 rounded-full group-hover:-translate-y-1 transition-transform duration-300">
-            <ArrowUp size={16} />
-          </div>
-        </button>
-      </div>
     </div>
   );
 };

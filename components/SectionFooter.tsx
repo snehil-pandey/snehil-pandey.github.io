@@ -118,12 +118,21 @@ const SectionFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative z-20 border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-row justify-center md:justify-between items-center gap-4 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.2em] sm:tracking-[0.35em]">
-          <div className="flex items-center gap-2.5">
-            <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
-            <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>
+        <div className="relative z-20 border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-col gap-4 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.2em] sm:tracking-[0.35em]">
+          <div className="flex flex-row justify-center md:justify-between items-center gap-4">
+            <div className="flex items-center gap-2.5">
+              <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
+              <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>
+            </div>
+            <span className="whitespace-nowrap hidden md:inline-block">{FOOTER_CONTENT.signOff}</span>
           </div>
-          <span className="whitespace-nowrap hidden md:inline-block">{FOOTER_CONTENT.signOff}</span>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="self-center font-label text-xs uppercase tracking-[0.25em] text-dark-on-surface-variant hover:text-[#D99B82] transition-colors duration-300 cursor-pointer"
+          >
+            Back to Top
+          </button>
         </div>
       </div>
     </footer>
