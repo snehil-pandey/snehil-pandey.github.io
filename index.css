@@ -132,6 +132,13 @@ body {
   color: #1B1C19;
 }
 
+/* Eliminate 300ms tap delay on mobile browsers */
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
 /* Crisp editorial keyboard focus indicator for accessibility */
 a:focus-visible,
 button:focus-visible,

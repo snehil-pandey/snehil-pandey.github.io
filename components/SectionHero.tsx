@@ -425,15 +425,24 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                 </div>
 
                 <figure className="relative z-10 w-[320px] sm:w-[370px] h-[360px] sm:h-[410px] overflow-hidden select-none" style={{ WebkitMaskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)" }}>
-                  <img
-                    src="/assets/hero/snehil-portrait-md.png"
-                    srcSet="/assets/hero/snehil-portrait-sm.png 550w, /assets/hero/snehil-portrait-md.png 825w, /assets/hero/snehil-portrait-lg.png 1100w"
-                    sizes="(max-width: 640px) 320px, 370px"
-                    alt="Portrait of Snehil Pandey"
-                    fetchPriority="high"
-                    decoding="async"
-                    className="w-full h-full object-contain object-top scale-[1.14] origin-top pointer-events-none"
-                  />
+                  <picture className="block w-full h-full">
+                    <source
+                      type="image/webp"
+                      srcSet="/assets/hero/snehil-portrait-sm.webp 550w, /assets/hero/snehil-portrait-md.webp 825w, /assets/hero/snehil-portrait-lg.webp 1100w"
+                      sizes="(max-width: 640px) 320px, 370px"
+                    />
+                    <img
+                      src="/assets/hero/snehil-portrait-md.png"
+                      srcSet="/assets/hero/snehil-portrait-sm.png 550w, /assets/hero/snehil-portrait-md.png 825w, /assets/hero/snehil-portrait-lg.png 1100w"
+                      sizes="(max-width: 640px) 320px, 370px"
+                      width={825}
+                      height={1380}
+                      alt="Portrait of Snehil Pandey"
+                      fetchPriority="high"
+                      decoding="sync"
+                      className="w-full h-full object-contain object-top scale-[1.14] origin-top pointer-events-none"
+                    />
+                  </picture>
                 </figure>
 
                 {/* Round spring-like arrow from hero portrait to text on the right */}
