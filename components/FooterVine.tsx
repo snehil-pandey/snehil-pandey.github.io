@@ -247,7 +247,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         sprite(img.lotus, seat.x, seat.y + 4, lotusW * pop(clamp((tip - seat.s) / (L * 0.12))), 0, 0.5, 0.96);
 
         // Blossoms: bud first, then open — including a bloom at the end tip; allowed to bleed slightly past edges behind content
-        [0.015, 0.2, 0.42, 0.7, 0.86, 0.985].forEach((f, i) => {
+        [0.015, 0.2, 0.42, 0.7, 0.86, 0.945].forEach((f, i) => {
           const p = at(L * f);
           const isTip = i === 5;
           if (!isTip && tip < p.s) return;
