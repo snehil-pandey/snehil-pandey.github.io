@@ -61,15 +61,15 @@ const SectionFooter: React.FC = () => {
   }, []);
 
   return (
-    <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
+    <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 pt-12 md:pt-20 pb-6 md:pb-8 max-md:landscape:pt-10 max-md:landscape:pb-6">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Scroll-drawn vine growing upward from bottom root across bottom-right to top (hidden on hamburger viewports) */}
       <FooterVine footerRef={footerRef} imageRef={botanicalRef} />
       {/* Mobile/tablet muted olive wash at top-left */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
-      {/* Supplied dark botanical composition: anchored cleanly above the bottom divider line */}
-      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="absolute left-3 md:left-8 lg:left-10 bottom-24 md:bottom-28 lg:bottom-36 w-28 sm:w-36 md:w-48 lg:w-56 h-auto opacity-0 motion-reduce:opacity-60 pointer-events-none select-none" />
+      {/* Supplied dark botanical composition: anchored directly at the bottom-left corner */}
+      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="absolute left-0 bottom-0 w-32 sm:w-40 md:w-52 lg:w-64 h-auto opacity-0 motion-reduce:opacity-60 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
@@ -118,21 +118,19 @@ const SectionFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative z-20 border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-col gap-4 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.2em] sm:tracking-[0.35em]">
-          <div className="flex flex-row justify-center md:justify-between items-center gap-4">
-            <div className="flex items-center gap-2.5">
-              <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
-              <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>
-            </div>
-            <span className="whitespace-nowrap hidden md:inline-block">{FOOTER_CONTENT.signOff}</span>
+        <div className="relative z-20 border-t border-dark-outline-variant pt-5 md:pt-6 flex flex-row justify-between items-center gap-3 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.15em] sm:tracking-[0.25em] lg:tracking-[0.3em]">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
+            <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>
           </div>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="self-center font-label text-xs uppercase tracking-[0.25em] text-dark-on-surface-variant hover:text-[#D99B82] transition-colors duration-300 cursor-pointer"
+            className="whitespace-nowrap font-label text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em] text-dark-on-surface-variant hover:text-[#D99B82] transition-colors duration-300 cursor-pointer"
           >
             Back to Top
           </button>
+          <span className="whitespace-nowrap hidden md:inline-block shrink-0">{FOOTER_CONTENT.signOff}</span>
         </div>
       </div>
     </footer>
