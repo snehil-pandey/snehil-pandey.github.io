@@ -5,7 +5,7 @@ import { FOOTER_CONTENT } from '../src/data/portfolioContent';
 const SectionFooter: React.FC = () => {
   const footerRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const arcPathRef = useRef<SVGPathElement>(null);
+  const arcWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prefersReduced =
@@ -33,19 +33,24 @@ const SectionFooter: React.FC = () => {
           }
         );
 
-        if (arcPathRef.current) {
-          gsap.set(arcPathRef.current, { strokeDasharray: 1, strokeDashoffset: 1 });
-          gsap.to(arcPathRef.current, {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: footerRef.current,
-              start: 'top 90%',
-              end: 'bottom 85%',
-              scrub: 0.6,
-              invalidateOnRefresh: true,
-            },
-          });
+        if (arcWrapRef.current) {
+          // Clip-path reveals the arc monotonically from top-right corner down to bottom edge,
+          // avoiding the Chromium pathLength + non-scaling-stroke bug.
+          gsap.fromTo(
+            arcWrapRef.current,
+            { clipPath: 'inset(0% 0% 100% 100%)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: footerRef.current,
+                start: 'top 92%',
+                end: 'bottom 88%',
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
         }
 
         const footerWashes = footerRef.current?.querySelectorAll('.wash-parallax') || [];
@@ -79,23 +84,26 @@ const SectionFooter: React.FC = () => {
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Outward arc line traced smoothly with scroll from top-right corner to bottom edge */}
-      <svg
-        viewBox="0 0 1000 1000"
-        preserveAspectRatio="none"
-        fill="none"
+      <div
+        ref={arcWrapRef}
         aria-hidden="true"
-        className="absolute right-0 top-0 w-[62%] md:w-[52%] h-full pointer-events-none select-none z-[1] opacity-40"
+        className="absolute right-0 top-0 w-[62%] md:w-[52%] h-full pointer-events-none select-none z-[1] opacity-45"
       >
-        <path
-          ref={arcPathRef}
-          pathLength={1}
-          d="M1000,0 Q260,120 0,1000"
-          stroke="#A8A49B"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 1000 1000"
+          preserveAspectRatio="none"
+          fill="none"
+          className="w-full h-full"
+        >
+          <path
+            d="M1000,0 Q260,120 0,1000"
+            stroke="#A8A49B"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </div>
       {/* Mobile/tablet muted olive wash at top-left when dark botanical is hidden */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition on left */}

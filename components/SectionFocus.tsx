@@ -25,7 +25,7 @@ const SectionFocus: React.FC = () => {
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="hidden md:block absolute -right-12 -top-6 w-40 lg:w-48 h-auto object-contain opacity-75 pointer-events-none select-none z-0"
+          className="hover-float-slow hidden md:block absolute -right-12 -top-6 w-40 lg:w-48 h-auto object-contain opacity-75 pointer-events-none select-none z-0"
         />
         <header className="flex items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col gap-2.5">

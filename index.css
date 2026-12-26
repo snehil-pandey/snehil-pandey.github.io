@@ -99,9 +99,36 @@ body {
   border: 1.5px dashed rgba(61, 64, 69, 0.34);
 }
 
+/* Gentle ambient hovering in air (uses CSS `translate` so GSAP/Tailwind transforms never conflict) */
+@keyframes hoverFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+@keyframes hoverFloatAlt {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 7px; }
+}
+.hover-float {
+  animation: hoverFloat 3.8s ease-in-out infinite;
+  will-change: translate;
+}
+.hover-float-alt {
+  animation: hoverFloatAlt 4.4s ease-in-out infinite;
+  will-change: translate;
+}
+.hover-float-slow {
+  animation: hoverFloat 5.1s ease-in-out infinite;
+  will-change: translate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo-warm-mono {
     transition: none !important;
+  }
+  .hover-float,
+  .hover-float-alt,
+  .hover-float-slow {
+    animation: none !important;
   }
 }
 
