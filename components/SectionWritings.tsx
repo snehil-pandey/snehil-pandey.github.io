@@ -24,6 +24,8 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
       <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
         {/* Supplied warm terracotta pigment wash along left margin */}
         <img src="/assets/washes/faded-terracotta-wash.png" alt="" aria-hidden="true" className="wash-parallax hidden md:block absolute -left-24 top-14 w-64 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
+        {/* Supplied tall dusty-blue botanical branch along right margin */}
+        <img src="/assets/illustrations/footer-tall-leaf.png" alt="" aria-hidden="true" className="hidden xl:block absolute -right-28 top-24 w-24 h-auto object-contain opacity-70 pointer-events-none select-none z-0" />
 
         <header className="flex items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col gap-2.5">

@@ -100,8 +100,6 @@ const SectionFooter: React.FC = () => {
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition on left */}
       <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" data-parallax-y="16" className="doodle-parallax hidden md:block absolute -left-16 -bottom-16 w-[380px] lg:w-[440px] h-auto object-contain opacity-35 pointer-events-none select-none" />
-      {/* Supplied tall leafy branch on right (footer only) */}
-      <img src="/assets/illustrations/footer-tall-leaf.png" alt="" aria-hidden="true" className="hidden md:block absolute right-8 lg:right-16 bottom-36 lg:bottom-44 w-20 lg:w-24 h-auto object-contain opacity-75 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
