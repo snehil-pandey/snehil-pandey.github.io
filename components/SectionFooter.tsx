@@ -78,18 +78,18 @@ const SectionFooter: React.FC = () => {
 <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
-      {/* Traced sweeping arc from top-right corner curving down to touch the bottom edge */}
+      {/* Traced sweeping outward arc from top-right corner touching the bottom edge */}
       <svg
         viewBox="0 0 1000 1000"
         preserveAspectRatio="none"
         fill="none"
         aria-hidden="true"
-        className="absolute right-0 top-0 w-[62%] md:w-[52%] h-full rotate-180 pointer-events-none select-none z-[1] opacity-40"
+        className="absolute right-0 top-0 w-[62%] md:w-[52%] h-full pointer-events-none select-none z-[1] opacity-40"
       >
         <path
           ref={arcPathRef}
           pathLength={1}
-          d="M0.0,980.9 L25.0,910.8 L50.0,838.2 L75.0,778.2 L100.0,727.2 L125.0,682.2 L150.0,641.0 L175.0,601.2 L200.0,566.0 L225.0,532.7 L250.0,500.3 L275.0,472.4 L300.0,447.1 L325.0,423.3 L350.0,400.2 L375.0,378.9 L400.0,358.7 L425.0,339.1 L450.0,320.8 L475.0,301.7 L500.0,283.4 L525.0,266.0 L550.0,249.6 L575.0,233.8 L600.0,217.9 L625.0,202.7 L650.0,188.5 L675.0,174.8 L700.0,161.8 L725.0,148.7 L750.0,136.1 L775.0,124.1 L800.0,112.9 L825.0,102.3 L850.0,91.4 L875.0,81.6 L900.0,72.3 L925.0,62.5 L950.0,52.4 L975.0,43.1"
+          d="M1000,0 Q260,120 0,1000"
           stroke="#A8A49B"
           strokeWidth="1.2"
           strokeLinecap="round"
