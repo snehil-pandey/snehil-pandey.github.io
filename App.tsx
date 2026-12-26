@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DOODLES } from './constants';
@@ -20,7 +20,6 @@ import { WritingLink } from './writingLinks';
 const MarkdownReader = lazy(() => import('./components/MarkdownReader'));
 
 gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.defaults({ scroller: '#portfolio-scroll-container' });
 
 const App: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -38,6 +37,16 @@ const App: React.FC = () => {
 
   const handleHeroComplete = useCallback(() => {
     setHeroFinished(true);
+  }, []);
+
+  // Register root scroll container DOM element as default scroller before child ScrollTrigger effects run
+  useLayoutEffect(() => {
+    if (rootRef.current) {
+      ScrollTrigger.defaults({ scroller: rootRef.current });
+    }
+    return () => {
+      ScrollTrigger.defaults({ scroller: undefined });
+    };
   }, []);
 
   // Mount main content immediately when Intro animation completes
