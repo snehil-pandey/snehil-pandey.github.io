@@ -97,7 +97,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                   aria-label={`View ${hisabPro.name} snapshots`}
                 >
                   <img src={hisabPro.image} alt={`${hisabPro.name} — ${hisabPro.tagline}`} className="w-full aspect-[16/10] object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-                  <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-light-surface/90 border border-light-outline-variant font-label text-[11px] uppercase tracking-wider text-light-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-light-surface/90 border border-light-outline-variant font-label text-xs uppercase tracking-wider text-light-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
                     View Snapshots ({hisabPro.snapshots?.length || 1})
                   </span>
                 </button>
@@ -175,7 +175,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                   aria-label={`View ${parkHere.name} snapshots`}
                 >
                   <img src={parkHere.image} alt={`${parkHere.name} — ${parkHere.tagline}`} className="w-full aspect-[16/10] object-cover photo-warm-mono transition-transform duration-500 group-hover:scale-[1.02]" />
-                  <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-light-surface/90 border border-light-outline-variant font-label text-[11px] uppercase tracking-wider text-light-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-light-surface/90 border border-light-outline-variant font-label text-xs uppercase tracking-wider text-light-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
                     View Snapshots ({parkHere.snapshots?.length || 1})
                   </span>
                 </button>
@@ -243,7 +243,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                   aria-label={`View ${rootAnalyser.name} snapshots`}
                 >
                   <img src={rootAnalyser.image} alt={`${rootAnalyser.name} — ${rootAnalyser.tagline}`} className="w-full aspect-[16/10] object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-                  <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-light-surface/90 border border-light-outline-variant font-label text-[11px] uppercase tracking-wider text-light-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-light-surface/90 border border-light-outline-variant font-label text-xs uppercase tracking-wider text-light-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
                     View Snapshots ({rootAnalyser.snapshots?.length || 1})
                   </span>
                 </button>

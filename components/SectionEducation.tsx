@@ -145,7 +145,7 @@ const SectionEducation: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span className="font-label text-label-sm text-light-on-surface-variant">{item.period}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-sm font-label text-[11px] uppercase tracking-wider border ${
+                      className={`px-2 py-0.5 rounded-sm font-label text-xs uppercase tracking-wider border ${
                         item.status === 'In Progress'
                           ? 'border-light-primary/30 bg-light-primary/10 text-light-primary'
                           : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant'

@@ -275,7 +275,7 @@ const App: React.FC = () => {
               !isPastSkills ? 'max-w-[140px] opacity-100 pl-4 pr-2 translate-x-0' : 'max-w-0 opacity-0 px-0 translate-x-4'
             }`}
           >
-            <span className="font-label text-[10px] font-medium uppercase tracking-[0.2em] whitespace-nowrap">
+            <span className="font-label text-xs font-medium uppercase tracking-[0.16em] whitespace-nowrap">
               Back to Top
             </span>
           </div>

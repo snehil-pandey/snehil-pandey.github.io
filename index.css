@@ -141,6 +141,15 @@ body {
   color: #1B1C19;
 }
 
+/* Crisp editorial keyboard focus indicator for accessibility */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #8A4F3B;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 /* Typography & Image rules handled by Tailwind utilities */
 
 /* Responsive Utilities */

@@ -189,7 +189,7 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
                 </button>
               )}
               <div className="flex flex-col min-w-0">
-                <span className="font-label text-[10px] uppercase tracking-[0.25em] text-light-on-surface-variant mb-1">
+                <span className="font-label text-xs uppercase tracking-[0.25em] text-light-on-surface-variant mb-1">
                   {type === 'project' ? 'Project / Documentation' : 'Writing / Notebook'}
                 </span>
                 <h2 id="markdown-reader-title" className="font-headline text-2xl sm:text-3xl italic leading-none text-light-on-surface truncate">
@@ -204,7 +204,7 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
                   href={projectUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 bg-light-primary text-light-on-primary rounded-full font-label text-[10px] font-medium uppercase tracking-widest hover:bg-terracotta-accent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+                  className="flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 bg-light-primary text-light-on-primary rounded-full font-label text-xs font-medium uppercase tracking-widest hover:bg-terracotta-accent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
                 >
                   <span className="hidden sm:inline">View Live</span>
                   <span className="sm:hidden">Live</span>
@@ -252,7 +252,7 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
                   className="absolute md:relative inset-y-0 left-0 w-[280px] border-r border-light-outline-variant bg-light-surface-container-low overflow-y-auto z-50 shadow-xl md:shadow-none"
                 >
                   <div className="p-6">
-                    <h3 className="font-label text-[10px] uppercase tracking-widest text-light-on-surface-variant mb-6 flex items-center gap-2">
+                    <h3 className="font-label text-xs uppercase tracking-widest text-light-on-surface-variant mb-6 flex items-center gap-2">
                       <Folder size={12} />
                       Collection Contents
                     </h3>
@@ -323,7 +323,7 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
           </div>
 
           {/* Footer Progress or Info */}
-          <footer className="px-6 py-4 border-t border-light-outline-variant bg-light-surface-container-low font-label text-[10px] uppercase tracking-widest text-light-on-surface-variant flex justify-between items-center relative z-10">
+          <footer className="px-6 py-4 border-t border-light-outline-variant bg-light-surface-container-low font-label text-xs uppercase tracking-widest text-light-on-surface-variant flex justify-between items-center relative z-10">
             <span>End of entry.</span>
             <button
               type="button"

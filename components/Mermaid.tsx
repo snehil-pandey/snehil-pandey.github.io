@@ -62,7 +62,7 @@ export const Mermaid: React.FC<MermaidProps> = ({ code }) => {
         <p className="font-bold mb-1">Mermaid Diagram Error</p>
         <pre className="whitespace-pre-wrap">{error}</pre>
         <div className="mt-2 pt-2 border-t border-terracotta-accent/20 text-light-on-surface-variant">
-          <pre className="text-[11px]">{code}</pre>
+          <pre className="text-xs">{code}</pre>
         </div>
       </div>
     );
