@@ -85,8 +85,12 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
   }, []);
 
   useEffect(() => {
+    const scroller = document.getElementById('portfolio-scroll-container');
+    const target: HTMLElement | Window = scroller ?? window;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
+      setIsScrolled(scrollTop > 40);
       
       const footer = document.getElementById('footer');
       if (footer) {
@@ -94,18 +98,18 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         setIsFooterVisible(rect.top < window.innerHeight * 0.7);
       }
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    target.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll(); // Initial check
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => target.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll when menu is open
+  // Lock root scroll container when menu is open
   useEffect(() => {
-    const body = document.body;
+    const scroller = document.getElementById('portfolio-scroll-container') ?? document.body;
     
     if (isMenuOpen) {
-      body.style.overflow = 'hidden';
-      body.style.touchAction = 'none';
+      scroller.style.overflowY = 'hidden';
+      scroller.style.touchAction = 'none';
       
       // Animate mobile links
       const links = menuLinksRef.current?.querySelectorAll('a');
@@ -124,13 +128,13 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         );
       }
     } else {
-      body.style.overflow = '';
-      body.style.touchAction = '';
+      scroller.style.overflowY = '';
+      scroller.style.touchAction = '';
     }
 
     return () => {
-      body.style.overflow = '';
-      body.style.touchAction = '';
+      scroller.style.overflowY = '';
+      scroller.style.touchAction = '';
     };
   }, [isMenuOpen]);
 

@@ -20,6 +20,7 @@ import { WritingLink } from './writingLinks';
 const MarkdownReader = lazy(() => import('./components/MarkdownReader'));
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.defaults({ scroller: '#portfolio-scroll-container' });
 
 const App: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -48,18 +49,16 @@ const App: React.FC = () => {
 
   // Handle scroll lock during intro and smooth scroll unlock after main content is mounted
   useEffect(() => {
+    const scroller = rootRef.current;
+    if (!scroller) return;
+
     if (!contentMounted) {
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      if (scrollbarWidth > 0) {
-        document.body.style.paddingRight = `${scrollbarWidth}px`;
-      }
-      document.body.style.overflow = 'hidden';
+      scroller.style.overflowY = 'hidden';
     } else {
       // Wait until React has committed DOM update and browser calculated layout
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          document.body.style.overflow = '';
-          document.body.style.paddingRight = '';
+          scroller.style.overflowY = '';
 
           const prefersReduced =
             typeof window !== 'undefined' &&
@@ -114,13 +113,13 @@ const App: React.FC = () => {
         });
       }
 
-      if (!prefersReduced) {
+      if (!prefersReduced && mainContentRef.current) {
         // Horizontal parallax for edge shapes
         gsap.to('.parallax-left', {
           x: '-60px',
           ease: 'none',
           scrollTrigger: {
-            trigger: document.body,
+            trigger: mainContentRef.current,
             start: 'top top',
             end: 'bottom bottom',
             scrub: true,
@@ -132,7 +131,7 @@ const App: React.FC = () => {
           x: '60px',
           ease: 'none',
           scrollTrigger: {
-            trigger: document.body,
+            trigger: mainContentRef.current,
             start: 'top top',
             end: 'bottom bottom',
             scrub: true,
@@ -148,7 +147,7 @@ const App: React.FC = () => {
   }, [contentMounted]);
 
   return (
-    <div ref={rootRef} className="relative min-h-screen bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+    <div ref={rootRef} id="portfolio-scroll-container" className="portfolio-scroll-container relative bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
       {/* Subtle tactile cotton-paper grain overlay */}
       <div className="paper-grain fixed inset-0 pointer-events-none z-40" aria-hidden="true" />
       <PageIntro onIntroComplete={handleIntroComplete} />

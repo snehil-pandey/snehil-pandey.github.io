@@ -125,7 +125,7 @@ const SectionFooter: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => document.getElementById('portfolio-scroll-container')?.scrollTo({ top: 0, behavior: 'smooth' })}
             className="whitespace-nowrap font-label text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em] text-dark-on-surface-variant hover:text-[#D99B82] transition-colors duration-300 cursor-pointer"
           >
             Back to Top

@@ -32,31 +32,38 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
     const introDelay = 0.25;
 
     const triggerSmoothScrollNudge = () => {
-      const originalScrollBehavior = document.documentElement.style.scrollBehavior;
-      document.documentElement.style.scrollBehavior = 'auto';
+      const scroller = document.getElementById('portfolio-scroll-container');
+      const scrollEl = scroller ?? document.documentElement;
+      const originalScrollBehavior = scrollEl.style.scrollBehavior;
+      scrollEl.style.scrollBehavior = 'auto';
 
-      const scrollState = { y: window.scrollY };
+      const scrollState = { y: scroller ? scroller.scrollTop : window.scrollY };
       const startY = scrollState.y;
       const targetY = startY + 60;
 
       const scrollTl = gsap.timeline({
         onComplete: () => {
-          document.documentElement.style.scrollBehavior = originalScrollBehavior;
+          scrollEl.style.scrollBehavior = originalScrollBehavior;
         },
       });
+
+      const applyScroll = (y: number) => {
+        if (scroller) scroller.scrollTop = y;
+        else window.scrollTo(0, y);
+      };
 
       scrollTl
         .to(scrollState, {
           y: targetY,
           duration: 0.4,
           ease: 'sine.inOut',
-          onUpdate: () => window.scrollTo(0, scrollState.y),
+          onUpdate: () => applyScroll(scrollState.y),
         })
         .to(scrollState, {
           y: startY,
           duration: 0.3,
           ease: 'sine.inOut',
-          onUpdate: () => window.scrollTo(0, scrollState.y),
+          onUpdate: () => applyScroll(scrollState.y),
         });
     };
 
