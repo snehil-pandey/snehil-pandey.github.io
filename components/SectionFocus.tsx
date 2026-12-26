@@ -9,6 +9,13 @@ const SectionFocus: React.FC = () => {
   return (
     <section id="focus" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 overflow-x-clip">
       <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+        {/* Supplied soft right-edge watercolor wash behind Focus branch */}
+        <img
+          src="/assets/washes/edge-wash-right.webp"
+          alt=""
+          aria-hidden="true"
+          className="wash-parallax hidden md:block absolute -right-20 -top-10 w-72 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply z-0"
+        />
         {/* Supplied warm beige botanical branch accent */}
         <img
           src="/assets/illustrations/beige-leaf-branch.png"

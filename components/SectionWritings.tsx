@@ -22,8 +22,8 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
   return (
     <section id="writings" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
       <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
-        {/* Supplied warm terracotta pigment wash along left margin */}
-        <img src="/assets/washes/faded-terracotta-wash.png" alt="" aria-hidden="true" className="wash-parallax hidden md:block absolute -left-24 top-14 w-64 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
+        {/* Supplied mixed blue & terracotta watercolor wash along left margin */}
+        <img src="/assets/washes/blue-terracotta-overlap.webp" alt="" aria-hidden="true" className="wash-parallax hidden md:block absolute -left-24 top-12 w-72 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
         {/* Supplied tall dusty-blue botanical branch along right margin */}
         <img src="/assets/illustrations/footer-tall-leaf.png" alt="" aria-hidden="true" className="hidden xl:block absolute -right-28 top-24 w-24 h-auto object-contain opacity-70 pointer-events-none select-none z-0" />
 
