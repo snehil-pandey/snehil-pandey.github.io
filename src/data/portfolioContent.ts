@@ -22,7 +22,7 @@ export const ABOUT_CONTENT = {
   heading: 'Engineering for reality.',
   intro:
     'I am a computer science student at SIT Tumkur building systems that hold up under real-world constraints — from multi-tenant platforms and automated CI/CD pipelines to local-first desktop utilities and developer tools.',
-  polaroidCaption: 'Karnataka, 2026',
+  polaroidCaption: 'Tumkur, 2027',
   whatIBuildHeading: 'What I build',
   whatIBuildBody:
     'Multi-tenant web platforms, desktop tools, and developer CLIs designed with clear module boundaries, predictable state, and automated checks from commit to deployment.',
