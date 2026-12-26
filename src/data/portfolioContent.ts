@@ -438,6 +438,6 @@ export const FOOTER_CONTENT = {
   linkedin: 'https://www.linkedin.com/in/panfam/',
   medium: 'https://snehil-pandey.medium.com/',
   sololearn: 'https://www.sololearn.com/en/profile/20594116',
-  location: 'Karnataka - 2026',
+  location: 'Karnataka - 2027',
   signOff: 'End of notebook.',
 };
