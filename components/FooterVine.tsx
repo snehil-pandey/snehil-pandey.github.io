@@ -251,22 +251,22 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
           const p = at(L * f);
           const isTip = i === 5;
           if (!isTip && tip < p.s) return;
-          if (isTip && progress < 0.91) return;
-          // Tip flower gradually opens across the final 9% of scroll so it reaches full bloom at 100%
-          const t = isTip ? easeOut(clamp((progress - 0.91) / 0.09)) : clamp((tip - p.s) / (i === 0 ? 110 : 200));
+          if (isTip && progress < 0.82) return;
+          // Tip flower gradually opens across 0.82 -> 0.96 so it always reaches full bloom cleanly
+          const t = isTip ? easeOut(clamp((progress - 0.82) / 0.14)) : clamp((tip - p.s) / (i === 0 ? 110 : 200));
           const big = i === 0 ? 1.25 : isTip ? 1.3 : 1.07 - i * 0.04;
           const inGutter = p.y < H - band;
           const size = Math.min(small ? 60 : 170, inGutter ? gut * 1.45 : band * 0.85) * big;
           const x = p.x;
           const y = p.y;
           if (t < 0.45) sprite(img.bud, x, y, size * 0.3 * clamp(t * 6), 0, 0.5, 0.95);
-          const open = pop(clamp((t - (isTip ? 0.2 : 0.3)) / (isTip ? 0.8 : 0.7)));
+          const open = pop(clamp((t - (isTip ? 0.15 : 0.3)) / (isTip ? 0.85 : 0.7)));
           sprite(img[i % 2 ? 'flower-blue' : 'flower-terracotta'], x, y, size * open, (i % 3 - 1) * 0.22, 0.5, 0.96);
         });
 
         // A closed bud rides the growing tip
         const head = at(tip);
-        if (progress < 0.91) sprite(img.bud, head.x, head.y, small ? 8 : 15, head.a + 1.57, 0.5, 0.92);
+        if (progress < 0.82) sprite(img.bud, head.x, head.y, small ? 8 : 15, head.a + 1.57, 0.5, 0.92);
       };
 
       const paintArt = (p: number) => {
@@ -288,7 +288,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
             p: 1,
             ease: 'none',
             onUpdate: render,
-            scrollTrigger: { trigger: footer, start: 'top 75%', end: 'bottom bottom', scrub: 0.6 },
+            scrollTrigger: { trigger: footer, start: 'top 75%', end: 'bottom 98%', scrub: 0.6 },
           });
         }
       }, footer);
