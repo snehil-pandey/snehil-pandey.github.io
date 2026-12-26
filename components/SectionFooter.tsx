@@ -68,8 +68,8 @@ const SectionFooter: React.FC = () => {
       <FooterVine footerRef={footerRef} imageRef={botanicalRef} />
       {/* Mobile/tablet muted olive wash at top-left */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
-      {/* Supplied dark botanical composition: the vine grows from its stem base */}
-      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="absolute left-3 md:left-6 bottom-3 w-44 md:w-[300px] lg:w-[340px] h-auto opacity-0 motion-reduce:opacity-60 pointer-events-none select-none" />
+      {/* Supplied dark botanical composition: anchored cleanly above the bottom divider line */}
+      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="absolute left-3 md:left-8 lg:left-10 bottom-24 md:bottom-28 lg:bottom-36 w-28 sm:w-36 md:w-48 lg:w-56 h-auto opacity-0 motion-reduce:opacity-60 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 

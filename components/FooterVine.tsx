@@ -266,12 +266,12 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         if (progress < 0.97) sprite(img.bud, head.x, head.y, small ? 8 : 15, head.a + 1.57, 0.5, 0.92);
       };
 
-      // The painting blooms as the vine sweeps across to the bottom-left
+      // The painting blooms smoothly as the vine scrolls in
       const paintArt = (p: number) => {
-        const t = easeOut(clamp((p - 0.38) / 0.32));
+        const t = easeOut(clamp((p - 0.15) / 0.55));
         art.style.opacity = String(imageOpacity * t);
         art.style.transformOrigin = '4.4% 97.1%';
-        art.style.transform = `scale(${0.78 + 0.22 * t})`;
+        art.style.transform = `scale(${0.82 + 0.18 * t})`;
       };
 
       const state = { p: motion.matches ? 1 : 0 };
@@ -282,16 +282,17 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
 
       ctx = gsap.context(() => {
         if (!motion.matches) {
-          // Play smoothly on its own once the footer is completely in view
+          // Drive vine growth smoothly with scroll through the footer
           gsap.to(state, {
             p: 1,
-            duration: 3.0,
-            ease: 'power1.inOut',
+            ease: 'none',
             onUpdate: render,
             scrollTrigger: {
               trigger: footer,
-              start: 'top 5%',
-              once: true,
+              start: 'top 85%',
+              end: 'bottom bottom',
+              scrub: 0.6,
+              invalidateOnRefresh: true,
             },
           });
         }
