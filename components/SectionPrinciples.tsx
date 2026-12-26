@@ -24,10 +24,14 @@ const SectionPrinciples: React.FC = () => {
                 {PRINCIPLES_CONTENT.subheading}
               </p>
             </div>
-            {/* Small hand-drawn 4-point star ink mark */}
-            <svg className="hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <path d="M14 4C14.4 9.5 18.5 13.6 24 14C18.5 14.4 14.4 18.5 14 24C13.6 18.5 9.5 14.4 4 14C9.5 13.6 13.6 9.5 14 4Z" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round"></path>
-            </svg>
+            {/* Hand-drawn terracotta flourish traced right-to-left */}
+            <img
+              src="/assets/doodles/swirl-flourish.svg"
+              alt=""
+              aria-hidden="true"
+              data-trace="rtl"
+              className="hidden sm:block w-36 md:w-44 h-auto object-contain opacity-80 shrink-0 pointer-events-none select-none"
+            />
           </header>
 
           <div className="relative z-10 divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">

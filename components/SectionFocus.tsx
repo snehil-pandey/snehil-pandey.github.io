@@ -35,10 +35,14 @@ const SectionFocus: React.FC = () => {
               {FOCUS_CONTENT.subheading}
             </p>
           </div>
-          {/* Small hand-drawn 4-point sparkle accent */}
-          <svg className="hidden sm:block w-7 h-7 text-light-tertiary opacity-80 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2C12.4 7.5 16.5 11.6 22 12C16.5 12.4 12.4 16.5 12 22C11.6 16.5 7.5 12.4 2 12C7.5 11.6 11.6 7.5 12 2Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"></path>
-          </svg>
+          {/* Hand-drawn dotted flight-path arc traced left-to-right */}
+          <img
+            src="/assets/doodles/flight-path-arc.svg"
+            alt=""
+            aria-hidden="true"
+            data-trace="ltr"
+            className="hidden sm:block w-36 md:w-44 h-auto object-contain opacity-75 shrink-0 pointer-events-none select-none"
+          />
         </header>
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">

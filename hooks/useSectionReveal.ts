@@ -112,6 +112,34 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       applyWashReveal();
 
+      // Scroll-scrubbed ink tracing for hand-drawn SVG doodles (direction via data-trace)
+      const tracedDoodles = el.querySelectorAll('[data-trace]');
+      tracedDoodles.forEach((node) => {
+        const dir = (node as HTMLElement).dataset.trace || 'ltr';
+        const fromInset =
+          dir === 'rtl'
+            ? 'inset(0% 0% 0% 100%)'
+            : dir === 'ttb'
+            ? 'inset(0% 0% 100% 0%)'
+            : 'inset(0% 100% 0% 0%)';
+        gsap.fromTo(
+          node,
+          { clipPath: fromInset, opacity: 0.9 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: node,
+              start: 'top 88%',
+              end: 'top 42%',
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
       // Parallax is intentionally limited to Hero and About only
       if (el.id === 'about') {
         mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
