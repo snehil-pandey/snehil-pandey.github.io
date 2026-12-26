@@ -334,6 +334,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
     <canvas
       ref={canvasRef}
       aria-hidden="true"
+      style={{ transform: 'scale(-1, -1)' }}
       className="hidden lg:block md:landscape:block absolute inset-0 w-full h-full pointer-events-none select-none z-[1]"
     />
   );
