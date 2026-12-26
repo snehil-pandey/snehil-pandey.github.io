@@ -420,12 +420,12 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                 <figure className="relative z-10 w-[320px] sm:w-[370px] h-[360px] sm:h-[410px] overflow-hidden select-none" style={{ WebkitMaskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)" }}>
                   <img
                     src="/assets/hero/snehil-portrait-md.png"
-                    srcSet="/assets/hero/snehil-portrait-sm.png 600w, /assets/hero/snehil-portrait-md.png 1200w, /assets/hero/snehil-portrait-lg.png 2400w"
-                    sizes="(max-width: 640px) 600px, (max-width: 1024px) 1200px, 2400px"
+                    srcSet="/assets/hero/snehil-portrait-sm.png 550w, /assets/hero/snehil-portrait-md.png 825w, /assets/hero/snehil-portrait-lg.png 1100w"
+                    sizes="(max-width: 640px) 320px, 370px"
                     alt="Portrait of Snehil Pandey"
                     fetchPriority="high"
                     decoding="async"
-                    className="absolute -top-[334px] sm:-top-[376px] left-1/2 -translate-x-[43.8%] w-[1080px] sm:w-[1210px] max-w-none h-auto pointer-events-none"
+                    className="w-full h-full object-contain object-bottom pointer-events-none"
                   />
                 </figure>
 
