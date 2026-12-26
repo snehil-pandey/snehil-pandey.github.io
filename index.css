@@ -69,10 +69,15 @@ body {
 }
 
 .highlighter-chip {
-  background: linear-gradient(104deg, rgba(239, 230, 216, 0.4) 0%, rgba(239, 230, 216, 0.92) 8%, rgba(243, 221, 212, 0.72) 92%, rgba(239, 230, 216, 0.4) 100%);
+  background: url('/assets/textures/tape-beige.png') center / 100% 100% no-repeat;
+  background-color: transparent;
   color: #2B2C2E;
-  padding: 3px 10px;
-  border-radius: 3px;
+  padding: 4px 14px;
+  border-radius: 0;
+}
+
+.highlighter-chip:nth-child(even) {
+  background-image: url('/assets/textures/tape-blue.png');
 }
 
 .ink-dashed-frame {
@@ -341,14 +346,18 @@ body {
       border-image-width: 6px;
       border-image-repeat: stretch;
     }
-    /* Tech chips: highlighter marker style without ink border */
+    /* Tech chips: torn masking tape strips replacing CSS gradient highlighter */
     span.border-light-outline-variant.rounded-sm {
       border: none !important;
       border-image: none !important;
-      background: linear-gradient(104deg, rgba(239, 230, 216, 0.4) 0%, rgba(239, 230, 216, 0.92) 8%, rgba(243, 221, 212, 0.72) 92%, rgba(239, 230, 216, 0.4) 100%);
+      background: url('/assets/textures/tape-beige.png') center / 100% 100% no-repeat;
+      background-color: transparent;
       color: #2B2C2E;
-      padding: 3px 10px;
-      border-radius: 3px;
+      padding: 4px 14px;
+      border-radius: 0;
+    }
+    span.border-light-outline-variant.rounded-sm:nth-child(even) {
+      background-image: url('/assets/textures/tape-blue.png');
     }
     .rounded-full.border-light-outline-variant {
       border-style: solid;
