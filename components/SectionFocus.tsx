@@ -7,9 +7,16 @@ const SectionFocus: React.FC = () => {
   useSectionReveal(sectionRef);
 
   return (
-    <section id="focus" ref={sectionRef} className="reveal-section py-24 md:py-32 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
-      <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 border-t border-light-outline-variant/80 pt-10">
-        <header className="flex items-end justify-between gap-4">
+    <section id="focus" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 overflow-x-clip">
+      <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+        {/* Supplied warm beige botanical branch accent */}
+        <img
+          src="/assets/illustrations/beige-leaf-branch.png"
+          alt=""
+          aria-hidden="true"
+          className="hidden md:block absolute -right-12 -top-6 w-40 lg:w-48 h-auto object-contain opacity-75 pointer-events-none select-none z-0"
+        />
+        <header className="flex items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col gap-2.5">
             <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
               Exploring
@@ -27,7 +34,7 @@ const SectionFocus: React.FC = () => {
           </svg>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
           {FOCUS_CONTENT.items.map((item) => (
             <div key={item.title} className="group border-t border-light-outline-variant pt-4 flex flex-col gap-1.5 transition-colors duration-state-change hover:border-light-primary/60">
               <div className="flex items-center justify-between gap-2">
