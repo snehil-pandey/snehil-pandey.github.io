@@ -5,6 +5,7 @@ import { FOOTER_CONTENT } from '../src/data/portfolioContent';
 const SectionFooter: React.FC = () => {
   const footerRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const arcPathRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
     const prefersReduced =
@@ -31,6 +32,21 @@ const SectionFooter: React.FC = () => {
             },
           }
         );
+
+        if (arcPathRef.current) {
+          gsap.set(arcPathRef.current, { strokeDasharray: 1, strokeDashoffset: 1 });
+          gsap.to(arcPathRef.current, {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: 'top 90%',
+              end: 'bottom 85%',
+              scrub: 0.4,
+              invalidateOnRefresh: true,
+            },
+          });
+        }
 
         const footerWashes = footerRef.current?.querySelectorAll('.wash-parallax') || [];
         footerWashes.forEach((wash) => {
@@ -62,12 +78,30 @@ const SectionFooter: React.FC = () => {
 <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
+      {/* Traced sweeping arc across the dark footer */}
+      <svg
+        viewBox="0 0 1000 1000"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full pointer-events-none select-none z-[1] opacity-40"
+      >
+        <path
+          ref={arcPathRef}
+          pathLength={1}
+          d="M0.0,980.9 L25.0,910.8 L50.0,838.2 L75.0,778.2 L100.0,727.2 L125.0,682.2 L150.0,641.0 L175.0,601.2 L200.0,566.0 L225.0,532.7 L250.0,500.3 L275.0,472.4 L300.0,447.1 L325.0,423.3 L350.0,400.2 L375.0,378.9 L400.0,358.7 L425.0,339.1 L450.0,320.8 L475.0,301.7 L500.0,283.4 L525.0,266.0 L550.0,249.6 L575.0,233.8 L600.0,217.9 L625.0,202.7 L650.0,188.5 L675.0,174.8 L700.0,161.8 L725.0,148.7 L750.0,136.1 L775.0,124.1 L800.0,112.9 L825.0,102.3 L850.0,91.4 L875.0,81.6 L900.0,72.3 L925.0,62.5 L950.0,52.4 L975.0,43.1"
+          stroke="#A8A49B"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
       {/* Mobile/tablet muted olive wash at top-left when dark botanical is hidden */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition on left */}
       <img src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" data-parallax-y="16" className="doodle-parallax hidden md:block absolute -left-16 -bottom-16 w-[380px] lg:w-[440px] h-auto object-contain opacity-35 pointer-events-none select-none" />
-      {/* Tall leafy branch on right (footer only) */}
-      <img src="/assets/illustrations/tall-leafy-branch.svg" alt="" aria-hidden="true" data-parallax-y="-18" className="doodle-parallax hidden md:block absolute right-6 lg:right-14 bottom-44 lg:bottom-52 w-36 lg:w-44 h-auto object-contain opacity-55 brightness-110 pointer-events-none select-none" />
+      {/* Supplied tall leafy branch on right (footer only) */}
+      <img src="/assets/illustrations/footer-tall-leaf.png" alt="" aria-hidden="true" className="hidden md:block absolute right-8 lg:right-16 bottom-36 lg:bottom-44 w-20 lg:w-24 h-auto object-contain opacity-75 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
