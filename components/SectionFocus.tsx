@@ -14,6 +14,8 @@ const SectionFocus: React.FC = () => {
           src="/assets/washes/edge-wash-right.webp"
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="wash-parallax hidden md:block absolute -right-20 -top-10 w-72 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply z-0"
         />
         {/* Supplied warm beige botanical branch accent */}
@@ -21,6 +23,8 @@ const SectionFocus: React.FC = () => {
           src="/assets/illustrations/beige-leaf-branch.png"
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="hidden md:block absolute -right-12 -top-6 w-40 lg:w-48 h-auto object-contain opacity-75 pointer-events-none select-none z-0"
         />
         <header className="flex items-end justify-between gap-4 relative z-10">
@@ -35,14 +39,6 @@ const SectionFocus: React.FC = () => {
               {FOCUS_CONTENT.subheading}
             </p>
           </div>
-          {/* Hand-drawn dotted flight-path arc traced left-to-right */}
-          <img
-            src="/assets/doodles/flight-path-arc.svg"
-            alt=""
-            aria-hidden="true"
-            data-trace="ltr"
-            className="hidden sm:block w-36 md:w-44 h-auto object-contain opacity-75 shrink-0 pointer-events-none select-none"
-          />
         </header>
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">

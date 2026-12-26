@@ -423,6 +423,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                     srcSet="/assets/hero/snehil-portrait-sm.png 600w, /assets/hero/snehil-portrait-md.png 1200w, /assets/hero/snehil-portrait-lg.png 2400w"
                     sizes="(max-width: 640px) 600px, (max-width: 1024px) 1200px, 2400px"
                     alt="Portrait of Snehil Pandey"
+                    fetchPriority="high"
+                    decoding="async"
                     className="absolute -top-[334px] sm:-top-[376px] left-1/2 -translate-x-[43.8%] w-[1080px] sm:w-[1210px] max-w-none h-auto pointer-events-none"
                   />
                 </figure>

@@ -18,6 +18,17 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
-      }
+      },
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              'react-vendor': ['react', 'react-dom'],
+              'motion-vendor': ['gsap', 'framer-motion'],
+              'icons-vendor': ['lucide-react'],
+            },
+          },
+        },
+      },
     };
 });

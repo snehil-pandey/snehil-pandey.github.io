@@ -56,28 +56,46 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       const mm = gsap.matchMedia();
 
-      const applyWashReveal = () => {
+      const applyWashReveal = (isMobile: boolean) => {
         const settleAtRest = el.id === 'education';
         const parallaxWashes = el.querySelectorAll('.wash-parallax');
         parallaxWashes.forEach((wash) => {
           const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
 
-          gsap.fromTo(
-            wash,
-            { opacity: 0, scale: 0.8 },
-            {
-              opacity: targetOpacity,
-              scale: 1,
-              ease: 'power1.out',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 95%',
-                end: settleAtRest ? 'bottom 85%' : 'center 25%',
-                scrub: 1.1,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
+          if (isMobile) {
+            // Lightweight one-shot fade on mobile/low-powered devices for silky scrolling
+            gsap.fromTo(
+              wash,
+              { opacity: 0 },
+              {
+                opacity: targetOpacity,
+                duration: 0.75,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 92%',
+                  once: true,
+                },
+              }
+            );
+          } else {
+            gsap.fromTo(
+              wash,
+              { opacity: 0, scale: 0.8 },
+              {
+                opacity: targetOpacity,
+                scale: 1,
+                ease: 'power1.out',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 95%',
+                  end: settleAtRest ? 'bottom 85%' : 'center 25%',
+                  scrub: 1.1,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          }
         });
       };
 
@@ -110,7 +128,12 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         });
       };
 
-      applyWashReveal();
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        applyWashReveal(false);
+      });
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+        applyWashReveal(true);
+      });
 
       // One-shot ink tracing for hand-drawn SVG doodles when scrolled into view
       const tracedDoodles = el.querySelectorAll('[data-trace]');

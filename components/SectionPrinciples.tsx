@@ -10,7 +10,7 @@ const SectionPrinciples: React.FC = () => {
 <section id="principles" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
         <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
           {/* Supplied soft left-edge watercolor wash */}
-          <img src="/assets/washes/edge-wash-left.webp" alt="" aria-hidden="true" className="wash-parallax hidden md:block absolute -left-24 top-20 w-72 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
+          <img src="/assets/washes/edge-wash-left.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax hidden md:block absolute -left-24 top-20 w-72 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
 
           <header className="flex items-end justify-between gap-4 relative z-10">
             <div className="flex flex-col gap-2.5">
