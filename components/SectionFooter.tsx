@@ -6,7 +6,6 @@ const SectionFooter: React.FC = () => {
   const footerRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const arcPathRef = useRef<SVGPathElement>(null);
-  const branchSvgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const prefersReduced =
@@ -34,14 +33,11 @@ const SectionFooter: React.FC = () => {
           }
         );
 
-        if (arcPathRef.current && branchSvgRef.current) {
-          const leaves = branchSvgRef.current.querySelectorAll('.footer-branch-leaf');
+        if (arcPathRef.current) {
           gsap.set(arcPathRef.current, { strokeDasharray: 1, strokeDashoffset: 1 });
-          if (leaves.length > 0) {
-            gsap.set(leaves, { scale: 0, opacity: 0, transformOrigin: 'center center' });
-          }
-
-          const branchTl = gsap.timeline({
+          gsap.to(arcPathRef.current, {
+            strokeDashoffset: 0,
+            ease: 'none',
             scrollTrigger: {
               trigger: footerRef.current,
               start: 'top 90%',
@@ -49,36 +45,6 @@ const SectionFooter: React.FC = () => {
               scrub: 0.6,
               invalidateOnRefresh: true,
             },
-          });
-
-          branchTl.to(arcPathRef.current, {
-            strokeDashoffset: 0,
-            duration: 1,
-            ease: 'none',
-          });
-
-          if (leaves.length > 0) {
-            branchTl.to(
-              leaves,
-              {
-                scale: 1,
-                opacity: 0.8,
-                duration: 0.28,
-                stagger: 0.1,
-                ease: 'back.out(1.2)',
-              },
-              0.12
-            );
-          }
-
-          // Gentle ambient breeze sway anchored at the top-right corner
-          gsap.to(branchSvgRef.current, {
-            rotation: -0.9,
-            transformOrigin: '100% 0%',
-            duration: 4.8,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
           });
         }
 
@@ -112,57 +78,23 @@ const SectionFooter: React.FC = () => {
 <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
-      {/* Growing botanical branch sweeping outward from top-right corner to bottom edge */}
+      {/* Outward arc line traced smoothly with scroll from top-right corner to bottom edge */}
       <svg
-        ref={branchSvgRef}
         viewBox="0 0 1000 1000"
         preserveAspectRatio="none"
         fill="none"
         aria-hidden="true"
-        className="absolute right-0 top-0 w-[62%] md:w-[52%] h-full pointer-events-none select-none z-[1] opacity-45"
+        className="absolute right-0 top-0 w-[62%] md:w-[52%] h-full pointer-events-none select-none z-[1] opacity-40"
       >
         <path
           ref={arcPathRef}
           pathLength={1}
           d="M1000,0 Q260,120 0,1000"
           stroke="#A8A49B"
-          strokeWidth="1.4"
+          strokeWidth="1.2"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
-        {/* Delicate sprouting leaves unfurling sequentially along Q(1000,0 -> 260,120 -> 0,1000) */}
-        <g className="footer-branch-leaf" transform="translate(860 40) rotate(-32)">
-          <path d="M0,0 C18,-26 48,-24 62,-4 C46,16 18,16 0,0 Z" fill="#8FA3B5" fillOpacity="0.32" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M4,0 L56,-3" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="footer-branch-leaf" transform="translate(720 82) rotate(138)">
-          <path d="M0,0 C18,-24 46,-22 58,-3 C44,14 16,14 0,0 Z" fill="#D99B82" fillOpacity="0.22" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M4,0 L52,-2" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="footer-branch-leaf" transform="translate(595 138) rotate(-48)">
-          <path d="M0,0 C20,-28 52,-26 68,-4 C50,18 20,18 0,0 Z" fill="#8FA3B5" fillOpacity="0.3" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M4,0 L62,-3" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="footer-branch-leaf" transform="translate(472 220) rotate(120)">
-          <path d="M0,0 C18,-24 46,-22 60,-3 C44,14 16,14 0,0 Z" fill="#8FA3B5" fillOpacity="0.26" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M4,0 L54,-2" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="footer-branch-leaf" transform="translate(362 325) rotate(-62)">
-          <path d="M0,0 C20,-28 54,-24 68,-4 C50,18 20,16 0,0 Z" fill="#D99B82" fillOpacity="0.22" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M4,0 L62,-3" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="footer-branch-leaf" transform="translate(260 458) rotate(112)">
-          <path d="M0,0 C18,-24 48,-22 60,-4 C44,16 18,14 0,0 Z" fill="#8FA3B5" fillOpacity="0.28" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M4,0 L54,-3" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="footer-branch-leaf" transform="translate(170 618) rotate(-72)">
-          <path d="M0,0 C18,-24 48,-22 62,-4 C44,16 18,14 0,0 Z" fill="#8FA3B5" fillOpacity="0.25" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M4,0 L56,-3" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="footer-branch-leaf" transform="translate(90 792) rotate(102)">
-          <path d="M0,0 C16,-20 40,-18 52,-3 C38,12 14,12 0,0 Z" fill="#D99B82" fillOpacity="0.2" stroke="#A8A49B" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path d="M3,0 L46,-2" stroke="#A8A49B" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        </g>
       </svg>
       {/* Mobile/tablet muted olive wash at top-left when dark botanical is hidden */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
