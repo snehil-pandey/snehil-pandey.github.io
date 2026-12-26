@@ -76,8 +76,23 @@ body {
   border-radius: 0;
 }
 
-.highlighter-chip:nth-child(even) {
+.highlighter-chip:nth-child(7n+2) {
+  background-image: url('/assets/textures/tape-light-blue.png');
+}
+.highlighter-chip:nth-child(7n+3) {
+  background-image: url('/assets/textures/tape-terracotta.png');
+}
+.highlighter-chip:nth-child(7n+4) {
+  background-image: url('/assets/textures/tape-warm-beige.png');
+}
+.highlighter-chip:nth-child(7n+5) {
   background-image: url('/assets/textures/tape-blue.png');
+}
+.highlighter-chip:nth-child(7n+6) {
+  background-image: url('/assets/textures/tape-sage.png');
+}
+.highlighter-chip:nth-child(7n+7) {
+  background-image: url('/assets/textures/tape-lavender.png');
 }
 
 .ink-dashed-frame {
@@ -346,7 +361,7 @@ body {
       border-image-width: 6px;
       border-image-repeat: stretch;
     }
-    /* Tech chips: torn masking tape strips replacing CSS gradient highlighter */
+    /* Tech chips: torn masking tape strips cycling soft editorial variations */
     span.border-light-outline-variant.rounded-sm {
       border: none !important;
       border-image: none !important;
@@ -356,8 +371,23 @@ body {
       padding: 4px 14px;
       border-radius: 0;
     }
-    span.border-light-outline-variant.rounded-sm:nth-child(even) {
+    span.border-light-outline-variant.rounded-sm:nth-child(7n+2) {
+      background-image: url('/assets/textures/tape-light-blue.png');
+    }
+    span.border-light-outline-variant.rounded-sm:nth-child(7n+3) {
+      background-image: url('/assets/textures/tape-terracotta.png');
+    }
+    span.border-light-outline-variant.rounded-sm:nth-child(7n+4) {
+      background-image: url('/assets/textures/tape-warm-beige.png');
+    }
+    span.border-light-outline-variant.rounded-sm:nth-child(7n+5) {
       background-image: url('/assets/textures/tape-blue.png');
+    }
+    span.border-light-outline-variant.rounded-sm:nth-child(7n+6) {
+      background-image: url('/assets/textures/tape-sage.png');
+    }
+    span.border-light-outline-variant.rounded-sm:nth-child(7n+7) {
+      background-image: url('/assets/textures/tape-lavender.png');
     }
     .rounded-full.border-light-outline-variant {
       border-style: solid;
