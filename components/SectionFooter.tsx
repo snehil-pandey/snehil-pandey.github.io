@@ -69,7 +69,7 @@ const SectionFooter: React.FC = () => {
       {/* Mobile/tablet muted olive wash at top-left */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition: anchored directly at the bottom-left corner */}
-      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="hidden md:block absolute -left-8 -bottom-6 w-72 h-auto object-contain opacity-0 motion-reduce:opacity-45 pointer-events-none select-none" />
+      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="hidden md:block absolute -left-8 -bottom-6 w-[310px] h-auto object-contain opacity-0 motion-reduce:opacity-45 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
