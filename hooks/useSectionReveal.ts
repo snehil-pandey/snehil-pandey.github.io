@@ -64,16 +64,16 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
           gsap.fromTo(
             wash,
-            { opacity: 0, scale: 0.94 },
+            { opacity: 0, scale: 0.8 },
             {
               opacity: targetOpacity,
               scale: 1,
-              ease: 'none',
+              ease: 'power1.out',
               scrollTrigger: {
                 trigger: el,
-                start: 'top 98%',
-                end: settleAtRest ? 'bottom 95%' : 'center 35%',
-                scrub: 0.4,
+                start: 'top 95%',
+                end: settleAtRest ? 'bottom 85%' : 'center 25%',
+                scrub: 1.1,
                 invalidateOnRefresh: true,
               },
             }

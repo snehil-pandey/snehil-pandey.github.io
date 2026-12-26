@@ -53,16 +53,16 @@ const SectionFooter: React.FC = () => {
           const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
           gsap.fromTo(
             wash,
-            { opacity: 0, scale: 0.94 },
+            { opacity: 0, scale: 0.8 },
             {
               opacity: targetOpacity,
               scale: 1,
-              ease: 'none',
+              ease: 'power1.out',
               scrollTrigger: {
                 trigger: footerRef.current,
                 start: 'top 95%',
-                end: 'bottom bottom',
-                scrub: 0.4,
+                end: 'bottom 80%',
+                scrub: 1.1,
                 invalidateOnRefresh: true,
               },
             }
