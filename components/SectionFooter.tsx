@@ -87,7 +87,7 @@ const SectionFooter: React.FC = () => {
       <div
         ref={arcWrapRef}
         aria-hidden="true"
-        className="absolute right-0 top-0 w-[62%] md:w-[52%] h-full pointer-events-none select-none z-[1] opacity-45"
+        className="hidden lg:block md:landscape:block absolute right-0 top-0 w-[62%] md:w-[52%] h-full pointer-events-none select-none z-[1] opacity-45"
       >
         <svg
           viewBox="0 0 1000 1000"
