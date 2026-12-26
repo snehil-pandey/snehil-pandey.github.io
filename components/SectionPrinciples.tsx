@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { PRINCIPLES_CONTENT } from '../src/data/portfolioContent';
+import TracedDoodle from './TracedDoodle';
 
 const SectionPrinciples: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -24,13 +25,12 @@ const SectionPrinciples: React.FC = () => {
                 {PRINCIPLES_CONTENT.subheading}
               </p>
             </div>
-            {/* Hand-drawn terracotta flourish traced right-to-left */}
-            <img
-              src="/assets/doodles/swirl-flourish.svg"
-              alt=""
-              aria-hidden="true"
-              data-trace="rtl"
-              className="hidden sm:block w-36 md:w-44 h-auto object-contain opacity-80 shrink-0 pointer-events-none select-none"
+            {/* Hand-drawn terracotta flourish traced along its exact path right-to-left */}
+            <TracedDoodle
+              name="swirl-flourish"
+              reverse
+              duration={1.5}
+              className="hidden sm:block w-36 md:w-44 h-auto opacity-85 shrink-0 pointer-events-none select-none"
             />
           </header>
 

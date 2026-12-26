@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { writingLinks, WritingLink } from '../writingLinks';
+import TracedDoodle from './TracedDoodle';
 
 interface SectionWritingsProps {
   onOpenArticle?: (article: WritingLink) => void;
@@ -39,14 +40,12 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
               Short stories, poems, essays, and technical notes on engineering decisions.
             </p>
           </div>
-          {/* Supplied hand-drawn curved down arrow traced left-to-right + notebook accent */}
+          {/* Supplied hand-drawn curved down arrow traced along its path + notebook accent */}
           <div className="hidden sm:flex items-center gap-3 shrink-0">
-            <img
-              src="/assets/doodles/arrow-curved-down.svg"
-              alt=""
-              aria-hidden="true"
-              data-trace="ltr"
-              className="w-16 md:w-20 h-auto object-contain opacity-75 pointer-events-none select-none"
+            <TracedDoodle
+              name="arrow-curved-down"
+              duration={1.1}
+              className="w-16 md:w-20 h-auto opacity-80 pointer-events-none select-none"
             />
             <img src="/assets/illustrations/notebook-pencil.png" alt="" aria-hidden="true" data-parallax-y="-14" className="doodle-parallax w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
           </div>
