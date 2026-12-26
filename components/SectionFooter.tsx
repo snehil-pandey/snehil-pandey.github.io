@@ -61,7 +61,7 @@ const SectionFooter: React.FC = () => {
   }, []);
 
   return (
-    <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 pt-12 md:pt-20 pb-6 md:pb-8 max-md:landscape:pt-10 max-md:landscape:pb-6">
+    <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Scroll-drawn vine growing upward from bottom root across bottom-right to top (hidden on hamburger viewports) */}
@@ -69,7 +69,7 @@ const SectionFooter: React.FC = () => {
       {/* Mobile/tablet muted olive wash at top-left */}
       <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
       {/* Supplied dark botanical composition: anchored directly at the bottom-left corner */}
-      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="absolute left-0 bottom-0 w-32 sm:w-40 md:w-52 lg:w-64 h-auto opacity-0 motion-reduce:opacity-60 pointer-events-none select-none" />
+      <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="hidden md:block absolute -left-8 -bottom-6 w-72 h-auto object-contain opacity-0 motion-reduce:opacity-45 pointer-events-none select-none" />
       {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
       <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
@@ -118,7 +118,7 @@ const SectionFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative z-20 border-t border-dark-outline-variant pt-5 md:pt-6 flex flex-row justify-between items-center gap-3 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.15em] sm:tracking-[0.25em] lg:tracking-[0.3em]">
+        <div className="relative z-20 border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-row justify-between items-center gap-3 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.15em] sm:tracking-[0.25em] lg:tracking-[0.3em]">
           <div className="flex items-center gap-2.5 shrink-0">
             <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
             <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>

@@ -92,7 +92,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
 
       const style = getComputedStyle(footer);
       const gut = parseFloat(style.paddingRight);
-      const band = parseFloat(style.paddingTop);
+      const band = parseFloat(style.paddingBottom);
       const small = W < 768;
       const gx = (k: number) => W - gut * k;
 
