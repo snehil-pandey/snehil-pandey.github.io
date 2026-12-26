@@ -425,7 +425,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                     alt="Portrait of Snehil Pandey"
                     fetchPriority="high"
                     decoding="async"
-                    className="w-full h-full object-contain object-bottom pointer-events-none"
+                    className="w-full h-full object-contain object-top scale-[1.14] origin-top pointer-events-none"
                   />
                 </figure>
 
