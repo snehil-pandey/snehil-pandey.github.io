@@ -110,7 +110,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
       const L = pts[pts.length - 1].s;
       const at = (s: number) => pts.find((p) => p.s >= s) ?? pts[pts.length - 1];
 
-      const thick = small ? 2.2 : 3.6;
+      const thick = small ? 3.8 : 6.2;
       const gap = small ? 30 : 46;
       const nodes = Array.from({ length: Math.floor((L - 60) / gap) }, (_, i) => ({
         s: 40 + i * gap + noise(i) * gap * 0.35,
@@ -170,8 +170,8 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         if (tip <= 1) return;
 
         const grown = pts.filter((p) => p.s <= tip);
-        // Thin at the growing tip, thicker as the wood ages
-        const width = (s: number) => (0.6 + thick * 0.6 * clamp((tip - s) / (L * 0.4))) * (1 - (0.35 * s) / L);
+        // Thick sturdy wood at the base, tapering gracefully to a fine growing tip
+        const width = (s: number) => (0.9 + thick * 0.85 * clamp((tip - s) / (L * 0.55))) * (1 - (0.45 * s) / L);
 
         // Tendrils
         nodes.forEach((n, i) => {
