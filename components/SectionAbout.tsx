@@ -28,7 +28,7 @@ const SectionAbout: React.FC = () => {
                 {/* Supplied warm pigment wash behind Polaroid */}
                 <img src="/assets/washes/faded-terracotta-wash.png" alt="" aria-hidden="true" className="wash-parallax absolute -inset-10 w-[330px] h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply" />
                 <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="wash-parallax absolute -right-4 -bottom-6 w-52 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
-                <img src="/assets/doodles/sparkle-cluster-three.svg" alt="" aria-hidden="true" className="hidden sm:block absolute -top-6 -left-2 z-20 w-10 h-auto opacity-80 pointer-events-none select-none" />
+                <img src="/assets/doodles/sparkle-cluster-three.svg" alt="" aria-hidden="true" className="floating-doodle hidden sm:block absolute -top-6 -left-2 z-20 w-10 h-auto opacity-80 pointer-events-none select-none" />
 
                 <figure className="group relative z-10 bg-light-surface-container-lowest p-3.5 pb-8 border border-light-outline-variant rounded-sm shadow-sm rotate-2 transition-all duration-surface-enter ease-surface-enter hover:rotate-0 hover:-translate-y-1 hover:shadow-md max-w-[250px] w-full">
                   {/* Supplied warm beige masking tape detail */}

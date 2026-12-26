@@ -47,15 +47,17 @@ const TracedDoodle: React.FC<TracedDoodleProps> = ({
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: svg,
-          start: 'top 88%',
-          once: true,
+          start: 'top 90%',
+          end: 'top 35%',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
         },
       });
 
       tl.to(maskPath, {
         strokeDashoffset: 0,
         duration,
-        ease: 'power2.inOut',
+        ease: 'none',
       });
 
       if (extras.length > 0) {
@@ -63,12 +65,22 @@ const TracedDoodle: React.FC<TracedDoodleProps> = ({
           extras,
           {
             opacity: 0.92,
-            duration: 0.3,
+            duration: 0.2,
             ease: 'power2.out',
           },
-          '-=0.22'
+          '-=0.2'
         );
       }
+
+      // Gentle ambient floating drift for line doodles
+      gsap.to(svg, {
+        y: -6,
+        rotation: reverse ? -1.5 : 1.5,
+        duration: 3.4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
     }, svgRef);
 
     return () => ctx.revert();
