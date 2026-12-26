@@ -39,14 +39,14 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
               Short stories, poems, essays, and technical notes on engineering decisions.
             </p>
           </div>
-          {/* Supplied hand-drawn curved loop arrow traced right-to-left + notebook accent */}
+          {/* Supplied hand-drawn curved down arrow traced left-to-right + notebook accent */}
           <div className="hidden sm:flex items-center gap-3 shrink-0">
             <img
-              src="/assets/doodles/arrow-curved-loop.svg"
+              src="/assets/doodles/arrow-curved-down.svg"
               alt=""
               aria-hidden="true"
-              data-trace="rtl"
-              className="w-20 md:w-24 h-auto object-contain opacity-75 pointer-events-none select-none"
+              data-trace="ltr"
+              className="w-16 md:w-20 h-auto object-contain opacity-75 pointer-events-none select-none"
             />
             <img src="/assets/illustrations/notebook-pencil.png" alt="" aria-hidden="true" data-parallax-y="-14" className="doodle-parallax w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
           </div>

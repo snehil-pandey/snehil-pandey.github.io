@@ -112,7 +112,7 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       applyWashReveal();
 
-      // Scroll-scrubbed ink tracing for hand-drawn SVG doodles (direction via data-trace)
+      // One-shot ink tracing for hand-drawn SVG doodles when scrolled into view
       const tracedDoodles = el.querySelectorAll('[data-trace]');
       tracedDoodles.forEach((node) => {
         const dir = (node as HTMLElement).dataset.trace || 'ltr';
@@ -128,13 +128,12 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
           {
             clipPath: 'inset(0% 0% 0% 0%)',
             opacity: 1,
-            ease: 'none',
+            duration: 1.15,
+            ease: 'power2.out',
             scrollTrigger: {
               trigger: node,
               start: 'top 88%',
-              end: 'top 42%',
-              scrub: 0.35,
-              invalidateOnRefresh: true,
+              once: true,
             },
           }
         );
