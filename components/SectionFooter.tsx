@@ -59,6 +59,14 @@ const SectionFooter: React.FC = () => {
   }, []);
 
   return (
+    <div className="relative w-full">
+      {/* Supplied torn dark charcoal paper edge transitioning from light surface */}
+      <img
+        src="/assets/textures/torn-paper-dark-edge.png"
+        alt=""
+        aria-hidden="true"
+        className="block w-full h-10 sm:h-14 md:h-16 lg:h-20 -mb-px object-cover object-bottom pointer-events-none select-none relative z-10"
+      />
 <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
@@ -164,6 +172,7 @@ const SectionFooter: React.FC = () => {
         </div>
       </div>
     </footer>
+    </div>
   );
 };
 
