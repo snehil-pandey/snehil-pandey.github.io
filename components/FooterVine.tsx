@@ -1,0 +1,332 @@
+import { useEffect, useRef, type RefObject } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const DIR = '/assets/vine/';
+const NAMES = ['leaf-1', 'leaf-2', 'leaf-3', 'leaf-4', 'flower-terracotta', 'flower-blue', 'bud', 'lotus'] as const;
+type Sprites = Record<(typeof NAMES)[number], HTMLImageElement>;
+type Pt = { x: number; y: number; a: number; s: number };
+
+type Props = {
+  footerRef: RefObject<HTMLElement | null>;
+  imageRef: RefObject<HTMLImageElement | null>;
+  imageOpacity?: number;
+};
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const pop = (t: number) => (t <= 0 ? 0 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2);
+const noise = (n: number) => Math.abs(Math.sin(n * 91.7) * 43758.5453) % 1;
+
+/** Turns a chain of cubic curves into evenly described points. */
+function sample(start: number[], curves: number[][]): Pt[] {
+  const out: Pt[] = [];
+  let [x0, y0] = start;
+  let s = 0;
+  for (const [x1, y1, x2, y2, x3, y3] of curves) {
+    for (let i = out.length ? 1 : 0; i <= 90; i++) {
+      const t = i / 90;
+      const m = 1 - t;
+      const x = m ** 3 * x0 + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * x3;
+      const y = m ** 3 * y0 + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * y3;
+      const prev = out[out.length - 1];
+      if (prev) s += Math.hypot(x - prev.x, y - prev.y);
+      out.push({ x, y, s, a: prev ? Math.atan2(y - prev.y, x - prev.x) : 0 });
+    }
+    [x0, y0] = [x3, y3];
+  }
+  out[0].a = out[1].a;
+  return out;
+}
+
+function loadSprites(): Promise<Sprites> {
+  return Promise.all(
+    NAMES.map(
+      (n) =>
+        new Promise<[string, HTMLImageElement]>((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve([n, img]);
+          img.onerror = () => reject(new Error(`Missing ${DIR}${n}.png`));
+          img.src = `${DIR}${n}.png`;
+        }),
+    ),
+  ).then((list) => Object.fromEntries(list) as Sprites);
+}
+
+export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    const art = imageRef.current;
+    const canvas = canvasRef.current;
+    const g = canvas?.getContext('2d');
+    if (!footer || !art || !canvas || !g) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Match Navbar hamburger breakpoint: show vine only where desktop/landscape nav is active
+    const desktopMedia = window.matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)');
+    let sprites: Sprites | undefined;
+    let ctx: gsap.Context | undefined;
+    let frame = 0;
+    let alive = true;
+
+    const build = () => {
+      ctx?.revert();
+      if (!desktopMedia.matches) {
+        g.clearRect(0, 0, canvas.width, canvas.height);
+        art.style.opacity = String(imageOpacity * 0.75);
+        art.style.transform = 'scale(1)';
+        return;
+      }
+      if (!sprites || !art.naturalWidth) return;
+      const img = sprites;
+
+      const W = footer.clientWidth;
+      const H = footer.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+
+      const style = getComputedStyle(footer);
+      const gut = parseFloat(style.paddingRight);
+      const band = parseFloat(style.paddingBottom);
+      const small = W < 768;
+      // Stem base of the botanical painting: this is the vine's root
+      const rootX = art.offsetLeft + 0.044 * art.offsetWidth;
+      const rootY = art.offsetTop + 0.971 * art.offsetHeight;
+      const gx = (k: number) => W - gut * k;
+      const floor = H - band * 0.3;
+
+      // Grow in the opposite direction: from the bottom root, across the bottom-right, climbing up to the top
+      const pts = sample(
+        [rootX, rootY],
+        [
+          [W * 0.16, H - 8, W * 0.28, H - band * 0.62, W * 0.46, H - band * 0.3],
+          [W * 0.62, H - band * 0.02, gx(1.6), floor + 8, gx(0.75), H - band * 0.55],
+          [gx(0.75) + 0.34 * (gx(0.75) - gx(1.6)), H - band * 0.55 + 0.34 * (H - band * 0.55 - floor - 8), gx(0.85), H * 0.62, gx(0.5), H * 0.46],
+          [gx(0.12), H * 0.32, gx(0.85), H * 0.2, gx(0.52), H * 0.08],
+        ],
+      );
+      const L = pts[pts.length - 1].s;
+      const at = (s: number) => pts.find((p) => p.s >= s) ?? pts[pts.length - 1];
+
+      const thick = small ? 2.2 : 3.6;
+      const gap = small ? 30 : 46;
+      const nodes = Array.from({ length: Math.floor((L - 60) / gap) }, (_, i) => ({
+        s: 40 + i * gap + noise(i) * gap * 0.35,
+        side: i % 2 ? 1 : -1,
+        kind: i % 4,
+        r: noise(i + 7),
+      }));
+
+      /** Longest a leaf or flower may be at this spot without covering text. */
+      const room = (p: Pt, angle: number, want: number) => {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        let max = want;
+        if (p.y < H - band) {
+          if (cos < -0.05) max = Math.min(max, (p.x - (W - gut) + 4) / -cos);
+          if (cos > 0.05) max = Math.min(max, (W - p.x + 8) / cos);
+        } else if (sin < -0.05) {
+          max = Math.min(max, (p.y - (H - band) + 24) / -sin);
+        }
+        if (sin > 0.05) max = Math.min(max, (H - p.y - 3) / sin);
+        return Math.max(0, max);
+      };
+
+      const sprite = (im: HTMLImageElement, x: number, y: number, len: number, angle: number, ax: number, ay: number) => {
+        if (len < 1) return;
+        const h = (len * im.naturalHeight) / im.naturalWidth;
+        g.save();
+        g.translate(x, y);
+        g.rotate(angle);
+        g.drawImage(im, -len * ax, -h * ay, len, h);
+        g.restore();
+      };
+
+      /** A fine ink line that narrows towards the growing tip. */
+      const stroke = (line: { x: number; y: number; w: number }[], color: string) => {
+        g.strokeStyle = color;
+        g.lineCap = 'round';
+        for (let i = 4; i < line.length + 3; i += 4) {
+          const from = line[i - 4];
+          const to = line[Math.min(i, line.length - 1)];
+          g.lineWidth = to.w;
+          g.beginPath();
+          line.slice(i - 4, i + 1).forEach((p) => g.lineTo(p.x, p.y));
+          if (from !== to) g.stroke();
+        }
+      };
+
+      const draw = (progress: number) => {
+        const tip = progress * L;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, W, H);
+        if (tip <= 1) return;
+
+        const grown = pts.filter((p) => p.s <= tip);
+        // Thin at the growing tip, thicker as the wood ages
+        const width = (s: number) => (0.6 + thick * 0.6 * clamp((tip - s) / (L * 0.4))) * (1 - (0.35 * s) / L);
+
+        // Tendrils
+        nodes.forEach((n, i) => {
+          if (i % 3 !== 1) return;
+          const t = clamp((tip - n.s - 30) / 160);
+          if (!t) return;
+          const p = at(n.s);
+          let a = p.a - n.side * 1.5;
+          const reach = room(p, a, small ? 14 : 40);
+          let x = p.x;
+          let y = p.y;
+          g.beginPath();
+          g.moveTo(x, y);
+          for (let k = 1; k <= 34 * t; k++) {
+            a += n.side * (0.03 + k * 0.011);
+            x += Math.cos(a) * reach * 0.075 * (1 - k / 45);
+            y += Math.sin(a) * reach * 0.075 * (1 - k / 45);
+            g.lineTo(x, y);
+          }
+          g.strokeStyle = 'rgba(233, 220, 196, 0.7)';
+          g.lineWidth = 0.8;
+          g.stroke();
+        });
+
+        // Two stems twisting round each other
+        const twin = grown
+          .filter((p) => p.s <= tip - 50)
+          .map((p) => {
+            const off = Math.sin(p.s / 55) * thick * 2.4;
+            return { x: p.x - Math.sin(p.a) * off, y: p.y + Math.cos(p.a) * off, a: p.a, w: width(p.s) * 0.45 };
+          });
+        stroke(twin, 'rgba(168, 164, 155, 0.7)');
+        stroke(grown.map((p) => ({ ...p, w: width(p.s) })), '#d6c9af');
+
+        // Small clusters of peach berries, as in the footer painting
+        nodes.forEach((n, i) => {
+          if (i % 5 !== 3) return;
+          const t = pop(clamp((tip - n.s - 40) / 120));
+          if (!t) return;
+          const p = at(n.s);
+          const angle = p.a + n.side * 1.3;
+          const reach = room(p, angle, small ? 12 : 34);
+          g.fillStyle = '#e3a982';
+          for (let k = 0; k < 6; k++) {
+            const x = p.x + Math.cos(angle) * reach * (0.45 + noise(i + k) * 0.55) + (noise(k * 3 + i) - 0.5) * 12;
+            const y = p.y + Math.sin(angle) * reach * (0.45 + noise(i + k) * 0.55) + (noise(k * 5 + i) - 0.5) * 12;
+            g.beginPath();
+            g.arc(x, y, Math.max(0, (1.1 + noise(k + i * 2) * 1.5) * t), 0, Math.PI * 2);
+            g.fill();
+          }
+        });
+
+        // Leaves unfurl as the tip passes each node
+        nodes.forEach((n, i) => {
+          const t = easeOut(clamp((tip - n.s) / 190));
+          if (!t) return;
+          const p = at(n.s);
+          const angle = p.a + n.side * (0.2 + (0.75 + n.r * 0.4) * t);
+          const want = (small ? 30 : 78) * (0.72 + n.r * 0.45) * (1 - (0.25 * n.s) / L);
+          const len = room(p, angle, want) * t;
+          const leaf = img[`leaf-${(n.kind + 1) as 1 | 2 | 3 | 4}`];
+          sprite(leaf, p.x + Math.cos(angle) * 4, p.y + Math.sin(angle) * 4, len, angle, 0, 0.5);
+          // A small companion leaf on the other side
+          if (i % 2 === 0) {
+            const other = p.a - n.side * (0.3 + 0.6 * t);
+            sprite(img[`leaf-${((n.kind + 2) % 4 + 1) as 1 | 2 | 3 | 4}`], p.x, p.y, room(p, other, want * 0.55) * t, other, 0, 0.5);
+          }
+        });
+
+        // The lotus opens in the clear space below the text
+        const seat = pts.reduce((a, p) => (Math.abs(p.x - W * 0.74) + (p.y < H - band ? W : 0) < Math.abs(a.x - W * 0.74) + (a.y < H - band ? W : 0) ? p : a));
+        const lotusW = Math.max(0, Math.min(small ? 110 : 230, (seat.y - (H - band) - 6) / 0.46));
+        sprite(img.lotus, seat.x, seat.y + 4, lotusW * pop(clamp((tip - seat.s) / (L * 0.12))), 0, 0.5, 0.96);
+
+        // Blossoms: bud first, then open
+        [0.14, 0.3, 0.58, 0.8, 0.96].forEach((f, i) => {
+          const p = at(L * f);
+          if (tip < p.s) return;
+          const t = clamp((tip - p.s) / (i ? 220 : 130));
+          const big = i ? 1.07 - i * 0.05 : 1.15;
+          const inGutter = p.y < H - band;
+          const size = Math.min(small ? 46 : 130, inGutter ? gut * 1.1 : band * 0.52) * big;
+          const x = Math.min(p.x, W - size * 0.45);
+          const y = Math.max(size * 0.5, Math.min(p.y, H - size * 0.52));
+          if (t < 0.45) sprite(img.bud, x, y + size * 0.25, size * 0.3 * clamp(t * 6), 0, 0.5, 0.95);
+          const open = pop(clamp((t - 0.3) / 0.7));
+          sprite(img[i % 2 ? 'flower-blue' : 'flower-terracotta'], x, y + size * 0.3, size * open, (i % 3 - 1) * 0.22, 0.5, 0.95);
+        });
+
+        // A closed bud rides the growing tip
+        const head = at(tip);
+        if (progress < 0.97) sprite(img.bud, head.x, head.y, small ? 8 : 15, head.a + 1.57, 0.5, 0.92);
+      };
+
+      // The painting blooms first as the vine sprouts upward out of its root
+      const paintArt = (p: number) => {
+        const t = easeOut(clamp(p / 0.22));
+        art.style.opacity = String(imageOpacity * t);
+        art.style.transformOrigin = '4.4% 97.1%';
+        art.style.transform = `scale(${0.78 + 0.22 * t})`;
+      };
+
+      const state = { p: motion.matches ? 1 : 0 };
+      const render = () => {
+        draw(state.p);
+        paintArt(state.p);
+      };
+
+      ctx = gsap.context(() => {
+        if (!motion.matches) {
+          gsap.to(state, {
+            p: 1,
+            ease: 'none',
+            onUpdate: render,
+            scrollTrigger: { trigger: footer, start: 'top 75%', end: 'bottom bottom', scrub: 0.6 },
+          });
+        }
+      }, footer);
+      canvas.style.opacity = String(imageOpacity);
+      render();
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(build);
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(footer);
+    observer.observe(art);
+    art.addEventListener('load', schedule);
+    motion.addEventListener('change', schedule);
+    desktopMedia.addEventListener('change', schedule);
+    loadSprites()
+      .then((loaded) => {
+        if (!alive) return;
+        sprites = loaded;
+        schedule();
+      })
+      .catch((err) => console.error(err));
+
+    return () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      art.removeEventListener('load', schedule);
+      motion.removeEventListener('change', schedule);
+      desktopMedia.removeEventListener('change', schedule);
+      ctx?.revert();
+      g.clearRect(0, 0, canvas.width, canvas.height);
+    };
+  }, [footerRef, imageRef, imageOpacity]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="hidden lg:block md:landscape:block absolute inset-0 w-full h-full pointer-events-none select-none z-[1]"
+    />
+  );
+}
