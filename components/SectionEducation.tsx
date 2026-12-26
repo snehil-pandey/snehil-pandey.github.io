@@ -5,7 +5,8 @@ import { EDUCATION_CONTENT } from '../src/data/portfolioContent';
 
 const SectionEducation: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const timelinePathRef = useRef<SVGPathElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const timelineLineWrapRef = useRef<HTMLDivElement>(null);
   useSectionReveal(sectionRef);
 
   useLayoutEffect(() => {
@@ -16,28 +17,31 @@ const SectionEducation: React.FC = () => {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      const path = timelinePathRef.current;
-      const dots = sectionRef.current?.querySelectorAll('.timeline-dot') || [];
+      const triggerEl = timelineRef.current;
+      const lineWrap = timelineLineWrapRef.current;
+      const dots = triggerEl?.querySelectorAll('.timeline-dot') || [];
+      if (!triggerEl || !lineWrap) return;
+
       const mm = gsap.matchMedia();
 
       const setupTimeline = (start: string, end: string) => {
-        if (path) {
-          gsap.set(path, {
-            strokeDasharray: 1,
-            strokeDashoffset: 1,
-          });
-          gsap.to(path, {
-            strokeDashoffset: 0,
+        // Clip-path reveals the strictly downward curvy SVG smoothly with zero
+        // non-scaling-stroke / pathLength browser bugs across desktop & mobile.
+        gsap.fromTo(
+          lineWrap,
+          { clipPath: 'inset(0% 0% 100% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
             ease: 'none',
             scrollTrigger: {
-              trigger: path,
+              trigger: triggerEl,
               start,
               end,
-              scrub: true,
+              scrub: 0.25,
               invalidateOnRefresh: true,
             },
-          });
-        }
+          }
+        );
 
         if (dots.length > 0) {
           gsap.fromTo(
@@ -47,12 +51,12 @@ const SectionEducation: React.FC = () => {
               scale: 1,
               opacity: 1,
               ease: 'power2.out',
-              stagger: 0.25,
+              stagger: 0.35,
               scrollTrigger: {
-                trigger: path || sectionRef.current,
+                trigger: triggerEl,
                 start,
                 end,
-                scrub: true,
+                scrub: 0.25,
                 invalidateOnRefresh: true,
               },
             }
@@ -61,7 +65,7 @@ const SectionEducation: React.FC = () => {
       };
 
       mm.add('(max-width: 767px)', () => {
-        setupTimeline('top 85%', 'bottom 55%');
+        setupTimeline('top 80%', 'bottom 55%');
       });
       mm.add('(min-width: 768px)', () => {
         setupTimeline('top 78%', 'bottom 68%');
@@ -96,20 +100,24 @@ const SectionEducation: React.FC = () => {
           </header>
 
           {/* Vertical Curved Timeline */}
-          <div className="relative z-10 pl-8 sm:pl-10 flex flex-col gap-6">
-            {/* Organic curved timeline path matching the original portfolio */}
-            <svg className="absolute left-0 top-3 bottom-3 w-7 sm:w-9 h-[calc(100%-24px)] text-light-outline pointer-events-none select-none" viewBox="0 0 36 420" preserveAspectRatio="none" fill="none" aria-hidden="true">
-              <path
-                ref={timelinePathRef}
-                pathLength={1}
-                d="M14 0 C22 52, 6 105, 14 156 C22 208, 6 262, 14 316 C20 356, 12 390, 14 420"
-                stroke="currentColor"
-                strokeWidth="1.35"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                opacity="0.7"
-              ></path>
-            </svg>
+          <div ref={timelineRef} className="relative z-10 pl-8 sm:pl-10 flex flex-col gap-6">
+            {/* Organic curved timeline path revealed top-to-bottom via clip-path */}
+            <div
+              ref={timelineLineWrapRef}
+              className="absolute left-0 top-3 bottom-3 w-7 sm:w-9 pointer-events-none select-none"
+              aria-hidden="true"
+            >
+              <svg className="w-full h-full text-light-outline" viewBox="0 0 36 420" preserveAspectRatio="none" fill="none">
+                <path
+                  d="M14 0 C22 52, 6 105, 14 156 C22 208, 6 262, 14 316 C20 356, 12 390, 14 420"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  opacity="0.7"
+                ></path>
+              </svg>
+            </div>
 
             {EDUCATION_CONTENT.items.map((item, idx) => (
               <article key={item.degree} className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-3 transition-all duration-state-change hover:-translate-y-0.5 hover:shadow-sm hover:border-light-primary/40">
