@@ -26,7 +26,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
         {/* Supplied mixed blue & terracotta watercolor wash along left margin */}
         <img src="/assets/washes/blue-terracotta-overlap.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax hidden md:block absolute -left-24 top-12 w-72 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
         {/* Supplied tall dusty-blue botanical branch along right margin */}
-        <img src="/assets/illustrations/footer-tall-leaf.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="hidden xl:block absolute -right-28 top-24 w-24 h-auto object-contain opacity-70 pointer-events-none select-none z-0" />
+        <img src="/assets/illustrations/footer-tall-leaf.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="hover-float-slow hidden xl:block absolute -right-28 top-24 w-24 h-auto object-contain opacity-70 pointer-events-none select-none z-0" />
 
         <header className="flex items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col gap-2.5">
@@ -47,7 +47,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
               duration={1.1}
               className="w-16 md:w-20 h-auto opacity-80 pointer-events-none select-none"
             />
-            <img src="/assets/illustrations/notebook-pencil.png" alt="" aria-hidden="true" data-parallax-y="-14" className="doodle-parallax w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
+            <img src="/assets/illustrations/notebook-pencil.png" alt="" aria-hidden="true" data-parallax-y="-14" className="hover-float doodle-parallax w-14 h-auto object-contain opacity-85 shrink-0 pointer-events-none select-none" />
           </div>
         </header>
 
@@ -77,7 +77,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
                     {art.description}
                   </p>
                   <span className="inline-flex items-center gap-1.5 pt-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface">
-                    <span>{art.actionLabel || (isExternal ? 'Read External' : 'Read Note')}</span>
+                    <span className="group-hover:underline underline-offset-4">{art.actionLabel || (isExternal ? 'Read External' : 'Read Note')}</span>
                     <span className="material-symbols-outlined text-body-sm transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">
                       {isExternal ? 'arrow_outward' : 'arrow_forward'}
                     </span>
