@@ -251,16 +251,16 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         const lotusW = Math.max(0, Math.min(small ? 110 : 230, (seat.y - (H - band) - 6) / 0.46));
         sprite(img.lotus, seat.x, seat.y + 4, lotusW * pop(clamp((tip - seat.s) / (L * 0.12))), 0, 0.5, 0.96);
 
-        // Blossoms: bud first, then open
-        [0.015, 0.2, 0.42, 0.7, 0.86].forEach((f, i) => {
+        // Blossoms: bud first, then open — including a bloom at the end tip; allowed to bleed slightly past edges behind content
+        [0.015, 0.2, 0.42, 0.7, 0.86, 0.985].forEach((f, i) => {
           const p = at(L * f);
           if (tip < p.s) return;
-          const t = clamp((tip - p.s) / (i ? 220 : 130));
-          const big = i ? 1.07 - i * 0.05 : 1.25;
+          const t = clamp((tip - p.s) / (i === 0 || i === 5 ? 110 : 200));
+          const big = i === 0 ? 1.25 : i === 5 ? 1.3 : 1.07 - i * 0.04;
           const inGutter = p.y < H - band;
-          const size = Math.min(small ? 46 : 130, inGutter ? gut * 1.1 : band * 0.52) * big;
-          const x = Math.min(p.x, W - size * 0.45);
-          const y = Math.max(size * 0.5, Math.min(p.y, H - size * 0.52));
+          const size = Math.min(small ? 60 : 170, inGutter ? gut * 1.45 : band * 0.85) * big;
+          const x = p.x;
+          const y = p.y;
           if (t < 0.45) sprite(img.bud, x, y + size * 0.25, size * 0.3 * clamp(t * 6), 0, 0.5, 0.95);
           const open = pop(clamp((t - 0.3) / 0.7));
           sprite(img[i % 2 ? 'flower-blue' : 'flower-terracotta'], x, y + size * 0.3, size * open, (i % 3 - 1) * 0.22, 0.5, 0.95);
