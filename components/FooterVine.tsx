@@ -164,7 +164,9 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
       };
 
       const draw = (progress: number) => {
-        const tip = progress * L;
+        // Stem finishes growing at progress = 0.88 so the tip flower can finish blooming cleanly with zero branch growing afterward
+        const stemProgress = clamp(progress / 0.88);
+        const tip = stemProgress * L;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, W, H);
         if (tip <= 1) return;
@@ -246,27 +248,31 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         const lotusW = Math.max(0, Math.min(small ? 110 : 230, (seat.y - (H - band) - 6) / 0.46));
         sprite(img.lotus, seat.x, seat.y + 4, lotusW * pop(clamp((tip - seat.s) / (L * 0.12))), 0, 0.5, 0.96);
 
-        // Blossoms: bud first, then open — including a bloom at the end tip; allowed to bleed slightly past edges behind content
-        [0.015, 0.2, 0.42, 0.7, 0.86, 0.945].forEach((f, i) => {
+        // Blossoms: bud first, then open — strictly after the stem reaches each position; tip flower blooms once the stem finishes
+        const tipFrac = 0.945;
+        const tipAnchor = at(L * tipFrac);
+        [0.015, 0.2, 0.42, 0.7, 0.86, tipFrac].forEach((f, i) => {
           const p = at(L * f);
           const isTip = i === 5;
-          if (!isTip && tip < p.s) return;
-          if (isTip && progress < 0.82) return;
-          // Tip flower gradually opens across 0.82 -> 0.96 so it always reaches full bloom cleanly
-          const t = isTip ? easeOut(clamp((progress - 0.82) / 0.14)) : clamp((tip - p.s) / (i === 0 ? 110 : 200));
+          if (tip < p.s) return;
+          // For tip flower, start blooming the exact moment the stem arrives (tip >= tipAnchor.s) and reach 100% at progress = 1.0
+          const tipStart = 0.88 * tipFrac;
+          const t = isTip
+            ? easeOut(clamp((progress - tipStart) / (1 - tipStart)))
+            : clamp((tip - p.s) / (i === 0 ? 110 : 180));
           const big = i === 0 ? 1.25 : isTip ? 1.3 : 1.07 - i * 0.04;
           const inGutter = p.y < H - band;
           const size = Math.min(small ? 60 : 170, inGutter ? gut * 1.45 : band * 0.85) * big;
           const x = p.x;
           const y = p.y;
           if (t < 0.45) sprite(img.bud, x, y, size * 0.3 * clamp(t * 6), 0, 0.5, 0.95);
-          const open = pop(clamp((t - (isTip ? 0.15 : 0.3)) / (isTip ? 0.85 : 0.7)));
+          const open = pop(clamp((t - (isTip ? 0.2 : 0.3)) / (isTip ? 0.8 : 0.7)));
           sprite(img[i % 2 ? 'flower-blue' : 'flower-terracotta'], x, y, size * open, (i % 3 - 1) * 0.22, 0.5, 0.96);
         });
 
-        // A closed bud rides the growing tip
+        // A closed bud rides the growing tip until it reaches the tip blossom anchor
         const head = at(tip);
-        if (progress < 0.82) sprite(img.bud, head.x, head.y, small ? 8 : 15, head.a + 1.57, 0.5, 0.92);
+        if (tip < tipAnchor.s) sprite(img.bud, head.x, head.y, small ? 8 : 15, head.a + 1.57, 0.5, 0.92);
       };
 
       const paintArt = (p: number) => {
