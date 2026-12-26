@@ -41,12 +41,6 @@ function sample(start: number[], curves: number[][]): Pt[] {
   return out;
 }
 
-/** Same line, walked from the other end. */
-function reverse(pts: Pt[]): Pt[] {
-  const total = pts[pts.length - 1].s;
-  return [...pts].reverse().map((p) => ({ x: p.x, y: p.y, s: total - p.s, a: p.a + Math.PI }));
-}
-
 function loadSprites(): Promise<Sprites> {
   return Promise.all(
     NAMES.map(
@@ -100,23 +94,19 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
       const gut = parseFloat(style.paddingRight);
       const band = parseFloat(style.paddingBottom);
       const small = W < 768;
-      // Stem base of the botanical painting: this is the vine's root
-      const rootX = art.offsetLeft + 0.044 * art.offsetWidth;
-      const rootY = art.offsetTop + 0.971 * art.offsetHeight;
       const gx = (k: number) => W - gut * k;
-      const floor = H - band * 0.3;
 
-      // Exact curve from footer-vine.zip (flipped horizontally + vertically on the canvas)
-      const traced = sample(
-        [rootX, rootY],
+      // Exact path & corner/direction from b028782: with scale(-1, -1) it starts top-left, sweeps across the top, and descends down the right gutter
+      const lg = parseFloat(style.paddingLeft);
+      const lx = (k: number) => lg * k;
+      const pts = sample(
+        [gx(0.25), H - 10],
         [
-          [W * 0.16, H - 8, W * 0.28, H - band * 0.62, W * 0.46, H - band * 0.3],
-          [W * 0.62, H - band * 0.02, gx(1.6), floor + 8, gx(0.75), H - band * 0.55],
-          [gx(0.75) + 0.34 * (gx(0.75) - gx(1.6)), H - band * 0.55 + 0.34 * (H - band * 0.55 - floor - 8), gx(0.85), H * 0.62, gx(0.5), H * 0.46],
-          [gx(0.12), H * 0.32, gx(0.85), H * 0.2, gx(0.52), H * 0.08],
+          [gx(0.8), H - band * 0.42, W * 0.72, H - band * 0.14, W * 0.5, H - band * 0.34],
+          [W * 0.28, H - band * 0.54, lx(1.1), H - band * 0.16, lx(0.55), H - band * 0.9],
+          [lx(0.22), H * 0.64, lx(0.9), H * 0.38, lx(0.45), H * 0.08],
         ],
       );
-      const pts = reverse(traced);
       const L = pts[pts.length - 1].s;
       const at = (s: number) => pts.find((p) => p.s >= s) ?? pts[pts.length - 1];
 
@@ -135,8 +125,13 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         const sin = Math.sin(angle);
         let max = want;
         if (p.y < H - band) {
-          if (cos < -0.05) max = Math.min(max, (p.x - (W - gut) + 4) / -cos);
-          if (cos > 0.05) max = Math.min(max, (W - p.x + 8) / cos);
+          if (p.x < W * 0.5) {
+            if (cos < -0.05) max = Math.min(max, (p.x + 8) / -cos);
+            if (cos > 0.05) max = Math.min(max, (lg - p.x + 4) / cos);
+          } else {
+            if (cos < -0.05) max = Math.min(max, (p.x - (W - gut) + 4) / -cos);
+            if (cos > 0.05) max = Math.min(max, (W - p.x + 8) / cos);
+          }
         } else if (sin < -0.05) {
           max = Math.min(max, (p.y - (H - band) + 24) / -sin);
         }
