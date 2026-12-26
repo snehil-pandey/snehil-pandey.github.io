@@ -41,6 +41,12 @@ function sample(start: number[], curves: number[][]): Pt[] {
   return out;
 }
 
+/** Same line, walked from the other end. */
+function reverse(pts: Pt[]): Pt[] {
+  const total = pts[pts.length - 1].s;
+  return [...pts].reverse().map((p) => ({ x: p.x, y: p.y, s: total - p.s, a: p.a + Math.PI }));
+}
+
 function loadSprites(): Promise<Sprites> {
   return Promise.all(
     NAMES.map(
@@ -94,19 +100,23 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
       const gut = parseFloat(style.paddingRight);
       const band = parseFloat(style.paddingBottom);
       const small = W < 768;
+      // Stem base of the botanical painting: this is the vine's root
+      const rootX = art.offsetLeft + 0.044 * art.offsetWidth;
+      const rootY = art.offsetTop + 0.971 * art.offsetHeight;
       const gx = (k: number) => W - gut * k;
+      const floor = H - band * 0.3;
 
-      // Grow from the bottom-right corner, sweep across the open bottom band, and climb up the left gutter toward the top-left
-      const lg = parseFloat(style.paddingLeft);
-      const lx = (k: number) => lg * k;
-      const pts = sample(
-        [gx(0.25), H - 10],
+      // Exact curve from footer-vine.zip (flipped horizontally + vertically on the canvas)
+      const traced = sample(
+        [rootX, rootY],
         [
-          [gx(0.8), H - band * 0.42, W * 0.72, H - band * 0.14, W * 0.5, H - band * 0.34],
-          [W * 0.28, H - band * 0.54, lx(1.1), H - band * 0.16, lx(0.55), H - band * 0.9],
-          [lx(0.22), H * 0.64, lx(0.9), H * 0.38, lx(0.45), H * 0.08],
+          [W * 0.16, H - 8, W * 0.28, H - band * 0.62, W * 0.46, H - band * 0.3],
+          [W * 0.62, H - band * 0.02, gx(1.6), floor + 8, gx(0.75), H - band * 0.55],
+          [gx(0.75) + 0.34 * (gx(0.75) - gx(1.6)), H - band * 0.55 + 0.34 * (H - band * 0.55 - floor - 8), gx(0.85), H * 0.62, gx(0.5), H * 0.46],
+          [gx(0.12), H * 0.32, gx(0.85), H * 0.2, gx(0.52), H * 0.08],
         ],
       );
+      const pts = reverse(traced);
       const L = pts[pts.length - 1].s;
       const at = (s: number) => pts.find((p) => p.s >= s) ?? pts[pts.length - 1];
 
@@ -125,13 +135,8 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         const sin = Math.sin(angle);
         let max = want;
         if (p.y < H - band) {
-          if (p.x < W * 0.5) {
-            if (cos < -0.05) max = Math.min(max, (p.x + 8) / -cos);
-            if (cos > 0.05) max = Math.min(max, (lg - p.x + 4) / cos);
-          } else {
-            if (cos < -0.05) max = Math.min(max, (p.x - (W - gut) + 4) / -cos);
-            if (cos > 0.05) max = Math.min(max, (W - p.x + 8) / cos);
-          }
+          if (cos < -0.05) max = Math.min(max, (p.x - (W - gut) + 4) / -cos);
+          if (cos > 0.05) max = Math.min(max, (W - p.x + 8) / cos);
         } else if (sin < -0.05) {
           max = Math.min(max, (p.y - (H - band) + 24) / -sin);
         }
@@ -247,14 +252,14 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         sprite(img.lotus, seat.x, seat.y + 4, lotusW * pop(clamp((tip - seat.s) / (L * 0.12))), 0, 0.5, 0.96);
 
         // Blossoms: bud first, then open
-        [0.14, 0.3, 0.58, 0.8, 0.96].forEach((f, i) => {
+        [0.015, 0.2, 0.42, 0.7, 0.86].forEach((f, i) => {
           const p = at(L * f);
           if (tip < p.s) return;
           const t = clamp((tip - p.s) / (i ? 220 : 130));
-          const big = i ? 1.07 - i * 0.05 : 1.15;
+          const big = i ? 1.07 - i * 0.05 : 1.25;
           const inGutter = p.y < H - band;
           const size = Math.min(small ? 46 : 130, inGutter ? gut * 1.1 : band * 0.52) * big;
-          const x = Math.max(size * 0.45, Math.min(p.x, W - size * 0.45));
+          const x = Math.min(p.x, W - size * 0.45);
           const y = Math.max(size * 0.5, Math.min(p.y, H - size * 0.52));
           if (t < 0.45) sprite(img.bud, x, y + size * 0.25, size * 0.3 * clamp(t * 6), 0, 0.5, 0.95);
           const open = pop(clamp((t - 0.3) / 0.7));
@@ -266,12 +271,11 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
         if (progress < 0.97) sprite(img.bud, head.x, head.y, small ? 8 : 15, head.a + 1.57, 0.5, 0.92);
       };
 
-      // The painting blooms smoothly as the vine scrolls in
       const paintArt = (p: number) => {
-        const t = easeOut(clamp((p - 0.15) / 0.55));
+        const t = easeOut(clamp((p - 0.8) / 0.2));
         art.style.opacity = String(imageOpacity * t);
         art.style.transformOrigin = '4.4% 97.1%';
-        art.style.transform = `scale(${0.82 + 0.18 * t})`;
+        art.style.transform = `scale(${0.75 + 0.25 * t})`;
       };
 
       const state = { p: motion.matches ? 1 : 0 };
@@ -282,18 +286,11 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
 
       ctx = gsap.context(() => {
         if (!motion.matches) {
-          // Drive vine growth smoothly with scroll through the footer
           gsap.to(state, {
             p: 1,
             ease: 'none',
             onUpdate: render,
-            scrollTrigger: {
-              trigger: footer,
-              start: 'top 85%',
-              end: 'bottom bottom',
-              scrub: 0.6,
-              invalidateOnRefresh: true,
-            },
+            scrollTrigger: { trigger: footer, start: 'top 75%', end: 'bottom bottom', scrub: 0.6 },
           });
         }
       }, footer);
