@@ -260,12 +260,12 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
           const t = isTip
             ? easeOut(clamp((progress - tipStart) / (1 - tipStart)))
             : clamp((tip - p.s) / (i === 0 ? 110 : 180));
-          const big = i === 0 ? 1.25 : isTip ? 1.3 : 1.07 - i * 0.04;
+          const big = i === 0 ? 1.25 : i === 1 ? 1.22 : isTip ? 1.3 : 1.07 - i * 0.04;
           const inGutter = p.y < H - band;
           const size = Math.min(small ? 60 : 170, inGutter ? gut * 1.45 : band * 0.85) * big;
           const x = p.x;
           const y = p.y;
-          if (t < 0.45) sprite(img.bud, x, y, size * 0.3 * clamp(t * 6), 0, 0.5, 0.95);
+          if (t < 0.45) sprite(img.bud, x, y, size * 0.44 * clamp(t * 6), 0, 0.5, 0.95);
           const open = pop(clamp((t - (isTip ? 0.2 : 0.3)) / (isTip ? 0.8 : 0.7)));
           sprite(img[i % 2 ? 'flower-blue' : 'flower-terracotta'], x, y, size * open, (i % 3 - 1) * 0.22, 0.5, 0.96);
         });
