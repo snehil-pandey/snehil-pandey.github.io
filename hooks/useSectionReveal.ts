@@ -56,9 +56,8 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       const mm = gsap.matchMedia();
 
-      const applyDepthParallax = (doodleScale: number, maxRot: number) => {
+      const applyWashReveal = () => {
         const settleAtRest = el.id === 'education';
-
         const parallaxWashes = el.querySelectorAll('.wash-parallax');
         parallaxWashes.forEach((wash) => {
           const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
@@ -80,7 +79,9 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
             }
           );
         });
+      };
 
+      const applyDoodleParallax = (doodleScale: number, maxRot: number) => {
         const doodleParallax = el.querySelectorAll('.doodle-parallax');
         doodleParallax.forEach((doodle, idx) => {
           const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
@@ -92,15 +93,15 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
           gsap.fromTo(
             doodle,
-            { y: settleAtRest ? Math.abs(range) : range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
+            { y: range, rotation: rotDelta ? `-=${rotDelta}` : undefined },
             {
-              y: settleAtRest ? 0 : -range,
-              rotation: settleAtRest ? (rotDelta ? `+=${rotDelta}` : undefined) : (rotDelta ? `+=${rotDelta * 2}` : undefined),
+              y: -range,
+              rotation: rotDelta ? `+=${rotDelta * 2}` : undefined,
               ease: 'none',
               scrollTrigger: {
                 trigger: triggerEl,
                 start: useParentTrigger ? 'top 92%' : 'top bottom',
-                end: settleAtRest ? 'bottom bottom' : (useParentTrigger ? 'bottom 8%' : 'bottom top'),
+                end: useParentTrigger ? 'bottom 8%' : 'bottom top',
                 scrub: 0.35,
                 invalidateOnRefresh: true,
               },
@@ -109,17 +110,22 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
         });
       };
 
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(1.0, 5.0);
-      });
+      applyWashReveal();
 
-      mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(0.65, 3.0);
-      });
+      // Parallax is intentionally limited to Hero and About only
+      if (el.id === 'about') {
+        mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+          applyDoodleParallax(1.0, 5.0);
+        });
 
-      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-        applyDepthParallax(0.35, 0);
-      });
+        mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+          applyDoodleParallax(0.65, 3.0);
+        });
+
+        mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+          applyDoodleParallax(0.35, 0);
+        });
+      }
 
       const items = el.querySelectorAll('article, .divide-y > div, .grid > div');
       if (items.length > 0) {

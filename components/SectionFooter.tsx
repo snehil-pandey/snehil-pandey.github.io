@@ -32,64 +32,25 @@ const SectionFooter: React.FC = () => {
           }
         );
 
-        const mm = gsap.matchMedia();
-
-        const applyFooterDepth = (doodleScale: number, maxRot: number) => {
-          const footerWashes = footerRef.current?.querySelectorAll('.wash-parallax') || [];
-          footerWashes.forEach((wash) => {
-            const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
-            gsap.fromTo(
-              wash,
-              { opacity: 0, scale: 0.94 },
-              {
-                opacity: targetOpacity,
-                scale: 1,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: footerRef.current,
-                  start: 'top 95%',
-                  end: 'bottom bottom',
-                  scrub: 0.4,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
-          });
-
-          const footerDoodles = footerRef.current?.querySelectorAll('.doodle-parallax') || [];
-          footerDoodles.forEach((doodle, idx) => {
-            const custom = parseFloat((doodle as HTMLElement).dataset.parallaxY || '');
-            const sign = Number.isFinite(custom) ? (custom >= 0 ? 1 : -1) : idx % 2 === 0 ? 1 : -1;
-            const startY = Math.abs(sign) * 72 * doodleScale;
-            const startRot = maxRot > 0 ? sign * maxRot : 0;
-            // Start slightly above rest and settle strictly at y: 0, rotation: 0 — never exceed below bottom
-            gsap.fromTo(
-              doodle,
-              { y: -startY, rotation: startRot ? `-=${startRot}` : undefined },
-              {
-                y: 0,
-                rotation: startRot ? `+=${startRot}` : undefined,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: footerRef.current,
-                  start: 'top 95%',
-                  end: 'bottom bottom',
-                  scrub: 0.35,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
-          });
-        };
-
-        mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(1.0, 4.5);
-        });
-        mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(0.65, 2.5);
-        });
-        mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-          applyFooterDepth(0.35, 0);
+        const footerWashes = footerRef.current?.querySelectorAll('.wash-parallax') || [];
+        footerWashes.forEach((wash) => {
+          const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.35;
+          gsap.fromTo(
+            wash,
+            { opacity: 0, scale: 0.94 },
+            {
+              opacity: targetOpacity,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: footerRef.current,
+                start: 'top 95%',
+                end: 'bottom bottom',
+                scrub: 0.4,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
         });
       }
     }, footerRef);
