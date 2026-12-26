@@ -34,19 +34,19 @@ const SectionFooter: React.FC = () => {
         );
 
         if (arcWrapRef.current) {
-          // Clip-path reveals the arc monotonically from top-right corner down to bottom edge,
-          // avoiding the Chromium pathLength + non-scaling-stroke bug.
+          // Reveal top-to-bottom as you scroll into the footer; end at `bottom bottom`
+          // so the arc completes 100% when reaching the bottom of the page.
           gsap.fromTo(
             arcWrapRef.current,
-            { clipPath: 'inset(0% 0% 100% 100%)' },
+            { clipPath: 'inset(0% 0% 100% 0%)' },
             {
               clipPath: 'inset(0% 0% 0% 0%)',
               ease: 'none',
               scrollTrigger: {
                 trigger: footerRef.current,
-                start: 'top 92%',
-                end: 'bottom 88%',
-                scrub: 0.6,
+                start: 'top 95%',
+                end: 'bottom bottom',
+                scrub: 0.4,
                 invalidateOnRefresh: true,
               },
             }
