@@ -2,6 +2,8 @@
 // Uses ONE offscreen WebGL context for the entire portfolio so we never hit
 // the browser's concurrent WebGL context limit (~8–16), then blits each frame
 // onto lightweight 2D canvases that stop animating once their bloom completes.
+// Handles webglcontextlost / webglcontextrestored cleanly and falls back to
+// static <img> artwork when WebGL is missing or lost.
 
 const VERT = `
 attribute vec2 a;
@@ -64,6 +66,8 @@ void main() {
 }
 `;
 
+export type WatercolorContextEvent = 'lost' | 'restored';
+
 interface EngineState {
   canvas: HTMLCanvasElement;
   gl: WebGLRenderingContext;
@@ -74,23 +78,24 @@ interface EngineState {
   uSpread: WebGLUniformLocation | null;
   uEdgeSign: WebGLUniformLocation | null;
   textures: Map<string, WebGLTexture>;
+  contextLost: boolean;
 }
 
 let engine: EngineState | null | undefined;
+let listenersBound = false;
+const contextListeners = new Set<(event: WatercolorContextEvent) => void>();
 
-function getEngine(): EngineState | null {
-  if (engine !== undefined) return engine;
-  if (typeof document === 'undefined') {
-    engine = null;
-    return null;
-  }
-  const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
-  if (!gl) {
-    engine = null;
-    return null;
-  }
+function notifyContext(event: WatercolorContextEvent): void {
+  contextListeners.forEach((cb) => {
+    try {
+      cb(event);
+    } catch {
+      // keep notifying other listeners
+    }
+  });
+}
 
+function initGLResources(gl: WebGLRenderingContext): Omit<EngineState, 'canvas' | 'gl' | 'contextLost'> | null {
   const compile = (type: number, source: string) => {
     const sh = gl.createShader(type);
     if (!sh) return null;
@@ -106,22 +111,15 @@ function getEngine(): EngineState | null {
 
   const vs = compile(gl.VERTEX_SHADER, VERT);
   const fs = compile(gl.FRAGMENT_SHADER, FRAG);
-  if (!vs || !fs) {
-    engine = null;
-    return null;
-  }
+  if (!vs || !fs) return null;
 
   const prog = gl.createProgram();
-  if (!prog) {
-    engine = null;
-    return null;
-  }
+  if (!prog) return null;
   gl.attachShader(prog, vs);
   gl.attachShader(prog, fs);
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     console.error(gl.getProgramInfoLog(prog));
-    engine = null;
     return null;
   }
 
@@ -133,9 +131,7 @@ function getEngine(): EngineState | null {
   gl.enableVertexAttribArray(aLoc);
   gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
 
-  engine = {
-    canvas,
-    gl,
+  return {
     prog,
     uTex: gl.getUniformLocation(prog, 'uTex'),
     uT: gl.getUniformLocation(prog, 'uT'),
@@ -144,6 +140,76 @@ function getEngine(): EngineState | null {
     uEdgeSign: gl.getUniformLocation(prog, 'uEdgeSign'),
     textures: new Map(),
   };
+}
+
+function getEngine(): EngineState | null {
+  if (engine !== undefined) return engine;
+  if (typeof document === 'undefined') {
+    engine = null;
+    return null;
+  }
+  const canvas = document.createElement('canvas');
+  let gl: WebGLRenderingContext | null = null;
+  try {
+    gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+  } catch {
+    gl = null;
+  }
+  if (!gl) {
+    engine = null;
+    return null;
+  }
+
+  const res = initGLResources(gl);
+  if (!res) {
+    engine = null;
+    return null;
+  }
+
+  engine = {
+    canvas,
+    gl,
+    ...res,
+    contextLost: false,
+  };
+
+  if (!listenersBound) {
+    listenersBound = true;
+    canvas.addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        if (!engine) return;
+        engine.contextLost = true;
+        engine.textures.clear();
+        notifyContext('lost');
+      },
+      false,
+    );
+    canvas.addEventListener(
+      'webglcontextrestored',
+      () => {
+        if (!engine) return;
+        const rebuilt = initGLResources(engine.gl);
+        if (!rebuilt) {
+          engine.contextLost = true;
+          notifyContext('lost');
+          return;
+        }
+        engine.prog = rebuilt.prog;
+        engine.uTex = rebuilt.uTex;
+        engine.uT = rebuilt.uT;
+        engine.uSeed = rebuilt.uSeed;
+        engine.uSpread = rebuilt.uSpread;
+        engine.uEdgeSign = rebuilt.uEdgeSign;
+        engine.textures = rebuilt.textures;
+        engine.contextLost = false;
+        notifyContext('restored');
+      },
+      false,
+    );
+  }
+
   return engine;
 }
 
@@ -166,7 +232,20 @@ function getTexture(eng: EngineState, src: string, img: HTMLImageElement): WebGL
 }
 
 export function isWatercolorSupported(): boolean {
-  return getEngine() !== null;
+  const eng = getEngine();
+  return eng !== null && !eng.contextLost && !eng.gl.isContextLost();
+}
+
+export function isWatercolorContextLost(): boolean {
+  if (!engine) return false;
+  return engine.contextLost || engine.gl.isContextLost();
+}
+
+export function subscribeWatercolorContext(cb: (event: WatercolorContextEvent) => void): () => void {
+  contextListeners.add(cb);
+  return () => {
+    contextListeners.delete(cb);
+  };
 }
 
 export function renderWatercolorFrame(
@@ -181,7 +260,7 @@ export function renderWatercolorFrame(
   edgeSign: number = -1.0,
 ): boolean {
   const eng = getEngine();
-  if (!eng || targetW <= 0 || targetH <= 0) return false;
+  if (!eng || eng.contextLost || eng.gl.isContextLost() || targetW <= 0 || targetH <= 0) return false;
 
   const tex = getTexture(eng, src, img);
   if (!tex) return false;
@@ -211,4 +290,38 @@ export function renderWatercolorFrame(
   targetCtx.clearRect(0, 0, targetW, targetH);
   targetCtx.drawImage(canvas, 0, 0, targetW, targetH, 0, 0, targetW, targetH);
   return true;
+}
+
+// Lightweight inspection / deterministic test hook for WebGL context loss & restore
+if (typeof window !== 'undefined') {
+  let loseExt: WEBGL_lose_context | null = null;
+  (window as unknown as Record<string, unknown>).__watercolorEngine = {
+    getStatus: () => ({
+      initialized: engine !== undefined,
+      hasEngine: !!engine,
+      contextLost: engine ? engine.contextLost || engine.gl.isContextLost() : false,
+      textureCount: engine ? engine.textures.size : 0,
+      supported: isWatercolorSupported(),
+    }),
+    loseContext: () => {
+      const eng = getEngine();
+      if (!eng) return false;
+      if (!loseExt) loseExt = eng.gl.getExtension('WEBGL_lose_context');
+      if (loseExt) {
+        loseExt.loseContext();
+        return true;
+      }
+      eng.canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+      return true;
+    },
+    restoreContext: () => {
+      if (!engine) return false;
+      if (loseExt) {
+        loseExt.restoreContext();
+        return true;
+      }
+      engine.canvas.dispatchEvent(new Event('webglcontextrestored'));
+      return true;
+    },
+  };
 }

@@ -1,5 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { isWatercolorSupported, renderWatercolorFrame } from '../src/utils/watercolorEngine';
+import {
+  isWatercolorSupported,
+  renderWatercolorFrame,
+  subscribeWatercolorContext,
+} from '../src/utils/watercolorEngine';
+import {
+  getWashDimensions,
+  getWashFrameGapSec,
+  recordWashFrame,
+  subscribeWashQuality,
+} from '../src/utils/washQuality';
 import { registerWash, setWashState, unregisterWash } from '../src/utils/washCoordinator';
 import { isPageVisible, subscribeVisibility } from '../src/utils/visibility';
 import { useTheme } from '../src/hooks/useTheme';
@@ -41,9 +51,27 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [fallback, setFallback] = useState(false);
+  const [contextEpoch, setContextEpoch] = useState(0);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   const completedRef = useRef(false);
+  // Track the highest settled canvas resolution so finished washes never step down
+  // on a later quality drop, theme switch, or resize.
+  const settledSizeRef = useRef<{ w: number; h: number } | null>(null);
+
+  // Listen for WebGL context loss / restore across the single shared context.
+  // On loss -> show static <img> fallback immediately (no blank wash).
+  // On restore -> bump epoch so canvas re-mounts and redraws without replaying completed blooms.
+  useEffect(() => {
+    return subscribeWatercolorContext((event) => {
+      if (event === 'lost') {
+        setFallback(true);
+      } else {
+        setFallback(false);
+        setContextEpoch((n) => n + 1);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -79,11 +107,13 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
     let img: HTMLImageElement | null = null;
     let io: IntersectionObserver | null = null;
     let unsubVis: (() => void) | null = null;
+    let unsubQuality: (() => void) | null = null;
     let docVisible = isPageVisible();
     let inView = immediate;
     let activeStart = 0;
     let accumulatedMs = 0;
     let lastDraw = -1;
+    let lastTickNow = 0;
     let washId: string | null = null;
 
     const shouldRun = () => docVisible && (immediate || inView);
@@ -93,24 +123,28 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
         accumulatedMs += performance.now() - activeStart;
         activeStart = 0;
       }
+      lastTickNow = 0;
       if (raf) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
     };
 
-    const renderAt = (elapsed: number) => {
+    const renderAt = (elapsed: number, preserveSettledFloor = false) => {
       if (!img || !img.naturalWidth || !alive) return;
-      // Adaptive cap for fast blitting while preserving soft watercolor edges
-      const maxDim = window.innerWidth < 768 ? 320 : 420;
-      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      let { w, h } = getWashDimensions(img.naturalWidth, img.naturalHeight, window.innerWidth);
+      if (preserveSettledFloor && settledSizeRef.current) {
+        w = Math.min(img.naturalWidth, Math.max(w, settledSizeRef.current.w));
+        h = Math.min(img.naturalHeight, Math.max(h, settledSizeRef.current.h));
+      }
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
       const ok = renderWatercolorFrame(ctx2d, w, h, src, img, elapsed, seed, spread, edgeSign);
+      if (ok && elapsed >= duration) {
+        settledSizeRef.current = { w, h };
+      }
       if (!ok) {
         setFallback(true);
         if (!completedRef.current) {
@@ -123,22 +157,37 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       }
     };
 
-    // If this wash already finished blooming once (e.g. theme changed or scrolled back),
-    // swap the texture immediately in its settled state — NEVER replay the entrance bloom!
+    // If this wash already finished blooming once (e.g. theme changed, context restored, or scrolled back),
+    // redraw immediately in its settled state at the current level or higher — NEVER replay the bloom
+    // and NEVER downgrade below its settled resolution.
     if (completedRef.current) {
       const image = new Image();
       image.decoding = 'async';
       image.onload = () => {
         if (!alive) return;
         img = image;
-        renderAt(duration);
+        renderAt(duration, true);
       };
       image.onerror = () => {
         if (alive) setFallback(true);
       };
       image.src = src;
+
+      let resizeTimer: number | null = null;
+      const onResize = () => {
+        if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          resizeTimer = null;
+          if (!alive || !img) return;
+          renderAt(duration, true);
+        }, 150);
+      };
+      window.addEventListener('resize', onResize, { passive: true });
+
       return () => {
         alive = false;
+        if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+        window.removeEventListener('resize', onResize);
       };
     }
 
@@ -154,16 +203,20 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       onCompleteRef.current?.();
     };
 
-    const minFrameGap = 1 / 30;
     const totalTime = delay + duration;
 
     const tick = (now: number) => {
       raf = 0;
       if (!alive || !shouldRun() || completedRef.current) return;
       if (activeStart === 0) activeStart = now;
+      if (lastTickNow > 0) {
+        recordWashFrame(now - lastTickNow, now);
+      }
+      lastTickNow = now;
       const t = (accumulatedMs + (now - activeStart)) / 1000;
       const elapsed = t - delay;
-      if (elapsed >= 0 && (lastDraw < 0 || t - lastDraw >= minFrameGap)) {
+      const minFrameGap = getWashFrameGapSec();
+      if (elapsed >= 0 && (lastDraw < 0 || minFrameGap === 0 || t - lastDraw >= minFrameGap)) {
         lastDraw = t;
         renderAt(elapsed);
       }
@@ -183,9 +236,21 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       }
       if (shouldRun() && !raf) {
         activeStart = 0;
+        lastTickNow = 0;
         raf = requestAnimationFrame(tick);
       }
     };
+
+    // Quality changes apply ONLY to washes that are still animating or not yet started.
+    // Finished washes keep their settled resolution until a theme switch or resize.
+    unsubQuality = subscribeWashQuality(() => {
+      if (!alive || !img || completedRef.current) return;
+      lastDraw = -1;
+      const currentT = (accumulatedMs + (activeStart > 0 ? performance.now() - activeStart : 0)) / 1000;
+      if (currentT >= delay) {
+        renderAt(Math.min(duration, currentT - delay));
+      }
+    });
 
     unsubVis = subscribeVisibility((vis) => {
       if (!alive || completedRef.current) return;
@@ -194,6 +259,7 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
         stopLoop();
       } else if (started && shouldRun() && !raf) {
         activeStart = 0;
+        lastTickNow = 0;
         raf = requestAnimationFrame(tick);
       }
     });
@@ -254,9 +320,10 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       stopLoop();
       io?.disconnect();
       unsubVis?.();
+      unsubQuality?.();
       if (washId !== null) unregisterWash(washId);
     };
-  }, [src, delay, duration, seed, spread, immediate, active, edgeSign]);
+  }, [src, delay, duration, seed, spread, immediate, active, edgeSign, contextEpoch]);
 
   if (fallback) {
     return (
