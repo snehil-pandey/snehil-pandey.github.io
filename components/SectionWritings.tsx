@@ -67,7 +67,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
                     alt={art.name}
                     loading="lazy"
                     decoding="async"
-                    className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="writing-cover w-full aspect-[4/3] object-cover transition-all duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="sm:col-span-8 flex flex-col gap-2">

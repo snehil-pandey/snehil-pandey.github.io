@@ -253,6 +253,13 @@
 [data-theme="dark"] .portrait {
   filter: none;
 }
+/* Controlled dark-mode toning for cream-paper writing cover thumbnails (light mode untouched) */
+[data-theme="dark"] .writing-cover {
+  filter: brightness(0.76) contrast(0.95) saturate(0.92);
+}
+[data-theme="dark"] .group:hover .writing-cover {
+  filter: brightness(0.88) contrast(0.98) saturate(0.96);
+}
 [data-theme="dark"] .hero-ink-svg g path:not([fill="#f8f1e3"]):not([fill="#c9c5bd"]):not([fill="#8f969f"]),
 [data-theme="dark"] .hero-ink-svg .hero-arrow-head {
   fill: #BDB1A2;

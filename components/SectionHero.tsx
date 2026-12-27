@@ -12,6 +12,24 @@ interface SectionHeroProps {
   onHeroAnimationComplete?: () => void;
 }
 
+const HAMBURGER_MQ = '(max-width: 1023px) and (orientation: portrait), (max-width: 767px)';
+const DESKTOP_MQ = '(min-width: 1024px), (min-width: 768px) and (orientation: landscape)';
+
+/** Compute vertical starting offset on hamburger layouts so portrait starts centered lower in its container and glides upward to y: 0. */
+function computeHamburgerPortraitOffsetY(sectionEl: HTMLElement, portraitEl: HTMLElement): number {
+  gsap.set(portraitEl, { x: 0, y: 0 });
+  const sectionRect = sectionEl.getBoundingClientRect();
+  const portraitRect = portraitEl.getBoundingClientRect();
+  const viewportH = window.innerHeight || sectionRect.height;
+  const visibleSectionH = Math.min(sectionRect.height, viewportH);
+  const desiredCenterY = sectionRect.top + visibleSectionH * 0.54;
+  const restingCenterY = portraitRect.top + portraitRect.height / 2;
+  const rawOffsetY = desiredCenterY - restingCenterY;
+  // Always start visually lower than resting (never overlap text above) while staying within the visible viewport
+  const maxSafeOffsetY = Math.max(24, Math.min(140, viewportH - portraitRect.bottom + 8));
+  return Math.round(Math.min(maxSafeOffsetY, Math.max(40, rawOffsetY)));
+}
+
 const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHeroAnimationComplete }) => {
   const { theme, isDark } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
@@ -21,6 +39,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
   const arrowRef = useRef<HTMLDivElement>(null);
   const [portraitWashesDone, setPortraitWashesDone] = useState(false);
   const [heroChoreoDone, setHeroChoreoDone] = useState(false);
+  const heroChoreoDoneRef = useRef(false);
   const finishedPortraitWashesRef = useRef(0);
 
   const handlePortraitWashComplete = useCallback(() => {
@@ -30,23 +49,33 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
     }
   }, []);
 
-  // Pre-position hero portrait centered on desktop BEFORE Stage 1 washes paint so it never teleports
+  // Pre-position hero portrait BEFORE Stage 1 washes paint so it never teleports
   useLayoutEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
-    if (typeof window === 'undefined' || window.innerWidth < 768) return;
-    if (!portraitRef.current || !sectionRef.current || !textRef.current) return;
+    if (typeof window === 'undefined' || !portraitRef.current || !sectionRef.current || !textRef.current) return;
 
-    gsap.set(portraitRef.current, { x: 0 });
+    const isHamburger = window.matchMedia(HAMBURGER_MQ).matches;
+
+    if (isHamburger) {
+      // Hamburger layout: portrait ABOVE text. Start portrait vertically centered in the hero and glide upward to y: 0.
+      const offsetY = computeHamburgerPortraitOffsetY(sectionRef.current, portraitRef.current);
+      gsap.set(portraitRef.current, { opacity: 1, x: 0, y: offsetY, scale: 0.97 });
+      gsap.set(textRef.current, { opacity: 0, y: 16 });
+      return;
+    }
+
+    // Desktop / non-hamburger layout: preserve exact approved horizontal centering before Stage 1 washes
+    gsap.set(portraitRef.current, { x: 0, y: 0 });
     const portraitRect = portraitRef.current.getBoundingClientRect();
     const sectionRect = sectionRef.current.getBoundingClientRect();
     const centerOffset =
       sectionRect.left + sectionRect.width / 2 - (portraitRect.left + portraitRect.width / 2);
 
-    gsap.set(portraitRef.current, { opacity: 1, x: centerOffset, scale: 0.97 });
+    gsap.set(portraitRef.current, { opacity: 1, x: centerOffset, y: 0, scale: 0.97 });
     gsap.set(textRef.current, { opacity: 0, x: 20 });
     const buildLines = sectionRef.current.querySelectorAll('.hero-build-line-1, .hero-build-line-2, .hero-build-line-3');
     if (buildLines.length > 0) {
@@ -91,12 +120,14 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReduced) {
+      heroChoreoDoneRef.current = true;
       setHeroChoreoDone(true);
       onHeroAnimationComplete?.();
       return;
     }
 
     const introDelay = 0.25;
+    let mm: gsap.MatchMedia | undefined;
 
     const ctx = gsap.context(() => {
       if (contentRef.current && sectionRef.current) {
@@ -136,8 +167,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         }
       }
 
-      const mm = gsap.matchMedia();
-      const washes = sectionRef.current?.querySelectorAll('.hero-wash');
+      mm = gsap.matchMedia();
       const starEl = sectionRef.current?.querySelector('.hero-star');
       const planeEl = sectionRef.current?.querySelector('.hero-plane');
       const staggerEls = textRef.current?.querySelectorAll('.hero-stagger');
@@ -153,50 +183,89 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       const planeFlightPath = sectionRef.current?.querySelector('.hero-plane-flight-path') as SVGPathElement | null;
       const planeBodyEl = sectionRef.current?.querySelector('.hero-plane-body');
 
-      // Hero washes now bloom via WebGL WatercolorWash shader; leave opacity untouched here
+      // Shared helper to settle all hero elements immediately (used on breakpoint resize after intro completes)
+      const settleHeroImmediate = () => {
+        if (portraitRef.current) {
+          gsap.set(portraitRef.current, { opacity: 1, x: 0, y: 0, scale: 1, clearProps: 'transform' });
+        }
+        if (textRef.current) {
+          gsap.set(textRef.current, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
+        }
+        if (staggerEls && staggerEls.length > 0) {
+          gsap.set(staggerEls, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
+        }
+        if (buildLine1) gsap.set(buildLine1, { clipPath: 'inset(0% 0% 70% 0%)', opacity: 1 });
+        if (buildLine2) gsap.set(buildLine2, { clipPath: 'inset(30% 0% 42% 0%)', opacity: 1 });
+        if (buildLine3) gsap.set(buildLine3, { clipPath: 'inset(58% 0% 0% 0%)', opacity: 1 });
+        if (swooshMaskPath && swooshMaskLen > 0) gsap.set(swooshMaskPath, { strokeDashoffset: 0 });
+        const arrowMaskPath = arrowRef.current?.querySelector('.hero-arrow-mask-path') as SVGPathElement | null;
+        if (arrowMaskPath) gsap.set(arrowMaskPath, { strokeDashoffset: 0 });
+        const arrowHeads = arrowRef.current?.querySelectorAll('.hero-arrow-head');
+        if (arrowHeads && arrowHeads.length > 0) gsap.set(arrowHeads, { opacity: 0.92 });
+        if (starEl) gsap.set(starEl, { opacity: 0.9, scale: 1, rotation: 0 });
+        if (planeBodyEl) gsap.set(planeBodyEl, { opacity: 1 });
+        if (planeDashes && planeDashes.length > 0) gsap.set(planeDashes, { opacity: 1 });
+      };
 
-      if (swooshMaskPath && swooshMaskLen > 0) {
-        // Negative dashoffset draws the swoosh from bottom-right up to top
-        gsap.set(swooshMaskPath, { strokeDasharray: swooshMaskLen, strokeDashoffset: -swooshMaskLen });
-      }
-      if (buildLine1) {
-        gsap.set(buildLine1, { clipPath: 'inset(0% 100% 70% 0%)', opacity: 1 });
-      }
-      if (buildLine2) {
-        gsap.set(buildLine2, { clipPath: 'inset(30% 100% 42% 0%)', opacity: 1 });
-      }
-      if (buildLine3) {
-        gsap.set(buildLine3, { clipPath: 'inset(58% 100% 0% 0%)', opacity: 1 });
-      }
-      if (planeDashes && planeDashes.length > 0) {
-        gsap.set(planeDashes, { opacity: 0 });
-      }
-      if (planeBodyEl) {
-        gsap.set(planeBodyEl, { opacity: 0 });
-      }
+      // Hamburger viewports: Mobile (<768px) & Tablet Portrait (<=1023px portrait)
+      mm.add(HAMBURGER_MQ, () => {
+        if (!textRef.current || !portraitRef.current || !sectionRef.current) return;
 
-      mm.add('(max-width: 767px)', () => {
-        if (!textRef.current || !portraitRef.current) return;
-        gsap.set(portraitRef.current, { opacity: 1, x: 0, scale: 0.98 });
-        gsap.set(textRef.current, { opacity: 1, y: 0 });
+        // If resizing from desktop after choreography completed, settle immediately without replaying
+        if (heroChoreoDoneRef.current) {
+          settleHeroImmediate();
+          return;
+        }
+
+        const startOffsetY = computeHamburgerPortraitOffsetY(sectionRef.current, portraitRef.current);
+
+        // Ensure portrait starts vertically centered and text waits cleanly below
+        gsap.set(textRef.current, { opacity: 0, y: 16, x: 0 });
         if (staggerEls && staggerEls.length > 0) {
           gsap.set(staggerEls, { opacity: 1, y: 10 });
         }
+        gsap.set(portraitRef.current, { opacity: 1, x: 0, y: startOffsetY, scale: 0.97 });
 
         const tl = gsap.timeline({
           delay: introDelay,
           onComplete: () => {
+            heroChoreoDoneRef.current = true;
             setHeroChoreoDone(true);
             onHeroAnimationComplete?.();
           },
         });
 
+        // 1. Portrait completes initial centered appearance
         tl.to(portraitRef.current, {
           scale: 1,
-          duration: 0.5,
-          ease: 'power3.out',
-          clearProps: 'transform',
+          duration: 0.45,
+          ease: 'power2.out',
         });
+
+        // 2. Portrait smoothly moves upward into its resting position above the text
+        tl.to(
+          portraitRef.current,
+          {
+            y: 0,
+            duration: 0.9,
+            ease: 'power3.inOut',
+            clearProps: 'transform',
+          },
+          '+=0.1'
+        );
+
+        // 3. Text & primary CTA enter cleanly below the settled portrait
+        tl.to(
+          textRef.current,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.55,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+          '-=0.45'
+        );
 
         if (staggerEls && staggerEls.length > 0) {
           tl.to(
@@ -204,25 +273,56 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
             {
               y: 0,
               duration: 0.45,
-              stagger: 0.05,
+              stagger: 0.06,
               ease: 'power3.out',
               clearProps: 'transform',
             },
-            '-=0.35'
+            '-=0.4'
           );
         }
+
+        return () => {
+          tl.kill();
+        };
       });
 
-      mm.add('(min-width: 768px)', () => {
+      // Desktop / Non-hamburger viewports: >=1024px or >=768px landscape
+      mm.add(DESKTOP_MQ, () => {
         if (!portraitRef.current || !sectionRef.current || !textRef.current) return;
-        gsap.set(portraitRef.current, { x: 0 });
+
+        // If resizing from hamburger after choreography completed, settle immediately without replaying
+        if (heroChoreoDoneRef.current) {
+          settleHeroImmediate();
+          return;
+        }
+
+        if (swooshMaskPath && swooshMaskLen > 0) {
+          gsap.set(swooshMaskPath, { strokeDasharray: swooshMaskLen, strokeDashoffset: -swooshMaskLen });
+        }
+        if (buildLine1) {
+          gsap.set(buildLine1, { clipPath: 'inset(0% 100% 70% 0%)', opacity: 1 });
+        }
+        if (buildLine2) {
+          gsap.set(buildLine2, { clipPath: 'inset(30% 100% 42% 0%)', opacity: 1 });
+        }
+        if (buildLine3) {
+          gsap.set(buildLine3, { clipPath: 'inset(58% 100% 0% 0%)', opacity: 1 });
+        }
+        if (planeDashes && planeDashes.length > 0) {
+          gsap.set(planeDashes, { opacity: 0 });
+        }
+        if (planeBodyEl) {
+          gsap.set(planeBodyEl, { opacity: 0 });
+        }
+
+        gsap.set(portraitRef.current, { x: 0, y: 0 });
         const portraitRect = portraitRef.current.getBoundingClientRect();
         const sectionRect = sectionRef.current.getBoundingClientRect();
         const centerOffset =
           sectionRect.left + sectionRect.width / 2 - (portraitRect.left + portraitRect.width / 2);
 
-        gsap.set(textRef.current, { opacity: 0, x: 20 });
-        gsap.set(portraitRef.current, { opacity: 1, x: centerOffset, scale: 0.97 });
+        gsap.set(textRef.current, { opacity: 0, x: 20, y: 0 });
+        gsap.set(portraitRef.current, { opacity: 1, x: centerOffset, y: 0, scale: 0.97 });
         if (staggerEls && staggerEls.length > 0) {
           gsap.set(staggerEls, { opacity: 1, y: 8 });
         }
@@ -250,6 +350,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         const tl = gsap.timeline({
           delay: introDelay,
           onComplete: () => {
+            heroChoreoDoneRef.current = true;
             setHeroChoreoDone(true);
             onHeroAnimationComplete?.();
           },
@@ -392,14 +493,21 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
             );
           }
         }
+
+        return () => {
+          tl.kill();
+        };
       });
     }, sectionRef);
 
-    return () => ctx.revert();
+    return () => {
+      mm?.revert();
+      ctx.revert();
+    };
   }, [startAnimation, portraitWashesDone, onHeroAnimationComplete]);
 
   return (
-<section id="hero" ref={sectionRef} className="min-h-screen w-full overflow-hidden relative flex flex-col items-center justify-center pt-16 pb-8 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+<section id="hero" ref={sectionRef} className="min-h-screen min-h-[100dvh] w-full overflow-hidden relative flex flex-col items-center justify-start lg:justify-center md:landscape:justify-center pt-[calc(clamp(4.25rem,11vw,6.25rem)+env(safe-area-inset-top,0px))] [@media(max-height:700px)]:pt-[calc(4rem+env(safe-area-inset-top,0px))] pb-[calc(clamp(1.25rem,5vw,3.5rem)+env(safe-area-inset-bottom,0px))] pl-[max(clamp(1.25rem,5vw,3rem),env(safe-area-inset-left,0px))] pr-[max(clamp(1.25rem,5vw,3rem),env(safe-area-inset-right,0px))] lg:pt-16 lg:pb-8 lg:px-16 xl:px-20 md:landscape:pt-16 md:landscape:pb-8 md:landscape:px-12">
         {/* Stage 4: Very light blue watercolor wash on the right edge blooms LAST, after all hero animations finish */}
         <WatercolorWash
           src={getThemeAsset('heroLightBlueWash', theme)}
@@ -420,18 +528,18 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
           />
         )}
 
-        <div ref={contentRef} className="max-w-5xl mx-auto w-full relative z-10">
-          <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-14 lg:gap-16">
-            {/* Portrait with Organic Watercolor Pigment Wash (Left Half, Centered) */}
-            <div ref={portraitRef} className="flex items-center justify-center md:justify-end relative md:h-[430px] z-20 shrink-0">
+        <div ref={contentRef} className="max-w-5xl mx-auto w-full relative z-10 my-auto">
+          <div className="flex flex-col lg:flex-row md:landscape:flex-row items-center justify-center gap-[clamp(1.25rem,3.5vw,2.75rem)] [@media(max-height:700px)]:gap-4 lg:gap-16 md:landscape:gap-14">
+            {/* Portrait with Organic Watercolor Pigment Wash (Above text on hamburger devices, Left Half on desktop) */}
+            <div ref={portraitRef} className="flex items-center justify-center lg:justify-end md:landscape:justify-end relative lg:h-[430px] md:landscape:h-[430px] z-20 shrink-0 w-full lg:w-auto md:landscape:w-auto">
               <div className="relative flex items-center justify-center">
-                {/* Stage 1: Portrait washes bloom first before Build note traces and portrait slides left */}
-                <WatercolorWash src={getThemeAsset('warmBeigeWash', theme)} immediate active={startAnimation} delay={0.2} duration={2.0} seed={3} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash hero-wash-drift-a absolute -inset-12 w-[420px] h-auto object-contain opacity-75 pointer-events-none select-none mix-blend-multiply" />
-                <WatercolorWash src={getThemeAsset('fadedTerracottaWash', theme)} immediate active={startAnimation} delay={0.0} duration={2.0} seed={11} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash hero-wash-drift-b absolute -right-10 bottom-2 w-72 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply" />
-                <WatercolorWash src={getThemeAsset('mutedOliveWash', theme)} immediate active={startAnimation} delay={0.4} duration={2.0} seed={37} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash absolute -left-10 bottom-6 w-52 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply" />
+                {/* Stage 1: Portrait washes bloom first before Build note traces and portrait settles */}
+                <WatercolorWash src={getThemeAsset('warmBeigeWash', theme)} immediate active={startAnimation} delay={0.2} duration={2.0} seed={3} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash hero-wash-drift-a absolute -inset-8 lg:-inset-12 md:landscape:-inset-12 w-[320px] sm:w-[390px] lg:w-[420px] md:landscape:w-[420px] h-auto object-contain opacity-75 pointer-events-none select-none mix-blend-multiply" />
+                <WatercolorWash src={getThemeAsset('fadedTerracottaWash', theme)} immediate active={startAnimation} delay={0.0} duration={2.0} seed={11} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash hero-wash-drift-b absolute -right-6 lg:-right-10 md:landscape:-right-10 bottom-2 w-56 sm:w-64 lg:w-72 md:landscape:w-72 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply" />
+                <WatercolorWash src={getThemeAsset('mutedOliveWash', theme)} immediate active={startAnimation} delay={0.4} duration={2.0} seed={37} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash absolute -left-6 lg:-left-10 md:landscape:-left-10 bottom-6 w-44 sm:w-48 lg:w-52 md:landscape:w-52 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply" />
 
-                {/* Hand-drawn ink swoosh from image set behind/around portrait */}
-                <svg viewBox="0 0 900 800" className="hero-ink-svg hidden sm:block absolute -top-1 -left-14 w-[450px] max-w-none h-auto pointer-events-none select-none opacity-65" aria-hidden="true">
+                {/* Hand-drawn ink swoosh from image set behind/around portrait (desktop/non-hamburger) */}
+                <svg viewBox="0 0 900 800" className="hero-ink-svg hidden lg:block md:landscape:block absolute -top-1 -left-14 w-[450px] max-w-none h-auto pointer-events-none select-none opacity-65" aria-hidden="true">
                   <defs>
                     <mask id="hero-swoosh-draw-mask" maskUnits="userSpaceOnUse">
                       <path className="hero-swoosh-mask-path" d="M310.0 70.0L293.9 72.0L277.7 73.4L261.5 74.6L245.2 76.1L229.2 78.3L213.2 81.7L197.6 86.5L183.0 92.7L168.8 99.9L154.4 108.3L139.9 117.4L125.8 127.3L112.3 137.6L100.0 148.3L89.3 159.4L80.2 170.2L69.9 184.9L61.0 199.7L54.0 215.1L49.0 230.7L46.1 246.1L45.5 261.2L47.0 276.1L50.7 291.1L56.2 306.1L63.8 320.9L73.0 335.2L83.9 348.8L94.8 360.1L105.5 369.8L117.2 378.8L130.1 387.1L144.1 395.2L159.5 403.0L176.4 410.8L195.0 418.3L209.2 423.6L222.6 427.8L236.6 431.9L251.2 435.9L266.4 440.0L282.1 444.6L298.0 449.1L314.4 453.4L331.3 456.9L348.4 460.3L365.6 463.5L382.8 466.9L399.9 470.2L414.8 473.0L430.1 475.2L445.6 477.0L461.6 478.5L477.7 479.8L494.0 481.2L510.5 482.4L527.0 483.6L543.5 484.6L560.0 485.5L576.4 486.3L592.6 487.1L608.6 488.1L624.5 489.2L640.0 490.4L656.6 491.4L673.0 492.4L689.3 493.2L705.5 493.9L721.5 494.5L737.4 495.0L753.2 495.5L769.0 496.1L784.8 496.7L800.5 497.2L816.3 497.9L832.2 498.6L848.0 499.4L860.0 500.7" fill="none" stroke="#ffffff" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
@@ -452,7 +560,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                   <img src={getThemeAsset('buildCreateExplore', theme)} alt="" className="hero-build-line-3 absolute inset-0 w-full h-full object-contain" />
                 </div>
 
-                <figure className="relative z-10 w-[320px] sm:w-[370px] h-[360px] sm:h-[410px] overflow-hidden select-none" style={{ WebkitMaskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)" }}>
+                <figure className="relative z-10 w-[clamp(210px,62vw,340px)] [@media(max-height:700px)]:w-[195px] aspect-[370/410] h-auto sm:w-[340px] lg:w-[370px] lg:h-[410px] md:landscape:w-[370px] md:landscape:h-[410px] overflow-hidden select-none" style={{ WebkitMaskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 86%, transparent 100%)" }}>
                   <picture className="block w-full h-full">
                     <source
                       type="image/webp"
@@ -473,8 +581,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                   </picture>
                 </figure>
 
-                {/* Round spring-like arrow from hero portrait to text on the right */}
-                <div ref={arrowRef} className="hidden md:block absolute -right-16 top-[10%] z-20 w-32 pointer-events-none select-none opacity-80">
+                {/* Round spring-like arrow from hero portrait to text on the right (desktop/non-hamburger) */}
+                <div ref={arrowRef} className="hidden lg:block md:landscape:block absolute -right-16 top-[10%] z-20 w-32 pointer-events-none select-none opacity-80">
                   <svg
                     viewBox="0 0 600 400"
                     className="hero-ink-svg w-full h-auto -scale-y-100"
@@ -503,19 +611,19 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
               </div>
             </div>
 
-            {/* Hero Typography (Right Half, Same Height & Width, Left-Aligned Text Centered in Column) */}
-            <div ref={textRef} className="flex items-center justify-center md:justify-start relative md:h-[430px] z-10">
-              <div className="flex flex-col items-start text-left gap-4 max-w-md w-full">
+            {/* Hero Typography (Below portrait on hamburger devices, Right Half on desktop) */}
+            <div ref={textRef} className="flex items-center justify-center lg:justify-start md:landscape:justify-start relative w-full lg:w-auto md:landscape:w-auto lg:h-[430px] md:landscape:h-[430px] z-10">
+              <div className="flex flex-col items-center text-center lg:items-start lg:text-left md:landscape:items-start md:landscape:text-left gap-3.5 sm:gap-4 max-w-md w-full">
                 <span className="hero-stagger font-headline italic text-title-md text-light-on-surface-variant">
                   Hi, I’m
                 </span>
 
                 <div className="hero-stagger relative inline-block">
-                  <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface tracking-tight text-balance">
-                    Snehil<br className="hidden md:inline" /> <span className="text-[var(--hero-surname-color)] italic font-normal">Pandey</span>
+                  <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" className="font-display text-[clamp(2.45rem,9vw,3.75rem)] leading-[1.04] lg:text-display-lg md:landscape:text-display-lg text-light-on-surface tracking-tight text-balance">
+                    Snehil<br className="hidden lg:inline md:landscape:inline" /> <span className="text-[var(--hero-surname-color)] italic font-normal">Pandey</span>
                   </h1>
                   {/* Hand-drawn starburst accent */}
-                  <img src={isDark ? getThemeAsset('starburstDark', 'dark') : 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNDAwIDQwMCI+PHBhdGggZD0iTTIwMS41IDIwMC4yTDIwMi43IDE5Ni4yTDIwMy44IDE5Mi4yTDIwNC44IDE4OC4yTDIwNS43IDE4NC4yTDIwNi4zIDE4MC4xTDIwNi41IDE3Ni4wTDIwNi43IDE3MS45TDIwNy4xIDE2Ny44TDIwNy42IDE2My44TDIwOC4wIDE1OS43TDIwOC41IDE1NS42TDIwOC44IDE1MS41TDIwOS4yIDE0Ny40TDIwOS41IDE0My4zTDIwOS45IDEzOS4yTDIxMC41IDEzNS4yTDIxMS4wIDEzMS4xTDIxMS41IDEyNy4wTDIxMi4xIDEyMy4wTDIxMi42IDExOC45TDIxMy4yIDExNC45TDIxMy43IDExMC43TDIxMy44IDEwNi41TDIxMy45IDEwMi40TDIxMy45IDk4LjNMMjE0LjAgOTQuMkwyMTQuMSA5MC4xTDIxNC4yIDg2LjBMMjE0LjMgODEuOUwyMTQuNCA3Ny45TDIxNC41IDczLjhMMjE0LjYgNjkuN0wyMTQuNiA2NS43TDIxNC45IDYxLjdMMjE1LjIgNTcuNkwyMTUuNSA1My41TDIxNS44IDQ5LjRMMjE2LjIgNDUuNEwyMTYuNiA0MS4zTDIxNi42IDM3LjJMMjE2LjMgMzMuMUwyMTYuMCAyOC45TDIxNS43IDI0LjhMMjE1LjMgMjAuN0wyMTIuOSAyMC40TDIxMS44IDI0LjVMMjEwLjggMjguNUwyMDkuOCAzMi41TDIwOC44IDM2LjVMMjA4LjIgNDAuNkwyMDcuOSA0NC43TDIwNy41IDQ4LjdMMjA3LjIgNTIuOEwyMDYuNyA1Ni45TDIwNi4zIDYxLjBMMjA1LjkgNjUuMUwyMDUuNyA2OS4zTDIwNS40IDczLjRMMjA1LjIgNzcuNUwyMDQuOSA4MS42TDIwNC43IDg1LjZMMjA0LjQgODkuN0wyMDQuMiA5My44TDIwMy45IDk3LjlMMjAzLjYgMTAyLjBMMjAzLjQgMTA2LjFMMjAzLjEgMTEwLjFMMjAzLjAgMTE0LjFMMjAzLjAgMTE4LjJMMjAyLjkgMTIyLjNMMjAyLjggMTI2LjRMMjAyLjcgMTMwLjVMMjAyLjYgMTM0LjZMMjAyLjUgMTM4LjdMMjAyLjMgMTQyLjdMMjAyLjAgMTQ2LjhMMjAxLjcgMTUwLjlMMjAxLjQgMTU0LjlMMjAxLjAgMTU4LjlMMjAwLjUgMTYzLjBMMjAwLjEgMTY3LjFMMTk5LjYgMTcxLjFMMTk4LjkgMTc1LjJMMTk4LjIgMTc5LjJMMTk3LjkgMTgzLjNMMTk4LjAgMTg3LjRMMTk4LjEgMTkxLjZMMTk4LjMgMTk1LjdMMTk4LjYgMTk5LjhaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAxLjMgMjAxLjVMMjA1LjUgMTk5LjhMMjA5LjcgMTk4LjBMMjEzLjAgMTk1LjJMMjE2LjIgMTkyLjRMMjE5LjUgMTg5LjdMMjIyLjggMTg2LjlMMjI2LjEgMTg0LjJMMjI5LjIgMTgxLjNMMjMyLjMgMTc4LjRMMjM1LjUgMTc1LjVMMjM4LjcgMTcyLjdMMjQyLjEgMTcwLjFMMjQ1LjUgMTY3LjVMMjQ4LjkgMTY0LjlMMjUxLjkgMTYyLjBMMjU0LjkgMTU4LjlMMjU4LjAgMTU1LjlMMjYxLjIgMTUzLjFMMjY0LjYgMTUwLjRMMjY3LjEgMTQ2LjdMMjY5LjYgMTQzLjBMMjY4LjAgMTQxLjBMMjYzLjggMTQyLjZMMjU5LjcgMTQ0LjRMMjU2LjQgMTQ3LjBMMjUyLjkgMTQ5LjZMMjQ5LjMgMTUyLjBMMjQ1LjcgMTU0LjNMMjQyLjAgMTU2LjdMMjM4LjggMTU5LjhMMjM1LjggMTYyLjdMMjMyLjcgMTY1LjdMMjI5LjUgMTY4LjZMMjI2LjEgMTcxLjNMMjIyLjggMTc0LjBMMjE5LjQgMTc2LjdMMjE2LjMgMTc5LjdMMjEzLjIgMTgyLjdMMjEwLjIgMTg1LjdMMjA3LjAgMTg4LjZMMjAzLjkgMTkxLjZMMjAxLjcgMTk1LjVMMTk5LjYgMTk5LjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAwLjAgMjAwLjdMMjA0LjAgMjAyLjBMMjA4LjEgMjAzLjJMMjEyLjEgMjA0LjVMMjE2LjIgMjA1LjNMMjIwLjMgMjA1LjVMMjI0LjQgMjA1LjdMMjI4LjYgMjA1LjdMMjMyLjcgMjA1LjdMMjM2LjggMjA1LjZMMjQwLjkgMjA1LjZMMjQ1LjAgMjA1LjZMMjQ5LjAgMjA1LjdMMjUzLjEgMjA2LjNMMjU3LjEgMjA2LjhMMjYxLjIgMjA3LjNMMjY1LjMgMjA3LjlMMjY5LjQgMjA4LjRMMjczLjUgMjA4LjlMMjc3LjYgMjA5LjJMMjgxLjcgMjA5LjZMMjg1LjggMjA5LjlMMjg5LjkgMjEwLjNMMjk0LjAgMjEwLjdMMjk4LjEgMjExLjBMMzAyLjMgMjExLjNMMzA2LjQgMjExLjZMMzEwLjUgMjExLjhMMzE0LjYgMjEyLjFMMzE4LjcgMjEyLjRMMzIyLjggMjEzLjBMMzI2LjggMjEzLjdMMzMwLjkgMjEzLjhMMzM1LjEgMjEzLjVMMzM5LjMgMjEzLjBMMzQzLjUgMjEyLjVMMzQzLjcgMjA5LjZMMzM5LjcgMjA4LjNMMzM1LjcgMjA3LjJMMzMxLjYgMjA2LjJMMzI3LjUgMjA1LjZMMzIzLjQgMjA1LjVMMzE5LjMgMjA1LjRMMzE1LjIgMjA0LjlMMzExLjEgMjA0LjVMMzA3LjAgMjA0LjFMMzAyLjkgMjAzLjZMMjk4LjggMjAzLjJMMjk0LjggMjAyLjhMMjkwLjcgMjAyLjNMMjg2LjYgMjAxLjhMMjgyLjUgMjAxLjNMMjc4LjUgMjAwLjhMMjc0LjQgMjAwLjNMMjcwLjMgMTk5LjlMMjY2LjIgMTk5LjZMMjYyLjEgMTk5LjNMMjU4LjAgMTk5LjBMMjUzLjggMTk4LjdMMjQ5LjcgMTk4LjRMMjQ1LjUgMTk4LjBMMjQxLjQgMTk3LjVMMjM3LjMgMTk3LjBMMjMzLjIgMTk2LjVMMjI5LjEgMTk2LjFMMjI1LjAgMTk1LjZMMjIwLjkgMTk1LjNMMjE2LjggMTk1LjFMMjEyLjYgMTk1LjVMMjA4LjUgMTk2LjRMMjA0LjMgMTk3LjFMMjAwLjEgMTk3LjlaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMTk4LjQgMjAxLjRMMjAwLjMgMjA1LjZMMjAyLjMgMjA5LjVMMjA1LjEgMjEyLjhMMjA4LjIgMjE1LjhMMjExLjIgMjE4LjlMMjE0LjEgMjIyLjBMMjE3LjEgMjI1LjFMMjE5LjkgMjI4LjNMMjIyLjUgMjMxLjZMMjI1LjEgMjM1LjBMMjI3LjcgMjM4LjRMMjMwLjQgMjQxLjhMMjMzLjAgMjQ1LjJMMjM1LjcgMjQ4LjZMMjM4LjMgMjUyLjBMMjQxLjAgMjU1LjRMMjQzLjcgMjU4LjhMMjQ2LjQgMjYyLjJMMjQ5LjEgMjY1LjVMMjUxLjcgMjY5LjBMMjU0LjcgMjcyLjFMMjU4LjQgMjc0LjZMMjYyLjMgMjc3LjBMMjY0LjUgMjc1LjFMMjYyLjkgMjcwLjlMMjYxLjIgMjY2LjdMMjU4LjcgMjYzLjJMMjU1LjggMjYwLjBMMjUzLjAgMjU2LjdMMjUwLjIgMjUzLjVMMjQ3LjQgMjUwLjJMMjQ0LjYgMjQ2LjlMMjQxLjkgMjQzLjZMMjM5LjEgMjQwLjNMMjM2LjMgMjM3LjBMMjMzLjYgMjMzLjdMMjMwLjggMjMwLjRMMjI4LjAgMjI3LjJMMjI1LjIgMjIzLjhMMjIyLjMgMjIwLjVMMjE5LjUgMjE3LjJMMjE2LjcgMjEzLjlMMjEzLjggMjEwLjdMMjExLjIgMjA3LjNMMjA4LjIgMjA0LjJMMjA0LjQgMjAxLjhMMjAwLjUgMTk5LjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMTk5LjYgMjAwLjBMMTk4LjYgMjA0LjFMMTk3LjYgMjA4LjJMMTk2LjUgMjEyLjNMMTk1LjQgMjE2LjVMMTk1LjAgMjIwLjZMMTk0LjYgMjI0LjhMMTk0LjQgMjI4LjlMMTk0LjMgMjMzLjFMMTk0LjMgMjM3LjNMMTk0LjIgMjQxLjRMMTk0LjAgMjQ1LjRMMTkzLjYgMjQ5LjVMMTkzLjMgMjUzLjdMMTkyLjkgMjU3LjlMMTkyLjQgMjYyLjBMMTkxLjkgMjY2LjFMMTkxLjQgMjcwLjNMMTkwLjkgMjc0LjRMMTkwLjQgMjc4LjZMMTg5LjkgMjgyLjdMMTg5LjMgMjg2LjlMMTg4LjcgMjkxLjFMMTg4LjEgMjk1LjJMMTg3LjUgMjk5LjRMMTg2LjkgMzAzLjVMMTg2LjIgMzA3LjZMMTg1LjYgMzExLjhMMTg1LjIgMzE1LjlMMTg0LjkgMzIwLjFMMTg0LjYgMzI0LjNMMTg0LjQgMzI4LjVMMTg0LjIgMzMyLjhMMTg0LjEgMzM2LjlMMTg0LjAgMzQxLjFMMTgzLjggMzQ1LjNMMTgzLjcgMzQ5LjVMMTgzLjcgMzUzLjZMMTg0LjMgMzU3LjhMMTg0LjkgMzYyLjBMMTg1LjQgMzY2LjNMMTg2LjAgMzcwLjVMMTg4LjIgMzcwLjZMMTg5LjEgMzY2LjRMMTkwLjEgMzYyLjNMMTkxLjEgMzU4LjJMMTkyLjEgMzU0LjFMMTkyLjUgMzQ5LjlMMTkyLjggMzQ1LjdMMTkzLjEgMzQxLjZMMTkzLjQgMzM3LjRMMTkzLjcgMzMzLjJMMTk0LjAgMzI5LjJMMTk0LjQgMzI1LjFMMTk0LjggMzIxLjBMMTk1LjMgMzE2LjhMMTk1LjYgMzEyLjdMMTk1LjcgMzA4LjVMMTk1LjkgMzA0LjNMMTk2LjAgMzAwLjFMMTk2LjEgMjk2LjBMMTk2LjMgMjkxLjhMMTk2LjQgMjg3LjZMMTk2LjcgMjgzLjVMMTk3LjIgMjc5LjRMMTk3LjggMjc1LjNMMTk4LjMgMjcxLjFMMTk4LjggMjY3LjBMMTk5LjMgMjYyLjlMMTk5LjggMjU4LjdMMjAwLjUgMjU0LjZMMjAxLjIgMjUwLjVMMjAxLjkgMjQ2LjNMMjAyLjUgMjQyLjFMMjAzLjAgMjM3LjhMMjAzLjQgMjMzLjdMMjAzLjggMjI5LjVMMjA0LjEgMjI1LjNMMjA0LjIgMjIxLjJMMjA0LjMgMjE3LjBMMjAzLjcgMjEyLjhMMjAzLjEgMjA4LjZMMjAyLjYgMjA0LjNMMjAyLjAgMjAwLjFaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMTk4LjYgMTk4LjVMMTk0LjUgMjAwLjVMMTkwLjQgMjAyLjVMMTg3LjQgMjA1LjVMMTg0LjUgMjA4LjdMMTgxLjUgMjExLjlMMTc4LjYgMjE1LjBMMTc1LjkgMjE4LjBMMTcyLjUgMjIwLjFMMTY4LjggMjIyLjRMMTY1LjEgMjI0LjdMMTYxLjcgMjI3LjJMMTU4LjQgMjMwLjBMMTU1LjEgMjMyLjhMMTUxLjcgMjM1LjdMMTQ4LjQgMjM4LjdMMTQ1LjMgMjQxLjZMMTQyLjEgMjQ0LjVMMTM4LjggMjQ3LjNMMTM1LjYgMjUwLjBMMTMzLjEgMjUzLjdMMTMwLjggMjU3LjZMMTMyLjUgMjU5LjVMMTM2LjYgMjU3LjdMMTQwLjUgMjU1LjdMMTQzLjcgMjUyLjdMMTQ2LjggMjQ5LjhMMTUwLjEgMjQ3LjBMMTUzLjMgMjQ0LjJMMTU2LjUgMjQxLjZMMTYwLjAgMjM5LjRMMTYzLjYgMjM3LjFMMTY3LjMgMjM0LjhMMTcwLjcgMjMyLjJMMTc0LjAgMjI5LjRMMTc3LjIgMjI2LjZMMTgwLjcgMjIzLjZMMTg0LjEgMjIwLjVMMTg3LjIgMjE3LjZMMTkwLjQgMjE0LjdMMTkzLjYgMjExLjhMMTk2LjYgMjA4LjdMMTk4LjcgMjA0LjdMMjAwLjYgMjAwLjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAwLjEgMTk5LjFMMTk2LjAgMTk4LjBMMTkxLjggMTk2LjhMMTg3LjcgMTk1LjdMMTgzLjUgMTk1LjFMMTc5LjMgMTk0LjdMMTc1LjEgMTk0LjNMMTcwLjkgMTkzLjhMMTY2LjcgMTkzLjNMMTYyLjUgMTkyLjhMMTU4LjMgMTkyLjNMMTU0LjEgMTkxLjhMMTQ5LjggMTkxLjRMMTQ1LjYgMTkxLjBMMTQxLjQgMTkwLjZMMTM3LjIgMTkwLjJMMTMzLjAgMTg5LjhMMTI4LjggMTg5LjZMMTI0LjYgMTg5LjVMMTIwLjMgMTg5LjNMMTE2LjEgMTg5LjJMMTEyLjAgMTg5LjBMMTA3LjkgMTg4LjZMMTAzLjggMTg3LjlMOTkuNiAxODcuM0w5NS40IDE4Ni43TDkxLjMgMTg2LjFMODcuMSAxODUuNkw4Mi44IDE4NS4zTDc4LjYgMTg1LjRMNzQuMyAxODYuMEw2OS45IDE4Ni42TDY1LjYgMTg3LjFMNjUuNCAxODkuMkw2OS41IDE5MC42TDczLjUgMTkyLjJMNzcuNiAxOTMuOEw4MS43IDE5NC44TDg1LjkgMTk1LjZMOTAuMSAxOTYuMEw5NC4zIDE5Ni40TDk4LjUgMTk2LjdMMTAyLjcgMTk3LjFMMTA3LjAgMTk3LjRMMTExLjMgMTk3LjhMMTE1LjYgMTk4LjFMMTE5LjggMTk4LjVMMTI0LjAgMTk4LjhMMTI4LjIgMTk5LjFMMTMyLjQgMTk5LjVMMTM2LjcgMTk5LjVMMTQwLjkgMTk5LjZMMTQ1LjEgMTk5LjdMMTQ5LjMgMTk5LjhMMTUzLjUgMTk5LjhMMTU3LjYgMjAwLjFMMTYxLjggMjAwLjNMMTY2LjAgMjAwLjZMMTcwLjMgMjAwLjlMMTc0LjUgMjAxLjJMMTc4LjcgMjAxLjVMMTgyLjkgMjAyLjBMMTg3LjEgMjAyLjJMMTkxLjQgMjAxLjhMMTk1LjYgMjAxLjVMMTk5LjkgMjAxLjFaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAxLjIgMTk4LjlMMTk5LjQgMTk0LjhMMTk3LjYgMTkwLjdMMTk1LjAgMTg3LjNMMTkyLjIgMTg0LjFMMTg5LjMgMTgwLjlMMTg2LjQgMTc3LjdMMTgzLjUgMTc0LjVMMTgwLjggMTcxLjJMMTc4LjEgMTY3LjhMMTc1LjQgMTY0LjVMMTcyLjQgMTYxLjRMMTY5LjMgMTU4LjVMMTY2LjEgMTU1LjZMMTYzLjAgMTUyLjhMMTYwLjYgMTQ5LjVMMTU4LjEgMTQ2LjBMMTU1LjYgMTQyLjVMMTUzLjEgMTM5LjBMMTUwLjYgMTM1LjVMMTQ3LjEgMTMyLjdMMTQzLjYgMTMwLjBMMTQxLjcgMTMxLjRMMTQzLjIgMTM1LjZMMTQ0LjggMTM5LjdMMTQ3LjMgMTQzLjJMMTQ5LjkgMTQ2LjZMMTUyLjUgMTUwLjFMMTU1LjAgMTUzLjVMMTU3LjcgMTU3LjJMMTYwLjMgMTYwLjdMMTYyLjkgMTY0LjJMMTY1LjUgMTY3LjZMMTY4LjMgMTcwLjlMMTcxLjQgMTczLjlMMTc0LjQgMTc2LjlMMTc3LjUgMTc5LjlMMTgwLjMgMTgzLjFMMTgzLjAgMTg2LjRMMTg1LjggMTg5LjdMMTg4LjcgMTkyLjlMMTkxLjcgMTk1LjlMMTk1LjYgMTk4LjJMMTk5LjUgMjAwLjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48L3N2Zz4='} alt="" aria-hidden="true" className="hero-star hover-float hidden md:block absolute top-3 -right-10 w-6 h-6 pointer-events-none select-none opacity-85" />
+                  <img src={isDark ? getThemeAsset('starburstDark', 'dark') : 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNDAwIDQwMCI+PHBhdGggZD0iTTIwMS41IDIwMC4yTDIwMi43IDE5Ni4yTDIwMy44IDE5Mi4yTDIwNC44IDE4OC4yTDIwNS43IDE4NC4yTDIwNi4zIDE4MC4xTDIwNi41IDE3Ni4wTDIwNi43IDE3MS45TDIwNy4xIDE2Ny44TDIwNy42IDE2My44TDIwOC4wIDE1OS43TDIwOC41IDE1NS42TDIwOC44IDE1MS41TDIwOS4yIDE0Ny40TDIwOS41IDE0My4zTDIwOS45IDEzOS4yTDIxMC41IDEzNS4yTDIxMS4wIDEzMS4xTDIxMS41IDEyNy4wTDIxMi4xIDEyMy4wTDIxMi42IDExOC45TDIxMy4yIDExNC45TDIxMy43IDExMC43TDIxMy44IDEwNi41TDIxMy45IDEwMi40TDIxMy45IDk4LjNMMjE0LjAgOTQuMkwyMTQuMSA5MC4xTDIxNC4yIDg2LjBMMjE0LjMgODEuOUwyMTQuNCA3Ny45TDIxNC41IDczLjhMMjE0LjYgNjkuN0wyMTQuNiA2NS43TDIxNC45IDYxLjdMMjE1LjIgNTcuNkwyMTUuNSA1My41TDIxNS44IDQ5LjRMMjE2LjIgNDUuNEwyMTYuNiA0MS4zTDIxNi42IDM3LjJMMjE2LjMgMzMuMUwyMTYuMCAyOC45TDIxNS43IDI0LjhMMjE1LjMgMjAuN0wyMTIuOSAyMC40TDIxMS44IDI0LjVMMjEwLjggMjguNUwyMDkuOCAzMi41TDIwOC44IDM2LjVMMjA4LjIgNDAuNkwyMDcuOSA0NC43TDIwNy41IDQ4LjdMMjA3LjIgNTIuOEwyMDYuNyA1Ni45TDIwNi4zIDYxLjBMMjA1LjkgNjUuMUwyMDUuNyA2OS4zTDIwNS40IDczLjRMMjA1LjIgNzcuNUwyMDQuOSA4MS42TDIwNC43IDg1LjZMMjA0LjQgODkuN0wyMDQuMiA5My44TDIwMy45IDk3LjlMMjAzLjYgMTAyLjBMMjAzLjQgMTA2LjFMMjAzLjEgMTEwLjFMMjAzLjAgMTE0LjFMMjAzLjAgMTE4LjJMMjAyLjkgMTIyLjNMMjAyLjggMTI2LjRMMjAyLjcgMTMwLjVMMjAyLjYgMTM0LjZMMjAyLjUgMTM4LjdMMjAyLjMgMTQyLjdMMjAyLjAgMTQ2LjhMMjAxLjcgMTUwLjlMMjAxLjQgMTU0LjlMMjAxLjAgMTU4LjlMMjAwLjUgMTYzLjBMMjAwLjEgMTY3LjFMMTk5LjYgMTcxLjFMMTk4LjkgMTc1LjJMMTk4LjIgMTc5LjJMMTk3LjkgMTgzLjNMMTk4LjAgMTg3LjRMMTk4LjEgMTkxLjZMMTk4LjMgMTk1LjdMMTk4LjYgMTk5LjhaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAxLjMgMjAxLjVMMjA1LjUgMTk5LjhMMjA5LjcgMTk4LjBMMjEzLjAgMTk1LjJMMjE2LjIgMTkyLjRMMjE5LjUgMTg5LjdMMjIyLjggMTg2LjlMMjI2LjEgMTg0LjJMMjI5LjIgMTgxLjNMMjMyLjMgMTc4LjRMMjM1LjUgMTc1LjVMMjM4LjcgMTcyLjdMMjQyLjEgMTcwLjFMMjQ1LjUgMTY3LjVMMjQ4LjkgMTY0LjlMMjUxLjkgMTYyLjBMMjU0LjkgMTU4LjlMMjU4LjAgMTU1LjlMMjYxLjIgMTUzLjFMMjY0LjYgMTUwLjRMMjY3LjEgMTQ2LjdMMjY5LjYgMTQzLjBMMjY4LjAgMTQxLjBMMjYzLjggMTQyLjZMMjU5LjcgMTQ0LjRMMjU2LjQgMTQ3LjBMMjUyLjkgMTQ5LjZMMjQ5LjMgMTUyLjBMMjQ1LjcgMTU0LjNMMjQyLjAgMTU2LjdMMjM4LjggMTU5LjhMMjM1LjggMTYyLjdMMjMyLjcgMTY1LjdMMjI5LjUgMTY4LjZMMjI2LjEgMTcxLjNMMjIyLjggMTc0LjBMMjE5LjQgMTc2LjdMMjE2LjMgMTc5LjdMMjEzLjIgMTgyLjdMMjEwLjIgMTg1LjdMMjA3LjAgMTg4LjZMMjAzLjkgMTkxLjZMMjAxLjcgMTk1LjVMMTk5LjYgMTk5LjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAwLjAgMjAwLjdMMjA0LjAgMjAyLjBMMjA4LjEgMjAzLjJMMjEyLjEgMjA0LjVMMjE2LjIgMjA1LjNMMjIwLjMgMjA1LjVMMjI0LjQgMjA1LjdMMjI4LjYgMjA1LjdMMjMyLjcgMjA1LjdMMjM2LjggMjA1LjZMMjQwLjkgMjA1LjZMMjQ1LjAgMjA1LjZMMjQ5LjAgMjA1LjdMMjUzLjEgMjA2LjNMMjU3LjEgMjA2LjhMMjYxLjIgMjA3LjNMMjY1LjMgMjA3LjlMMjY5LjQgMjA4LjRMMjczLjUgMjA4LjlMMjc3LjYgMjA5LjJMMjgxLjcgMjA5LjZMMjg1LjggMjA5LjlMMjg5LjkgMjEwLjNMMjk0LjAgMjEwLjdMMjk4LjEgMjExLjBMMzAyLjMgMjExLjNMMzA2LjQgMjExLjZMMzEwLjUgMjExLjhMMzE0LjYgMjEyLjFMMzE4LjcgMjEyLjRMMzIyLjggMjEzLjBMMzI2LjggMjEzLjdMMzMwLjkgMjEzLjhMMzM1LjEgMjEzLjVMMzM5LjMgMjEzLjBMMzQzLjUgMjEyLjVMMzQzLjcgMjA5LjZMMzM5LjcgMjA4LjNMMzM1LjcgMjA3LjJMMzMxLjYgMjA2LjJMMzI3LjUgMjA1LjZMMzIzLjQgMjA1LjVMMzE5LjMgMjA1LjRMMzE1LjIgMjA0LjlMMzExLjEgMjA0LjVMMzA3LjAgMjA0LjFMMzAyLjkgMjAzLjZMMjk4LjggMjAzLjJMMjk0LjggMjAyLjhMMjkwLjcgMjAyLjNMMjg2LjYgMjAxLjhMMjgyLjUgMjAxLjNMMjc4LjUgMjAwLjhMMjc0LjQgMjAwLjNMMjcwLjMgMTk5LjlMMjY2LjIgMTk5LjZMMjYyLjEgMTk5LjNMMjU4LjAgMTk5LjBMMjUzLjggMTk4LjdMMjQ5LjcgMTk4LjRMMjQ1LjUgMTk4LjBMMjQxLjQgMTk3LjVMMjM3LjMgMTk3LjBMMjMzLjIgMTk2LjVMMjI5LjEgMTk2LjFMMjI1LjAgMTk1LjZMMjIwLjkgMTk1LjNMMjE2LjggMTk1LjFMMjEyLjYgMTk1LjVMMjA4LjUgMTk2LjRMMjA0LjMgMTk3LjFMMjAwLjEgMTk3LjlaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMTk4LjQgMjAxLjRMMjAwLjMgMjA1LjZMMjAyLjMgMjA5LjVMMjA1LjEgMjEyLjhMMjA4LjIgMjE1LjhMMjExLjIgMjE4LjlMMjE0LjEgMjIyLjBMMjE3LjEgMjI1LjFMMjE5LjkgMjI4LjNMMjIyLjUgMjMxLjZMMjI1LjEgMjM1LjBMMjI3LjcgMjM4LjRMMjMwLjQgMjQxLjhMMjMzLjAgMjQ1LjJMMjM1LjcgMjQ4LjZMMjM4LjMgMjUyLjBMMjQxLjAgMjU1LjRMMjQzLjcgMjU4LjhMMjQ2LjQgMjYyLjJMMjQ5LjEgMjY1LjVMMjUxLjcgMjY5LjBMMjU0LjcgMjcyLjFMMjU4LjQgMjc0LjZMMjYyLjMgMjc3LjBMMjY0LjUgMjc1LjFMMjYyLjkgMjcwLjlMMjYxLjIgMjY2LjdMMjU4LjcgMjYzLjJMMjU1LjggMjYwLjBMMjUzLjAgMjU2LjdMMjUwLjIgMjUzLjVMMjQ3LjQgMjUwLjJMMjQ0LjYgMjQ2LjlMMjQxLjkgMjQzLjZMMjM5LjEgMjQwLjNMMjM2LjMgMjM3LjBMMjMzLjYgMjMzLjdMMjMwLjggMjMwLjRMMjI4LjAgMjI3LjJMMjI1LjIgMjIzLjhMMjIyLjMgMjIwLjVMMjE5LjUgMjE3LjJMMjE2LjcgMjEzLjlMMjEzLjggMjEwLjdMMjExLjIgMjA3LjNMMjA4LjIgMjA0LjJMMjA0LjQgMjAxLjhMMjAwLjUgMTk5LjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMTk5LjYgMjAwLjBMMTk4LjYgMjA0LjFMMTk3LjYgMjA4LjJMMTk2LjUgMjEyLjNMMTk1LjQgMjE2LjVMMTk1LjAgMjIwLjZMMTk0LjYgMjI0LjhMMTk0LjQgMjI4LjlMMTk0LjMgMjMzLjFMMTk0LjMgMjM3LjNMMTk0LjIgMjQxLjRMMTk0LjAgMjQ1LjRMMTkzLjYgMjQ5LjVMMTkzLjMgMjUzLjdMMTkyLjkgMjU3LjlMMTkyLjQgMjYyLjBMMTkxLjkgMjY2LjFMMTkxLjQgMjcwLjNMMTkwLjkgMjc0LjRMMTkwLjQgMjc4LjZMMTg5LjkgMjgyLjdMMTg5LjMgMjg2LjlMMTg4LjcgMjkxLjFMMTg4LjEgMjk1LjJMMTg3LjUgMjk5LjRMMTg2LjkgMzAzLjVMMTg2LjIgMzA3LjZMMTg1LjYgMzExLjhMMTg1LjIgMzE1LjlMMTg0LjkgMzIwLjFMMTg0LjYgMzI0LjNMMTg0LjQgMzI4LjVMMTg0LjIgMzMyLjhMMTg0LjEgMzM2LjlMMTg0LjAgMzQxLjFMMTgzLjggMzQ1LjNMMTgzLjcgMzQ5LjVMMTgzLjcgMzUzLjZMMTg0LjMgMzU3LjhMMTg0LjkgMzYyLjBMMTg1LjQgMzY2LjNMMTg2LjAgMzcwLjVMMTg4LjIgMzcwLjZMMTg5LjEgMzY2LjRMMTkwLjEgMzYyLjNMMTkxLjEgMzU4LjJMMTkyLjEgMzU0LjFMMTkyLjUgMzQ5LjlMMTkyLjggMzQ1LjdMMTkzLjEgMzQxLjZMMTkzLjQgMzM3LjRMMTkzLjcgMzMzLjJMMTk0LjAgMzI5LjJMMTk0LjQgMzI1LjFMMTk0LjggMzIxLjBMMTk1LjMgMzE2LjhMMTk1LjYgMzEyLjdMMTk1LjcgMzA4LjVMMTk1LjkgMzA0LjNMMTk2LjAgMzAwLjFMMTk2LjEgMjk2LjBMMTk2LjMgMjkxLjhMMTk2LjQgMjg3LjZMMTk2LjcgMjgzLjVMMTk3LjIgMjc5LjRMMTk3LjggMjc1LjNMMTk4LjMgMjcxLjFMMTk4LjggMjY3LjBMMTk5LjMgMjYyLjlMMTk5LjggMjU4LjdMMjAwLjUgMjU0LjZMMjAxLjIgMjUwLjVMMjAxLjkgMjQ2LjNMMjAyLjUgMjQyLjFMMjAzLjAgMjM3LjhMMjAzLjQgMjMzLjdMMjAzLjggMjI5LjVMMjA0LjEgMjI1LjNMMjA0LjIgMjIxLjJMMjA0LjMgMjE3LjBMMjAzLjcgMjEyLjhMMjAzLjEgMjA4LjZMMjAyLjYgMjA0LjNMMjAyLjAgMjAwLjFaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMTk4LjYgMTk4LjVMMTk0LjUgMjAwLjVMMTkwLjQgMjAyLjVMMTg3LjQgMjA1LjVMMTg0LjUgMjA4LjdMMTgxLjUgMjExLjlMMTc4LjYgMjE1LjBMMTc1LjkgMjE4LjBMMTcyLjUgMjIwLjFMMTY4LjggMjIyLjRMMTY1LjEgMjI0LjdMMTYxLjcgMjI3LjJMMTU4LjQgMjMwLjBMMTU1LjEgMjMyLjhMMTUxLjcgMjM1LjdMMTQ4LjQgMjM4LjdMMTQ1LjMgMjQxLjZMMTQyLjEgMjQ0LjVMMTM4LjggMjQ3LjNMMTM1LjYgMjUwLjBMMTMzLjEgMjUzLjdMMTMwLjggMjU3LjZMMTMyLjUgMjU5LjVMMTM2LjYgMjU3LjdMMTQwLjUgMjU1LjdMMTQzLjcgMjUyLjdMMTQ2LjggMjQ5LjhMMTUwLjEgMjQ3LjBMMTUzLjMgMjQ0LjJMMTU2LjUgMjQxLjZMMTYwLjAgMjM5LjRMMTYzLjYgMjM3LjFMMTY3LjMgMjM0LjhMMTcwLjcgMjMyLjJMMTc0LjAgMjI5LjRMMTc3LjIgMjI2LjZMMTgwLjcgMjIzLjZMMTg0LjEgMjIwLjVMMTg3LjIgMjE3LjZMMTkwLjQgMjE0LjdMMTkzLjYgMjExLjhMMTk2LjYgMjA4LjdMMTk4LjcgMjA0LjdMMjAwLjYgMjAwLjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAwLjEgMTk5LjFMMTk2LjAgMTk4LjBMMTkxLjggMTk2LjhMMTg3LjcgMTk1LjdMMTgzLjUgMTk1LjFMMTc5LjMgMTk0LjdMMTc1LjEgMTk0LjNMMTcwLjkgMTkzLjhMMTY2LjcgMTkzLjNMMTYyLjUgMTkyLjhMMTU4LjMgMTkyLjNMMTU0LjEgMTkxLjhMMTQ5LjggMTkxLjRMMTQ1LjYgMTkxLjBMMTQxLjQgMTkwLjZMMTM3LjIgMTkwLjJMMTMzLjAgMTg5LjhMMTI4LjggMTg5LjZMMTI0LjYgMTg5LjVMMTIwLjMgMTg5LjNMMTE2LjEgMTg5LjJMMTEyLjAgMTg5LjBMMTA3LjkgMTg4LjZMMTAzLjggMTg3LjlMOTkuNiAxODcuM0w5NS40IDE4Ni43TDkxLjMgMTg2LjFMODcuMSAxODUuNkw4Mi44IDE4NS4zTDc4LjYgMTg1LjRMNzQuMyAxODYuMEw2OS45IDE4Ni42TDY1LjYgMTg3LjFMNjUuNCAxODkuMkw2OS41IDE5MC42TDczLjUgMTkyLjJMNzcuNiAxOTMuOEw4MS43IDE5NC44TDg1LjkgMTk1LjZMOTAuMSAxOTYuMEw5NC4zIDE5Ni40TDk4LjUgMTk2LjdMMTAyLjcgMTk3LjFMMTA3LjAgMTk3LjRMMTExLjMgMTk3LjhMMTE1LjYgMTk4LjFMMTE5LjggMTk4LjVMMTI0LjAgMTk4LjhMMTI4LjIgMTk5LjFMMTMyLjQgMTk5LjVMMTM2LjcgMTk5LjVMMTQwLjkgMTk5LjZMMTQ1LjEgMTk5LjdMMTQ5LjMgMTk5LjhMMTUzLjUgMTk5LjhMMTU3LjYgMjAwLjFMMTYxLjggMjAwLjNMMTY2LjAgMjAwLjZMMTcwLjMgMjAwLjlMMTc0LjUgMjAxLjJMMTc4LjcgMjAxLjVMMTgyLjkgMjAyLjBMMTg3LjEgMjAyLjJMMTkxLjQgMjAxLjhMMTk1LjYgMjAxLjVMMTk5LjkgMjAxLjFaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48cGF0aCBkPSJNMjAxLjIgMTk4LjlMMTk5LjQgMTk0LjhMMTk3LjYgMTkwLjdMMTk1LjAgMTg3LjNMMTkyLjIgMTg0LjFMMTg5LjMgMTgwLjlMMTg2LjQgMTc3LjdMMTgzLjUgMTc0LjVMMTgwLjggMTcxLjJMMTc4LjEgMTY3LjhMMTc1LjQgMTY0LjVMMTcyLjQgMTYxLjRMMTY5LjMgMTU4LjVMMTY2LjEgMTU1LjZMMTYzLjAgMTUyLjhMMTYwLjYgMTQ5LjVMMTU4LjEgMTQ2LjBMMTU1LjYgMTQyLjVMMTUzLjEgMTM5LjBMMTUwLjYgMTM1LjVMMTQ3LjEgMTMyLjdMMTQzLjYgMTMwLjBMMTQxLjcgMTMxLjRMMTQzLjIgMTM1LjZMMTQ0LjggMTM5LjdMMTQ3LjMgMTQzLjJMMTQ5LjkgMTQ2LjZMMTUyLjUgMTUwLjFMMTU1LjAgMTUzLjVMMTU3LjcgMTU3LjJMMTYwLjMgMTYwLjdMMTYyLjkgMTY0LjJMMTY1LjUgMTY3LjZMMTY4LjMgMTcwLjlMMTcxLjQgMTczLjlMMTc0LjQgMTc2LjlMMTc3LjUgMTc5LjlMMTgwLjMgMTgzLjFMMTgzLjAgMTg2LjRMMTg1LjggMTg5LjdMMTg4LjcgMTkyLjlMMTkxLjcgMTk1LjlMMTk1LjYgMTk4LjJMMTk5LjUgMjAwLjVaIiBmaWxsPSIjYzA3MDRmIiBmaWxsLW9wYWNpdHk9IjAuOTIiLz48L3N2Zz4='} alt="" aria-hidden="true" className="hero-star hover-float hidden lg:block md:landscape:block absolute top-3 -right-10 w-6 h-6 pointer-events-none select-none opacity-85" />
                 </div>
 
                 <p data-design-text-token="label-sm" className="hero-stagger font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
@@ -528,7 +636,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                   </p>
                 </blockquote>
 
-                <div className="hero-stagger flex flex-wrap items-center justify-start gap-3 pt-2">
+                <div className="hero-stagger flex flex-wrap items-center justify-center lg:justify-start md:landscape:justify-start gap-3 pt-2">
                   <a href="#footer" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[var(--hero-cta-bg)] text-[var(--hero-cta-fg)] font-label text-label-sm uppercase tracking-wider transition-all duration-state-change hover:opacity-90 hover:-translate-y-0.5 hover:shadow-sm">
                     <span>Let’s Connect</span>
                   </a>
@@ -539,8 +647,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                 </div>
               </div>
 
-              {/* Crisp vector paper-plane illustration */}
-              <div className="hero-plane hover-float-alt hidden md:block absolute right-2 -bottom-6 w-24 h-auto object-contain opacity-85 pointer-events-none select-none overflow-visible" aria-hidden="true">
+              {/* Crisp vector paper-plane illustration (desktop/non-hamburger) */}
+              <div className="hero-plane hover-float-alt hidden lg:block md:landscape:block absolute right-2 -bottom-6 w-24 h-auto object-contain opacity-85 pointer-events-none select-none overflow-visible" aria-hidden="true">
                 <svg viewBox="0 0 890 660" className="hero-ink-svg w-full h-auto overflow-visible" aria-hidden="true">
                   <path
                     className="hero-plane-flight-path"

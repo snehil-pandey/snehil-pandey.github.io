@@ -69,7 +69,24 @@ const SectionFooter: React.FC = () => {
       <div className="footer-grain absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: `url('${getThemeAsset('charcoalPaperGrain', theme)}')`, backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Scroll-drawn vine growing upward from bottom root across bottom-right to top (hidden on hamburger viewports) */}
       <FooterVine footerRef={footerRef} imageRef={botanicalRef} theme={theme} />
-      {/* Supplied dark botanical composition: anchored directly at the bottom-left corner (no watercolor washes in footer) */}
+      {/* Watercolor washes visible ONLY on hamburger viewports (where the vine is hidden) */}
+      <img
+        src={getThemeAsset('mutedOliveWash', theme)}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        className="wash-parallax lg:hidden md:landscape:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none"
+      />
+      <img
+        src={getThemeAsset('darkTerracottaCloud', theme)}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        className="wash-parallax lg:hidden md:landscape:hidden absolute right-0 bottom-6 w-72 h-auto object-contain opacity-35 pointer-events-none select-none"
+      />
+      {/* Supplied dark botanical composition: anchored directly at the bottom-left corner (no watercolor washes on non-hamburger viewports) */}
       <img ref={botanicalRef} src={getThemeAsset('footerBotanicalDark', theme)} alt="" aria-hidden="true" decoding="async" className="hidden md:block absolute -left-8 -bottom-6 w-[310px] h-auto object-contain opacity-0 motion-reduce:opacity-45 pointer-events-none select-none" />
 
       <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
@@ -117,7 +134,7 @@ const SectionFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative z-20 border-t pt-6 md:pt-10 flex flex-row justify-between items-center gap-3 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.15em] sm:tracking-[0.25em] lg:tracking-[0.3em]" style={{ borderTopColor: 'var(--sep-footer)' }}>
+        <div className="relative z-20 border-t pt-6 md:pt-10 pb-6 md:pb-8 md:pl-28 lg:pl-32 md:pr-28 lg:pr-36 flex flex-row justify-between items-center gap-3 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.15em] sm:tracking-[0.25em] lg:tracking-[0.3em]" style={{ borderTopColor: 'var(--sep-footer)' }}>
           <div className="flex items-center gap-2.5 shrink-0">
             <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
             <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>

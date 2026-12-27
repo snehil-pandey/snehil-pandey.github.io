@@ -22,7 +22,7 @@ export const ABOUT_CONTENT = {
   heading: 'Engineering for reality.',
   intro:
     'I am a computer science student at SIT Tumkur building systems that hold up under real-world constraints — from multi-tenant platforms and automated CI/CD pipelines to local-first desktop utilities and developer tools.',
-  polaroidCaption: 'Tumkur, 2027',
+  polaroidCaption: 'Tumkur, 2026',
   whatIBuildHeading: 'What I build',
   whatIBuildBody:
     'Multi-tenant web platforms, desktop tools, and developer CLIs designed with clear module boundaries, predictable state, and automated checks from commit to deployment.',
@@ -438,6 +438,6 @@ export const FOOTER_CONTENT = {
   linkedin: 'https://www.linkedin.com/in/panfam/',
   medium: 'https://snehil-pandey.medium.com/',
   sololearn: 'https://www.sololearn.com/en/profile/20594116',
-  location: 'Karnataka - 2027',
+  location: 'Karnataka - 2026',
   signOff: 'End of notebook.',
 };
