@@ -41,48 +41,65 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       );
     });
 
-    // Desktop & Tablet Landscape Scroll Animation (Pill)
+    // Desktop & Tablet Landscape Scroll Animation (Pill geometry via GSAP; theme colours purely via CSS)
     mm.add("(min-width: 1024px), (min-width: 768px) and (orientation: landscape)", () => {
+      const container = containerRef.current;
+      if (!container) return;
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: "#hero",
           start: "top top",
           end: "70% top",
           scrub: 1,
+          onUpdate: (self) => {
+            container.style.setProperty('--nav-p', self.progress.toFixed(3));
+          },
         }
       });
 
-      tl.to(containerRef.current, {
+      container.classList.add('nav-pill-surface');
+      tl.to(container, {
         width: "1080px",
         padding: "12px 36px",
-        backgroundColor: "var(--nav-pill-bg)",
-        backdropFilter: "blur(24px)",
         borderRadius: "9999px",
-        border: "1px solid var(--nav-pill-border)",
-        boxShadow: "var(--nav-pill-shadow)",
         marginTop: "24px",
         ease: "none"
       }, 0);
+
+      return () => {
+        container.classList.remove('nav-pill-surface');
+        container.style.removeProperty('--nav-p');
+      };
     });
 
-    // Mobile & Tablet Portrait Scroll Animation (Blur only, no pill)
+    // Mobile & Tablet Portrait Scroll Animation (surface colours purely via CSS)
     mm.add("(max-width: 1023px) and (orientation: portrait), (max-width: 767px)", () => {
+      const container = containerRef.current;
+      if (!container) return;
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: "#hero",
           start: "top top",
           end: "70% top",
           scrub: 1,
+          onUpdate: (self) => {
+            container.style.setProperty('--nav-p', self.progress.toFixed(3));
+          },
         }
       });
 
-      tl.to(containerRef.current, {
-        backgroundColor: "var(--nav-pill-bg)",
-        backdropFilter: "blur(24px)",
-        borderBottom: "1px solid var(--nav-pill-border)",
+      container.classList.add('nav-bar-surface');
+      tl.to(container, {
         padding: "8px 24px",
         ease: "none"
       }, 0);
+
+      return () => {
+        container.classList.remove('nav-bar-surface');
+        container.style.removeProperty('--nav-p');
+      };
     });
 
     return () => mm.revert();
@@ -209,7 +226,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               aria-pressed={isDark}
               title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="ml-1 inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface hover:border-terracotta-accent transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+              className="ml-1 inline-flex items-center justify-center w-8 h-8 rounded-full border-0 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
             >
               {isDark ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
@@ -224,7 +241,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               aria-pressed={isDark}
               title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant text-light-on-surface hover:border-terracotta-accent transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full border-0 text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
             >
               {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
             </button>

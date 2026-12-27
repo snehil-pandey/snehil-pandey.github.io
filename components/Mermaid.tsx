@@ -12,12 +12,12 @@ function configureMermaid(isDark: boolean) {
     theme: 'base',
     themeVariables: isDark
       ? {
-          primaryColor: '#39322C',
+          primaryColor: '#211F1D',
           primaryTextColor: '#E9E0D4',
           primaryBorderColor: '#B77B62',
           lineColor: '#BDB1A2',
-          secondaryColor: '#302B27',
-          tertiaryColor: '#292623',
+          secondaryColor: '#292623',
+          tertiaryColor: '#181715',
           fontFamily: '"Lato", "Inter", sans-serif',
         }
       : {
@@ -73,7 +73,7 @@ export const Mermaid: React.FC<MermaidProps> = ({ code }) => {
 
   if (error) {
     return (
-      <div className="my-6 p-4 rounded-xl bg-light-tertiary-container/60 border border-terracotta-accent/30 text-terracotta-accent text-xs font-label overflow-x-auto">
+      <div className="my-6 p-4 rounded-xl bg-light-tertiary-container border border-terracotta-accent text-terracotta-accent text-xs font-label overflow-x-auto">
         <p className="font-bold mb-1">Mermaid Diagram Error</p>
         <pre className="whitespace-pre-wrap">{error}</pre>
         <div className="mt-2 pt-2 border-t border-terracotta-accent/20 text-light-on-surface-variant">

@@ -4,13 +4,12 @@ import { useTheme } from '../src/hooks/useTheme';
 import { DOODLES } from '../constants';
 
 /**
- * Dedicated, non-reloading cinematic theme-switch veil (~920ms).
- * Distinct from PageIntro: covers current view with the target paper tone,
- * settles the SP ink mark briefly, atomically swaps data-theme while covered,
- * then lifts smoothly—preserving scroll position, open modals, and GSAP state.
+ * Dedicated, non-reloading, direction-aware theme-switch veil (~920ms).
+ * Explicitly tracks `fromTheme`, `toTheme`, and `phase` ('covering' | 'swapping' | 'revealing').
+ * Distinct from PageIntro: never triggers on initial load.
  */
 const ThemeTransitionOverlay: React.FC = () => {
-  const { transition, commitTransitionTheme, finishTransition } = useTheme();
+  const { transition, setTransitionPhase, commitTransitionTheme, finishTransition } = useTheme();
   const veilRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
@@ -32,7 +31,7 @@ const ThemeTransitionOverlay: React.FC = () => {
       },
     });
 
-    // Phase 1: Soft paper/graphite veil covers current theme
+    // Phase 1: Soft veil of destination paper tone covers current theme
     tl.fromTo(
       veil,
       { opacity: 0 },
@@ -53,27 +52,39 @@ const ThemeTransitionOverlay: React.FC = () => {
       '-=0.18',
     );
 
-    // Phase 3: Atomically swap theme tokens/assets while fully covered
+    // Phase 3: Atomically swap authoritative theme while fully covered
     tl.add(() => {
+      setTransitionPhase('swapping');
       commitTransitionTheme();
     });
 
-    // Brief beat so swap settles before reveal
-    tl.to({}, { duration: 0.14 });
+    // Brief settle beat so navbar, surfaces, and assets all paint before lifting
+    tl.to({}, { duration: 0.16 });
 
-    // Phase 4: Mark fades, veil lifts to reveal the new theme
+    // Phase 4: Mark fades, veil lifts to reveal the destination theme
+    tl.add(() => {
+      setTransitionPhase('revealing');
+    });
     tl.to(mark, { opacity: 0, y: -4, duration: 0.18, ease: 'power2.in' });
     tl.to(veil, { opacity: 0, duration: 0.3, ease: 'power2.out' }, '-=0.1');
 
     return () => {
       tl.kill();
     };
-  }, [transition.active, transition.target, commitTransitionTheme, finishTransition]);
+  }, [
+    transition.active,
+    transition.fromTheme,
+    transition.toTheme,
+    setTransitionPhase,
+    commitTransitionTheme,
+    finishTransition,
+  ]);
 
   if (!transition.active) return null;
 
-  const isToDark = transition.target === 'dark';
-  const bgColor = isToDark ? '#211F1D' : '#FBF9F4';
+  const isLightToDark = transition.fromTheme === 'light' && transition.toTheme === 'dark';
+  const isToDark = transition.toTheme === 'dark';
+  const bgColor = isToDark ? '#181715' : '#FBF9F4';
   const inkColor = isToDark ? '#E9E0D4' : '#1B1C19';
   const accentColor = isToDark ? '#B77B62' : '#8A4F3B';
   const mutedColor = isToDark ? '#BDB1A2' : '#6E6F73';
@@ -84,6 +95,9 @@ const ThemeTransitionOverlay: React.FC = () => {
   return (
     <div
       ref={veilRef}
+      data-transition-from={transition.fromTheme}
+      data-transition-to={transition.toTheme}
+      data-transition-phase={transition.phase}
       aria-hidden="true"
       className="fixed inset-0 z-[9999999] flex flex-col items-center justify-center pointer-events-auto select-none"
       style={{ backgroundColor: bgColor, opacity: 0 }}
@@ -95,7 +109,8 @@ const ThemeTransitionOverlay: React.FC = () => {
           backgroundImage: grainUrl,
           backgroundSize: '512px 512px',
           backgroundRepeat: 'repeat',
-          opacity: isToDark ? 0.12 : 0.22,
+          filter: isToDark ? 'grayscale(1) brightness(0.42) contrast(0.6)' : 'none',
+          opacity: isToDark ? 0.06 : 0.22,
           mixBlendMode: isToDark ? 'normal' : 'multiply',
         }}
       />
@@ -113,7 +128,7 @@ const ThemeTransitionOverlay: React.FC = () => {
           className="font-label text-[11px] uppercase tracking-[0.28em]"
           style={{ color: mutedColor }}
         >
-          {isToDark ? 'Night paper' : 'Day paper'}
+          {isLightToDark ? 'Night paper' : 'Day paper'}
         </span>
       </div>
     </div>

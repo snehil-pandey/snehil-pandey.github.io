@@ -176,7 +176,7 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
           <div className="paper-grain fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
 
           {/* Header */}
-          <header className="px-4 sm:px-6 py-4 border-b border-light-outline-variant flex items-center justify-between bg-light-surface/90 backdrop-blur-md sticky top-0 z-10 relative">
+          <header className="px-4 sm:px-6 py-4 border-b border-light-outline-variant flex items-center justify-between bg-light-surface backdrop-blur-md sticky top-0 z-10 relative">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               {isBunch && (
                 <button
@@ -267,7 +267,8 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
             {/* Mobile Sidebar Overlay */}
             {isBunch && isSidebarOpen && (
               <div 
-                className="fixed inset-0 bg-dark-surface/20 z-40 md:hidden" 
+                className="fixed inset-0 z-40 md:hidden"
+                style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
                 onClick={() => setIsSidebarOpen(false)}
               />
             )}

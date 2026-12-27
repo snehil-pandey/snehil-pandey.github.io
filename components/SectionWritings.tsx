@@ -17,7 +17,7 @@ const STITCH_WRITING_IMAGES = [
 ];
 
 const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   useSectionReveal(sectionRef);
@@ -30,7 +30,7 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
         {/* Supplied mixed blue & terracotta watercolor wash along left margin */}
         <WatercolorWash src={getThemeAsset('blueTerracottaOverlap', theme)} delay={0.1} duration={4.2} seed={71} className="hidden md:block absolute -left-24 top-12 w-72 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
         {/* Supplied tall dusty-blue botanical branch along right margin */}
-        <img src={getThemeAsset('footerTallLeaf', theme)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="hover-float-slow hidden xl:block absolute -right-28 top-24 w-24 h-auto object-contain opacity-70 pointer-events-none select-none z-0" />
+        <img src={getThemeAsset('footerTallLeaf', theme)} alt="" aria-hidden="true" loading="lazy" decoding="async" className={`hover-float-slow hidden xl:block absolute top-24 h-auto object-contain opacity-70 pointer-events-none select-none z-0 ${isDark ? '-right-40 w-52' : '-right-28 w-24'}`} />
 
         <header className="flex items-end justify-between gap-4 relative z-10">
           <div className="flex flex-col gap-2.5">

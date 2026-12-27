@@ -66,7 +66,7 @@ const SectionFooter: React.FC = () => {
   return (
     <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
-      <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: `url('${getThemeAsset('charcoalPaperGrain', theme)}')`, backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
+      <div className="footer-grain absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: `url('${getThemeAsset('charcoalPaperGrain', theme)}')`, backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Scroll-drawn vine growing upward from bottom root across bottom-right to top (hidden on hamburger viewports) */}
       <FooterVine footerRef={footerRef} imageRef={botanicalRef} theme={theme} />
       {/* Supplied dark botanical composition: anchored directly at the bottom-left corner (no watercolor washes in footer) */}

@@ -3,26 +3,51 @@ import type { ThemeMode } from '../data/themeAssets';
 
 const STORAGE_KEY = 'portfolio-theme';
 
-function readInitialTheme(): ThemeMode {
+export type ThemeTransitionPhase = 'idle' | 'covering' | 'swapping' | 'revealing';
+
+export interface ThemeTransitionState {
+  active: boolean;
+  fromTheme: ThemeMode;
+  toTheme: ThemeMode;
+  phase: ThemeTransitionPhase;
+}
+
+/**
+ * Single authoritative initial theme resolver.
+ * Priority:
+ *  1. Valid theme already resolved by index.html inline script (`data-theme`).
+ *  2. Valid explicitly saved preference in localStorage.
+ *  3. System `prefers-color-scheme` preference.
+ *  4. Light theme fallback.
+ */
+function resolveInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined') {
     const attr = document.documentElement.dataset.theme;
     if (attr === 'light' || attr === 'dark') return attr;
   }
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // Ignore storage access errors (private browsing / sandboxed contexts)
-  }
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // Ignore storage access errors (private browsing / sandboxed contexts)
+    }
+    try {
+      if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch {
+      // Ignore matchMedia errors
+    }
   }
   return 'light';
 }
 
-interface ThemeTransitionState {
-  active: boolean;
-  target: ThemeMode;
+function syncRootTheme(next: ThemeMode) {
+  const root = document.documentElement;
+  root.dataset.theme = next;
+  root.style.colorScheme = next;
+  root.style.backgroundColor = next === 'dark' ? '#181715' : '#FBF9F4';
 }
 
 interface ThemeContextValue {
@@ -32,27 +57,40 @@ interface ThemeContextValue {
   transition: ThemeTransitionState;
   setTheme: (next: ThemeMode) => void;
   toggleTheme: () => void;
+  setTransitionPhase: (phase: ThemeTransitionPhase) => void;
   commitTransitionTheme: () => void;
   finishTransition: () => void;
 }
 
+const initialFallback: ThemeMode = 'light';
+
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'light',
+  theme: initialFallback,
   isDark: false,
   isSwitching: false,
-  transition: { active: false, target: 'light' },
+  transition: { active: false, fromTheme: initialFallback, toTheme: initialFallback, phase: 'idle' },
   setTheme: () => {},
   toggleTheme: () => {},
+  setTransitionPhase: () => {},
   commitTransitionTheme: () => {},
   finishTransition: () => {},
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme);
-  const [transition, setTransition] = useState<ThemeTransitionState>({ active: false, target: readInitialTheme() });
+  const [theme, setThemeState] = useState<ThemeMode>(resolveInitialTheme);
+  const [transition, setTransition] = useState<ThemeTransitionState>(() => {
+    const resolved = resolveInitialTheme();
+    return { active: false, fromTheme: resolved, toTheme: resolved, phase: 'idle' };
+  });
+
+  const themeRef = useRef<ThemeMode>(theme);
   const switchingRef = useRef(false);
-  const pendingRef = useRef<{ next: ThemeMode; persist: boolean } | null>(null);
+  const pendingRef = useRef<{ from: ThemeMode; to: ThemeMode; persist: boolean } | null>(null);
   const failsafeRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   const clearFailsafe = () => {
     if (failsafeRef.current !== null) {
@@ -62,7 +100,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const applyThemeImmediate = useCallback((next: ThemeMode, persist: boolean) => {
-    document.documentElement.dataset.theme = next;
+    syncRootTheme(next);
+    themeRef.current = next;
     setThemeState(next);
     if (persist) {
       try {
@@ -73,28 +112,35 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, []);
 
+  const setTransitionPhase = useCallback((phase: ThemeTransitionPhase) => {
+    setTransition((prev) => (prev.active && prev.phase !== phase ? { ...prev, phase } : prev));
+  }, []);
+
   const commitTransitionTheme = useCallback(() => {
     const pending = pendingRef.current;
     if (!pending) return;
     pendingRef.current = null;
-    applyThemeImmediate(pending.next, pending.persist);
+    applyThemeImmediate(pending.to, pending.persist);
   }, [applyThemeImmediate]);
 
   const finishTransition = useCallback(() => {
     clearFailsafe();
+    let finalTheme = themeRef.current;
     if (pendingRef.current) {
       const pending = pendingRef.current;
       pendingRef.current = null;
-      applyThemeImmediate(pending.next, pending.persist);
+      finalTheme = pending.to;
+      applyThemeImmediate(pending.to, pending.persist);
     }
     switchingRef.current = false;
     document.documentElement.classList.remove('theme-switching');
-    setTransition((prev) => (prev.active ? { ...prev, active: false } : prev));
+    setTransition({ active: false, fromTheme: finalTheme, toTheme: finalTheme, phase: 'idle' });
   }, [applyThemeImmediate]);
 
   const startThemeChange = useCallback(
     (next: ThemeMode, persist: boolean) => {
-      if (next === theme || switchingRef.current) return;
+      const from = themeRef.current;
+      if (next === from || switchingRef.current) return;
 
       const prefersReduced =
         typeof window !== 'undefined' &&
@@ -107,28 +153,29 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
 
       switchingRef.current = true;
-      pendingRef.current = { next, persist };
+      pendingRef.current = { from, to: next, persist };
       document.documentElement.classList.add('theme-switching');
-      setTransition({ active: true, target: next });
+      setTransition({ active: true, fromTheme: from, toTheme: next, phase: 'covering' });
 
       // Hard failsafe so the overlay can never stay stuck if an animation callback is interrupted
       clearFailsafe();
       failsafeRef.current = window.setTimeout(() => {
         finishTransition();
-      }, 1400);
+      }, 1500);
     },
-    [theme, applyThemeImmediate, finishTransition],
+    [applyThemeImmediate, finishTransition],
   );
 
   const setTheme = useCallback((next: ThemeMode) => startThemeChange(next, true), [startThemeChange]);
 
   const toggleTheme = useCallback(() => {
-    startThemeChange(theme === 'dark' ? 'light' : 'dark', true);
-  }, [theme, startThemeChange]);
+    const current = themeRef.current;
+    startThemeChange(current === 'dark' ? 'light' : 'dark', true);
+  }, [startThemeChange]);
 
-  // Keep DOM attribute synced on mount (no replay of entrance timelines)
+  // Keep root attributes strictly synced with resolved theme on mount (no entrance replay)
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    syncRootTheme(theme);
   }, [theme]);
 
   // Clean up failsafe on unmount
@@ -144,6 +191,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     if (!mq) return;
     const onChange = (e: MediaQueryListEvent) => {
+      if (switchingRef.current) return;
       let saved: string | null = null;
       try {
         saved = window.localStorage.getItem(STORAGE_KEY);
@@ -167,6 +215,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         transition,
         setTheme,
         toggleTheme,
+        setTransitionPhase,
         commitTransitionTheme,
         finishTransition,
       }}

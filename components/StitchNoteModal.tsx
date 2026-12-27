@@ -46,7 +46,8 @@ const StitchNoteModal: React.FC<StitchNoteModalProps> = ({ activeNoteKey, onClos
   return (
     <div
       id="note-modal"
-      className="fixed inset-0 z-[120] bg-light-on-surface/50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4"
+      style={{ backgroundColor: 'rgba(16, 15, 14, 0.65)' }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="note-modal-title"

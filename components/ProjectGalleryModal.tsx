@@ -137,7 +137,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
         onClick={onClose}
-        className="fixed inset-0 z-[999999] bg-[var(--bg)]/[0.97] backdrop-blur-sm flex flex-col justify-between items-center select-none"
+        className="fixed inset-0 z-[999999] backdrop-blur-sm flex flex-col justify-between items-center select-none"
         style={{
           position: 'fixed',
           top: 0,
@@ -147,7 +147,8 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
           width: '100vw',
           height: '100dvh',
           margin: 0,
-          padding: 0
+          padding: 0,
+          backgroundColor: 'var(--bg)',
         }}
       >
         {/* Subtle cotton paper grain overlay */}
@@ -163,7 +164,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
         {/* Top Header Bar */}
         <header 
           onClick={(e) => e.stopPropagation()} 
-          className="relative w-full max-w-7xl mx-auto px-6 sm:px-8 py-4 sm:py-5 flex items-center justify-between text-light-on-surface border-b border-light-outline-variant/80 shrink-0 z-[1000000]"
+          className="relative w-full max-w-7xl mx-auto px-6 sm:px-8 py-4 sm:py-5 flex items-center justify-between text-light-on-surface border-b border-light-outline-variant shrink-0 z-[1000000]"
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <span className="font-headline italic text-2xl sm:text-3xl font-medium text-light-on-surface">
@@ -203,7 +204,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
           onTouchCancel={handleTouchCancel}
           className="relative w-full max-w-6xl flex-1 flex items-center justify-center px-4 sm:px-8 py-5 sm:py-7 min-h-0 z-10"
         >
-          <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-[2px] ink-dashed-frame bg-light-surface-container-lowest/90 p-3 sm:p-5 shadow-[0_12px_40px_rgba(0,0,0,0.08)]">
+          <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-[2px] ink-dashed-frame bg-light-surface-container-lowest p-3 sm:p-5 shadow-[0_12px_40px_rgba(0,0,0,0.08)]">
             <AnimatePresence mode="wait">
               <motion.img
                 key={activeIndex}
@@ -225,7 +226,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
                   e.stopPropagation();
                   handlePrev();
                 }}
-                className="absolute left-3 sm:left-5 p-2.5 sm:p-3 rounded-full bg-light-surface/92 hover:bg-light-secondary-container text-light-on-surface border border-warm-stone backdrop-blur-sm transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-md z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+                className="absolute left-3 sm:left-5 p-2.5 sm:p-3 rounded-full bg-light-surface-container-high hover:bg-light-secondary-container text-light-on-surface border border-warm-stone backdrop-blur-sm transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-md z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
                 aria-label="Previous Snapshot"
               >
                 <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -240,7 +241,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
                   e.stopPropagation();
                   handleNext();
                 }}
-                className="absolute right-3 sm:right-5 p-2.5 sm:p-3 rounded-full bg-light-surface/92 hover:bg-light-secondary-container text-light-on-surface border border-warm-stone backdrop-blur-sm transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-md z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+                className="absolute right-3 sm:right-5 p-2.5 sm:p-3 rounded-full bg-light-surface-container-high hover:bg-light-secondary-container text-light-on-surface border border-warm-stone backdrop-blur-sm transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-md z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
                 aria-label="Next Snapshot"
               >
                 <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -253,7 +254,7 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
         {images.length > 1 && (
           <footer 
             onClick={(e) => e.stopPropagation()} 
-            className="relative w-full max-w-5xl mx-auto px-4 sm:px-8 py-4 shrink-0 border-t border-light-outline-variant/80 flex items-center justify-center gap-3 overflow-x-auto z-[1000000]"
+            className="relative w-full max-w-5xl mx-auto px-4 sm:px-8 py-4 shrink-0 border-t border-light-outline-variant flex items-center justify-center gap-3 overflow-x-auto z-[1000000]"
           >
             {images.map((imgSrc, idx) => (
               <button
