@@ -1,21 +1,34 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { useTheme } from '../src/hooks/useTheme';
+import { waitForThemeReadiness } from '../src/utils/themeReadiness';
 import { DOODLES } from '../constants';
 
 /**
- * Dedicated, non-reloading, direction-aware theme-switch veil (~920ms).
- * Explicitly tracks `fromTheme`, `toTheme`, and `phase` ('covering' | 'swapping' | 'revealing').
- * Distinct from PageIntro: never triggers on initial load.
+ * Dedicated, readiness-gated, direction-aware theme-switch veil.
+ *
+ * Explicit lifecycle:
+ *   covering -> applying -> waiting-for-readiness -> revealing -> complete/idle
+ *
+ * Reveals ONLY when:
+ *   1. Covering choreography has finished, AND
+ *   2. Destination theme, Navbar tokens, and visible viewport assets are committed/decoded
+ *      (bounded by timeout so a broken/slow resource never deadlocks the UI).
  */
 const ThemeTransitionOverlay: React.FC = () => {
   const { transition, setTransitionPhase, commitTransitionTheme, finishTransition } = useTheme();
   const veilRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
+  const runIdRef = useRef(0);
 
   useEffect(() => {
     if (!transition.active) return;
+
+    const myRunId = ++runIdRef.current;
+    let cancelled = false;
+    const isStale = () => cancelled || runIdRef.current !== myRunId;
+
     const veil = veilRef.current;
     const mark = markRef.current;
     const line = lineRef.current;
@@ -25,51 +38,60 @@ const ThemeTransitionOverlay: React.FC = () => {
       return;
     }
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        finishTransition();
+    let revealTl: gsap.core.Timeline | null = null;
+
+    const coverTl = gsap.timeline({
+      onComplete: async () => {
+        if (isStale()) return;
+
+        // Stage C — Apply destination theme atomically while veil fully covers the viewport
+        setTransitionPhase('applying');
+        commitTransitionTheme();
+
+        // Stage D — Wait for real destination readiness (viewport images + paint commit)
+        if (isStale()) return;
+        setTransitionPhase('waiting-for-readiness');
+        await waitForThemeReadiness(1200);
+
+        if (isStale()) return;
+
+        // Stage E — Reveal destination theme only after both choreography & readiness complete
+        setTransitionPhase('revealing');
+        revealTl = gsap.timeline({
+          onComplete: () => {
+            if (isStale()) return;
+            setTransitionPhase('complete');
+            finishTransition();
+          },
+        });
+        revealTl.to(mark, { opacity: 0, y: -4, duration: 0.18, ease: 'power2.in' });
+        revealTl.to(veil, { opacity: 0, duration: 0.28, ease: 'power2.out' }, '-=0.1');
       },
     });
 
-    // Phase 1: Soft veil of destination paper tone covers current theme
-    tl.fromTo(
+    // Stage B — Covering choreography
+    coverTl.fromTo(
       veil,
       { opacity: 0 },
-      { opacity: 1, duration: 0.28, ease: 'power2.inOut' },
+      { opacity: 1, duration: 0.26, ease: 'power2.inOut' },
     );
-
-    // Phase 2: SP ink mark & hairline rule settle into view
-    tl.fromTo(
+    coverTl.fromTo(
       mark,
       { opacity: 0, scale: 0.94, y: 6 },
-      { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: 'power2.out' },
-      '-=0.12',
+      { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: 'power2.out' },
+      '-=0.1',
     );
-    tl.fromTo(
+    coverTl.fromTo(
       line,
       { scaleX: 0 },
-      { scaleX: 1, duration: 0.26, ease: 'power2.inOut' },
-      '-=0.18',
+      { scaleX: 1, duration: 0.24, ease: 'power2.inOut' },
+      '-=0.16',
     );
 
-    // Phase 3: Atomically swap authoritative theme while fully covered
-    tl.add(() => {
-      setTransitionPhase('swapping');
-      commitTransitionTheme();
-    });
-
-    // Brief settle beat so navbar, surfaces, and assets all paint before lifting
-    tl.to({}, { duration: 0.16 });
-
-    // Phase 4: Mark fades, veil lifts to reveal the destination theme
-    tl.add(() => {
-      setTransitionPhase('revealing');
-    });
-    tl.to(mark, { opacity: 0, y: -4, duration: 0.18, ease: 'power2.in' });
-    tl.to(veil, { opacity: 0, duration: 0.3, ease: 'power2.out' }, '-=0.1');
-
     return () => {
-      tl.kill();
+      cancelled = true;
+      coverTl.kill();
+      revealTl?.kill();
     };
   }, [
     transition.active,

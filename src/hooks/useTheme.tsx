@@ -3,7 +3,13 @@ import type { ThemeMode } from '../data/themeAssets';
 
 const STORAGE_KEY = 'portfolio-theme';
 
-export type ThemeTransitionPhase = 'idle' | 'covering' | 'swapping' | 'revealing';
+export type ThemeTransitionPhase =
+  | 'idle'
+  | 'covering'
+  | 'applying'
+  | 'waiting-for-readiness'
+  | 'revealing'
+  | 'complete';
 
 export interface ThemeTransitionState {
   active: boolean;
@@ -161,7 +167,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       clearFailsafe();
       failsafeRef.current = window.setTimeout(() => {
         finishTransition();
-      }, 1500);
+      }, 2200);
     },
     [applyThemeImmediate, finishTransition],
   );

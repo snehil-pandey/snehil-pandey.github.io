@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useTheme } from '../src/hooks/useTheme';
+import { waitForInitialReadiness } from '../src/utils/themeReadiness';
 
 interface PageIntroProps {
   onComplete?: () => void;
@@ -64,6 +65,14 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       }
     };
     window.addEventListener('keydown', onKeyDown);
+
+    // Start critical initial resource readiness check in parallel with intro choreography
+    let isCancelled = false;
+    const readinessPromise = waitForInitialReadiness(2500);
+    let resourcesReady = false;
+    readinessPromise.then(() => {
+      resourcesReady = true;
+    });
 
     const sPath = sStrokeRef.current;
     if (!sPath) return () => window.removeEventListener('keydown', onKeyDown);
@@ -271,7 +280,12 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       eraseRafRef.current = requestAnimationFrame(animateErase);
     }
 
-    function fadeAndFinish() {
+    async function fadeAndFinish() {
+      // Two-gate reveal: choreography complete AND critical initial resources ready (bounded)
+      if (!resourcesReady) {
+        await readinessPromise;
+      }
+      if (isCancelled) return;
       notifyComplete();
       if (containerRef.current) {
         gsap.to(containerRef.current, {
@@ -288,6 +302,7 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
     }
 
     return () => {
+      isCancelled = true;
       window.removeEventListener('keydown', onKeyDown);
       cancelAnimationFrame(eraseRafRef.current);
       tl.kill();

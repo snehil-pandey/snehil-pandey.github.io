@@ -72,6 +72,7 @@
   --hero-surname-color: #1B1C19;
   --hero-cta-bg: #1B1C1E;
   --hero-cta-fg: #FFFFFF;
+  --btn-primary-hover: #303032;
   --nav-pill-bg: rgba(251, 249, 244, 0.88);
   --nav-pill-border: rgba(210, 198, 178, 0.7);
   --nav-pill-shadow: 0 20px 50px rgba(27, 28, 25, 0.06);
@@ -179,6 +180,7 @@
   --hero-surname-color: #D69BAA;
   --hero-cta-bg: #B77B62;
   --hero-cta-fg: #100F0E;
+  --btn-primary-hover: #D99A76;
   --nav-pill-bg: rgba(24, 23, 21, 0.88);
   --nav-pill-border: transparent;
   --nav-pill-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
@@ -322,6 +324,16 @@
 [data-theme="dark"] .rounded-full.border-light-outline-variant {
   border-image-source: none !important;
   border-color: rgba(72, 64, 57, 0.5) !important;
+}
+[data-theme="dark"] .rounded-full.border-light-outline-variant:hover {
+  border-color: var(--amber) !important;
+}
+/* Primary button hover in dark mode: brighten terracotta -> warm amber keeping high-contrast #100F0E text */
+[data-theme="dark"] .open-note-btn:hover,
+[data-theme="dark"] [data-component-id="button-primary"]:hover,
+[data-theme="dark"] .hover\:bg-light-primary-container:hover {
+  background-color: var(--btn-primary-hover) !important;
+  color: var(--color-light-on-primary) !important;
 }
 [data-theme="dark"] .highlighter-chip,
 [data-theme="dark"] span.border-light-outline-variant.rounded-sm {
