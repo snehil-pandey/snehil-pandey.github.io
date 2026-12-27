@@ -1,8 +1,294 @@
 
 /* Global Responsiveness & Typography Scaling */
-:root {
+:root,
+[data-theme="light"] {
+  color-scheme: light;
   --font-sans: 'Lato', 'Inter', sans-serif;
   --font-serif: 'Cormorant', 'Instrument Serif', serif;
+
+  /* Exact existing light theme tokens */
+  --bg: #FBF9F4;
+  --bg-alt: #FBF9F4;
+  --surface: #F0EEE9;
+  --surface-raised: #F5F3EE;
+  --footer: #141517;
+  --text: #1B1C19;
+  --text-secondary: #3C3E42;
+  --text-muted: #6E6F73;
+  --divider: #D5D4CE;
+
+  --cyan: #486174;
+  --periwinkle: #486174;
+  --violet: #6E7861;
+  --magenta: #8A4F3B;
+  --rose: #8A4F3B;
+  --coral: #8A4F3B;
+  --amber: #8A4F3B;
+  --champagne: #EFE6D8;
+  --forest: #6E7861;
+  --teal: #486174;
+  --silver: #2B2C2E;
+
+  --color-olive-accent: #6E7861;
+  --color-terracotta-accent: #8A4F3B;
+  --color-terracotta-dark-highlight: #D99B82;
+  --color-warm-beige-wash: #EFE6D8;
+  --color-warm-stone: #D2C6B2;
+  --color-dusty-blue-light: #95AEC3;
+  --color-light-primary: #1B1C1E;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #303032;
+  --color-light-on-primary-container: #F2F0F3;
+  --color-light-secondary: #486174;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #EFE6D8;
+  --color-light-on-secondary-container: #1B1C19;
+  --color-light-tertiary: #8A4F3B;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #FFEDE8;
+  --color-light-on-tertiary-container: #522212;
+  --color-light-background: #FBF9F4;
+  --color-light-on-background: #1B1C19;
+  --color-light-surface: #FBF9F4;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F5F3EE;
+  --color-light-surface-container: #F0EEE9;
+  --color-light-surface-container-high: #EAE8E3;
+  --color-light-on-surface: #1B1C19;
+  --color-light-on-surface-variant: #3C3E42;
+  --color-light-outline: #6E6F73;
+  --color-light-outline-variant: #D5D4CE;
+  --color-dark-primary: #E4E2DD;
+  --color-dark-on-primary: #1B1C1E;
+  --color-dark-secondary: #D99B82;
+  --color-dark-on-secondary: #1B1C1E;
+  --color-dark-surface: #141517;
+  --color-dark-surface-container: #1E2022;
+  --color-dark-on-surface: #E4E2DD;
+  --color-dark-on-surface-variant: #B8B8B4;
+  --color-dark-outline: #5D5E62;
+  --color-dark-outline-variant: #2F3034;
+
+  --hero-surname-color: #1B1C19;
+  --hero-cta-bg: #1B1C1E;
+  --hero-cta-fg: #FFFFFF;
+  --nav-pill-bg: rgba(251, 249, 244, 0.88);
+  --nav-pill-border: rgba(210, 198, 178, 0.7);
+  --nav-pill-shadow: 0 20px 50px rgba(27, 28, 25, 0.06);
+  --selection-bg: #EFE6D8;
+  --selection-fg: #1B1C19;
+  --focus-ring: #8A4F3B;
+  --md-link: #8A4F3B;
+  --md-link-hover: #522212;
+  --md-link-border: rgba(138, 79, 59, 0.35);
+  --md-blockquote-border: #D2C6B2;
+  --md-blockquote-text: #45474A;
+  --md-code-bg: #F0EEE9;
+  --md-code-fg: #1B1C19;
+  --md-pre-bg: #1E2022;
+  --md-pre-fg: #E4E2DD;
+  --md-pre-border: #2F3034;
+  --md-th-bg: #F5F3EE;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Warm Graphite / Smoky Nocturne palette */
+  --bg: #211F1D;
+  --bg-alt: #292623;
+  --surface: #302B27;
+  --surface-raised: #39322C;
+  --footer: #191715;
+  --text: #E9E0D4;
+  --text-secondary: #BDB1A2;
+  --text-muted: #92877B;
+  --divider: #484039;
+
+  /* Restrained colourful accents */
+  --terracotta: #B77B62;
+  --rose: #C18C91;
+  --pink: #D69BAA;
+  --amber: #D99A76;
+  --olive: #849477;
+  --sage: #A0A78A;
+  --violet: #A98ACB;
+  --periwinkle: #9294C7;
+  --cyan: #75A9B0;
+  --champagne: #D9C5A5;
+  --coral: #B77B62;
+  --magenta: #C18C91;
+  --forest: #849477;
+  --teal: #75A9B0;
+  --silver: #E9E0D4;
+
+  /* Map existing Tailwind semantic tokens onto Warm Graphite */
+  --color-olive-accent: #849477;
+  --color-terracotta-accent: #B77B62;
+  --color-terracotta-dark-highlight: #D99A76;
+  --color-warm-beige-wash: #39322C;
+  --color-warm-stone: #484039;
+  --color-dusty-blue-light: #75A9B0;
+  --color-light-primary: #B77B62;
+  --color-light-on-primary: #191715;
+  --color-light-primary-container: #39322C;
+  --color-light-on-primary-container: #E9E0D4;
+  --color-light-secondary: #D99A76;
+  --color-light-on-secondary: #191715;
+  --color-light-secondary-container: #39322C;
+  --color-light-on-secondary-container: #E9E0D4;
+  --color-light-tertiary: #D99A76;
+  --color-light-on-tertiary: #191715;
+  --color-light-tertiary-container: #39322C;
+  --color-light-on-tertiary-container: #D69BAA;
+  --color-light-background: #211F1D;
+  --color-light-on-background: #E9E0D4;
+  --color-light-surface: #211F1D;
+  --color-light-surface-container-lowest: #302B27;
+  --color-light-surface-container-low: #292623;
+  --color-light-surface-container: #302B27;
+  --color-light-surface-container-high: #39322C;
+  --color-light-on-surface: #E9E0D4;
+  --color-light-on-surface-variant: #BDB1A2;
+  --color-light-outline: #92877B;
+  --color-light-outline-variant: #484039;
+  --color-dark-primary: #E9E0D4;
+  --color-dark-on-primary: #191715;
+  --color-dark-secondary: #D99A76;
+  --color-dark-on-secondary: #191715;
+  --color-dark-surface: #191715;
+  --color-dark-surface-container: #302B27;
+  --color-dark-on-surface: #E9E0D4;
+  --color-dark-on-surface-variant: #BDB1A2;
+  --color-dark-outline: #92877B;
+  --color-dark-outline-variant: #484039;
+
+  --hero-surname-color: #D69BAA;
+  --hero-cta-bg: #B77B62;
+  --hero-cta-fg: #191715;
+  --nav-pill-bg: rgba(33, 31, 29, 0.88);
+  --nav-pill-border: rgba(72, 64, 57, 0.88);
+  --nav-pill-shadow: 0 20px 50px rgba(15, 13, 11, 0.5);
+  --selection-bg: #484039;
+  --selection-fg: #E9E0D4;
+  --focus-ring: #D99A76;
+  --md-link: #D99A76;
+  --md-link-hover: #D69BAA;
+  --md-link-border: rgba(217, 154, 118, 0.45);
+  --md-blockquote-border: #B77B62;
+  --md-blockquote-text: #BDB1A2;
+  --md-code-bg: #39322C;
+  --md-code-fg: #E9E0D4;
+  --md-pre-bg: #191715;
+  --md-pre-fg: #E9E0D4;
+  --md-pre-border: #484039;
+  --md-th-bg: #302B27;
+}
+
+/* Smooth 300ms colour transitions on theme switch (disabled for reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .portfolio-scroll-container,
+  section,
+  footer,
+  article,
+  header,
+  .highlighter-chip,
+  .ink-dashed-frame {
+    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+  }
+}
+
+/* Dark theme blending, grain, portrait dimming & restrained glow helpers */
+[data-theme="dark"] .mix-blend-multiply {
+  mix-blend-mode: normal !important;
+}
+[data-theme="dark"] .paper-grain {
+  background-image: url("/assets/dark/textures/light/ivory-grain.webp");
+  opacity: 0.11;
+  mix-blend-mode: normal;
+}
+[data-theme="dark"] .portrait,
+[data-theme="dark"] .photo-warm-mono {
+  filter: brightness(0.9) grayscale(65%) contrast(1.04);
+}
+[data-theme="dark"] .portrait {
+  filter: brightness(0.9);
+}
+[data-theme="dark"] .hero-ink-svg g path:not([fill="#f8f1e3"]):not([fill="#c9c5bd"]):not([fill="#8f969f"]),
+[data-theme="dark"] .hero-ink-svg .hero-arrow-head {
+  fill: #BDB1A2;
+}
+[data-theme="dark"] .hero-ink-svg path[fill="#f8f1e3"] {
+  fill: #39322C;
+}
+[data-theme="dark"] .hero-plane-dash {
+  fill: #BDB1A2 !important;
+}
+/* Pause ambient hover floats during cinematic theme switch */
+.theme-switching .hover-float,
+.theme-switching .hover-float-alt,
+.theme-switching .hover-float-slow {
+  animation-play-state: paused !important;
+}
+.glow-layer {
+  display: none;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.48;
+}
+[data-theme="dark"] .glow-layer {
+  display: block;
+}
+[data-theme="dark"] .ink-dashed-frame {
+  border-color: rgba(189, 177, 162, 0.28);
+}
+[data-theme="dark"] .border-light-outline-variant:not(.border-t):not(.border-b):not(.rounded-full):not(span.rounded-sm),
+[data-theme="dark"] .rounded-full.border-light-outline-variant,
+[data-theme="dark"] .border-dark-outline-variant:not(.border-t):not(.border-b) {
+  border-image-source: none !important;
+  border-color: var(--divider) !important;
+}
+[data-theme="dark"] .highlighter-chip,
+[data-theme="dark"] span.border-light-outline-variant.rounded-sm {
+  background-image: none !important;
+  background-color: var(--surface-raised) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--divider) !important;
+  border-radius: 9999px !important;
+  padding: 4px 12px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-theme="dark"] .highlighter-chip::before,
+[data-theme="dark"] span.border-light-outline-variant.rounded-sm::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--terracotta);
+  flex-shrink: 0;
+}
+[data-theme="dark"] .highlighter-chip:nth-child(4n+2)::before,
+[data-theme="dark"] span.border-light-outline-variant.rounded-sm:nth-child(4n+2)::before {
+  background-color: var(--olive);
+}
+[data-theme="dark"] .highlighter-chip:nth-child(4n+3)::before,
+[data-theme="dark"] span.border-light-outline-variant.rounded-sm:nth-child(4n+3)::before {
+  background-color: var(--violet);
+}
+[data-theme="dark"] .highlighter-chip:nth-child(4n+4)::before,
+[data-theme="dark"] span.border-light-outline-variant.rounded-sm:nth-child(4n+4)::before {
+  background-color: var(--amber);
+}
+[data-theme="dark"] .skill-icon-fill {
+  fill: var(--surface-raised) !important;
+  fill-opacity: 0.9 !important;
+}
+[data-theme="dark"] .dark-tape-dim {
+  filter: brightness(0.42) saturate(0.65) contrast(1.05);
+  opacity: 0.72 !important;
 }
 
 html,
@@ -36,8 +322,8 @@ body,
 
 body {
   font-family: var(--font-sans);
-  background-color: #FBF9F4;
-  color: #1B1C19;
+  background-color: var(--bg);
+  color: var(--text);
   margin: 0;
   padding: 0;
 }
@@ -135,8 +421,8 @@ body {
 }
 
 ::selection {
-  background: #EFE6D8;
-  color: #1B1C19;
+  background: var(--selection-bg);
+  color: var(--selection-fg);
 }
 
 /* Eliminate 300ms tap delay on mobile browsers */
@@ -150,7 +436,7 @@ button,
 a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid #8A4F3B;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -168,7 +454,7 @@ button:focus-visible,
 /* Markdown Body Styles - Notebook Theme */
 .markdown-body {
   font-family: var(--font-sans);
-  color: #1B1C19;
+  color: var(--text);
   line-height: 1.8;
 }
 
@@ -182,7 +468,7 @@ button:focus-visible,
   line-height: 1.18;
   margin-top: 2.5rem;
   margin-bottom: 1.25rem;
-  color: #1B1C19;
+  color: var(--text);
 }
 
 .markdown-body h1 { font-size: clamp(2.15rem, 4.5vw, 3.25rem); }
@@ -193,30 +479,30 @@ button:focus-visible,
 .markdown-body p {
   margin-bottom: 1.4rem;
   font-size: 1.0625rem;
-  color: #1B1C19;
+  color: var(--text);
 }
 
 .markdown-body.prose a {
-  color: #8A4F3B;
+  color: var(--md-link);
   text-decoration: none !important;
   font-weight: 600;
-  border-bottom: 1px solid rgba(138, 79, 59, 0.35);
+  border-bottom: 1px solid var(--md-link-border);
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .markdown-body.prose a:hover {
-  color: #522212;
-  border-bottom-color: #8A4F3B;
+  color: var(--md-link-hover);
+  border-bottom-color: var(--md-link);
 }
 
 .markdown-body blockquote {
-  border-left: 2px solid #D2C6B2;
+  border-left: 2px solid var(--md-blockquote-border);
   padding-left: 1.75rem;
   margin: 2.5rem 0;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 1.4rem;
-  color: #45474A;
+  color: var(--md-blockquote-text);
 }
 
 @media (max-width: 768px) {
@@ -259,7 +545,7 @@ button:focus-visible,
 
 .markdown-body hr {
   border: 0;
-  border-top: 1px solid #D5D4CE;
+  border-top: 1px solid var(--divider);
   margin: 3.5rem 0;
 }
 
@@ -274,18 +560,18 @@ button:focus-visible,
 
 .markdown-body code {
   font-family: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  background-color: #F0EEE9;
-  color: #1B1C19;
-  border: 1px solid #D5D4CE;
+  background-color: var(--md-code-bg);
+  color: var(--md-code-fg);
+  border: 1px solid var(--divider);
   padding: 0.15rem 0.4rem;
   border-radius: 0.25rem;
   font-size: 0.85em;
 }
 
 .markdown-body pre {
-  background-color: #1E2022;
-  color: #E4E2DD;
-  border: 1px solid #2F3034;
+  background-color: var(--md-pre-bg);
+  color: var(--md-pre-fg);
+  border: 1px solid var(--md-pre-border);
   padding: 1.35rem 1.5rem;
   border-radius: 0.75rem;
   overflow-x: auto;
@@ -312,13 +598,13 @@ button:focus-visible,
 
 .markdown-body th,
 .markdown-body td {
-  border: 1px solid #D5D4CE;
+  border: 1px solid var(--divider);
   padding: 0.65rem 0.9rem;
   text-align: left;
 }
 
 .markdown-body th {
-  background-color: #F5F3EE;
+  background-color: var(--md-th-bg);
   font-family: 'Source Code Pro', monospace;
   font-size: 0.75rem;
   letter-spacing: 0.06em;

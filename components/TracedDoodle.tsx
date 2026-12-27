@@ -1,6 +1,7 @@
 import React, { useId, useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { TRACED_DOODLES } from '../src/data/tracedDoodles';
+import { useTheme } from '../src/hooks/useTheme';
 
 interface TracedDoodleProps {
   name: keyof typeof TRACED_DOODLES;
@@ -15,11 +16,13 @@ const TracedDoodle: React.FC<TracedDoodleProps> = ({
   duration = 1.4,
   reverse = false,
 }) => {
+  const { isDark } = useTheme();
   const svgRef = useRef<SVGSVGElement>(null);
   const maskPathRef = useRef<SVGPathElement>(null);
   const rawId = useId();
   const maskId = `traced-mask-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const data = TRACED_DOODLES[name];
+  const resolvedFill = data ? (isDark ? data.darkFill : data.fill) : 'currentColor';
 
   useLayoutEffect(() => {
     const svg = svgRef.current;
@@ -110,14 +113,14 @@ const TracedDoodle: React.FC<TracedDoodleProps> = ({
         </mask>
       </defs>
       <g mask={`url(#${maskId})`}>
-        <path d={data.ribbon} fill={data.fill} fillOpacity="0.92" />
+        <path d={data.ribbon} fill={resolvedFill} fillOpacity="0.92" />
       </g>
       {data.extras.map((d, idx) => (
         <path
           key={idx}
           className="traced-extra"
           d={d}
-          fill={data.fill}
+          fill={resolvedFill}
           fillOpacity="0.92"
         />
       ))}

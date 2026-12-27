@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { useTheme } from '../src/hooks/useTheme';
 
 interface PageIntroProps {
   onComplete?: () => void;
@@ -14,6 +15,8 @@ const P_PATH_1_D = "M183.581604,166.474762 C181.139435,166.239273 179.142609,166
 const P_PATH_2_D = "M236.720215,344.004120 C239.453583,350.323090 244.382339,352.423065 250.468842,352.744659 C255.121399,352.990509 259.765808,353.389099 264.414581,353.708771 C266.424652,353.846985 268.401184,354.033905 269.770813,356.372711 C268.206482,359.443451 265.210815,359.055634 262.533478,359.060944 C238.549652,359.108307 214.565689,359.099823 190.581772,359.092896 C186.751801,359.091766 182.916473,359.122498 179.094299,358.928253 C177.332855,358.838745 174.981628,358.695557 175.036987,356.222443 C175.093338,353.704102 177.434296,353.855682 179.217117,353.779510 C182.210907,353.651581 185.218643,353.796051 188.207306,353.611694 C198.666275,352.966644 204.899780,347.618622 204.367203,337.312805 C203.833298,326.981354 206.389496,320.174927 216.004486,314.956177 C224.711227,310.230408 229.219177,301.189362 232.116531,291.663177 C232.572861,290.162750 232.182281,288.229523 234.101715,287.036163 C236.026581,288.209686 235.292877,290.195709 235.301682,291.795319 C235.370407,304.286804 235.392502,316.779114 235.323761,329.270569 C235.297119,334.110352 235.358337,338.917877 236.720215,344.004120 z";
 
 const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) => {
+  const { isDark } = useTheme();
+  const inkColor = isDark ? '#E9E0D4' : '#1B1C19';
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const sStrokeRef = useRef<SVGPathElement>(null);
@@ -135,9 +138,9 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
         return;
       }
 
-      // Draw initial complete white logo onto canvas
+      // Draw initial complete theme-matched logo onto canvas
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = document.documentElement.dataset.theme === 'dark' ? '#E9E0D4' : '#1B1C19';
 
       const pathS = new Path2D(S_PATH_D);
       const pathP1 = new Path2D(P_PATH_1_D);
@@ -298,15 +301,23 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       ref={containerRef}
       id="page-intro-container"
       onClick={dismissNow}
+      aria-label="Skip intro"
       title="Click or press Esc to skip intro"
-      className="fixed inset-0 z-[9999] bg-[#000000] flex items-center justify-center overflow-hidden select-none cursor-pointer"
+      className="fixed inset-0 z-[9999] bg-[var(--bg)] flex flex-col items-center justify-center overflow-hidden select-none cursor-pointer"
     >
-      <div className="relative flex items-center justify-center w-[320px] h-[345px] sm:w-[360px] sm:h-[388px] md:w-[380px] md:h-[410px]">
+      {/* Cotton paper grain overlay matching the portfolio canvas */}
+      <div
+        className="absolute inset-0 pointer-events-none select-none paper-grain"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 flex items-center justify-center w-[320px] h-[345px] sm:w-[360px] sm:h-[388px] md:w-[380px] md:h-[410px]">
         {/* SVG Logo - Isolated and animatable */}
         <svg
           ref={svgRef}
           viewBox="0 0 400 432"
-          className="w-full h-full text-white"
+          className="w-full h-full"
+          style={{ color: inkColor }}
           xmlns="http://www.w3.org/2000/svg"
         >
           {/* S Stroke Path */}
@@ -314,9 +325,9 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
             id="sStroke"
             ref={sStrokeRef}
             d={S_PATH_D}
-            fill="#ffffff"
+            fill={inkColor}
             fillOpacity={sFillOpacity}
-            stroke="#ffffff"
+            stroke={inkColor}
             strokeWidth="3.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -328,8 +339,8 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
             ref={pGroupRef}
             style={{ opacity: 0, transform: 'translateX(12px)' }}
           >
-            <path d={P_PATH_1_D} fill="#ffffff" />
-            <path d={P_PATH_2_D} fill="#ffffff" />
+            <path d={P_PATH_1_D} fill={inkColor} />
+            <path d={P_PATH_2_D} fill={inkColor} />
           </g>
         </svg>
 
@@ -339,6 +350,11 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
           className="absolute inset-0 w-full h-full pointer-events-none"
         />
       </div>
+
+      {/* Subtle editorial skip hint */}
+      <span className="absolute bottom-8 z-10 font-label text-[11px] uppercase tracking-[0.28em] text-[var(--text-muted)] pointer-events-none">
+        Click or Esc to skip
+      </span>
     </div>
   );
 };

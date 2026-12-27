@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isWatercolorSupported, renderWatercolorFrame } from '../src/utils/watercolorEngine';
 import { registerWash, setWashState, unregisterWash } from '../src/utils/washCoordinator';
+import { useTheme } from '../src/hooks/useTheme';
 
 interface WatercolorWashProps {
   src: string;
@@ -34,6 +35,9 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
   onComplete,
   style,
 }) => {
+  const { isDark } = useTheme();
+  const edgeSign = isDark ? 0.55 : -1.0;
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [fallback, setFallback] = useState(false);
   const onCompleteRef = useRef(onComplete);
@@ -67,24 +71,12 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       return;
     }
 
-    // If this wash already finished blooming once, never replay on scroll back or rerender
-    if (completedRef.current) {
-      return;
-    }
-
-    const washId = registerWash(canvas, 'pending');
     let alive = true;
     let raf = 0;
     let started = false;
     let img: HTMLImageElement | null = null;
     let io: IntersectionObserver | null = null;
-
-    const markComplete = () => {
-      if (completedRef.current) return;
-      completedRef.current = true;
-      setWashState(washId, 'completed');
-      onCompleteRef.current?.();
-    };
+    let washId: string | null = null;
 
     const renderAt = (elapsed: number) => {
       if (!img || !img.naturalWidth || !alive) return;
@@ -97,20 +89,52 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
         canvas.width = w;
         canvas.height = h;
       }
-      const ok = renderWatercolorFrame(ctx2d, w, h, src, img, elapsed, seed, spread);
+      const ok = renderWatercolorFrame(ctx2d, w, h, src, img, elapsed, seed, spread, edgeSign);
       if (!ok) {
         setFallback(true);
-        markComplete();
+        if (!completedRef.current) {
+          completedRef.current = true;
+          if (washId !== null) setWashState(washId, 'completed');
+          onCompleteRef.current?.();
+        }
       }
+    };
+
+    // If this wash already finished blooming once (e.g. theme changed or scrolled back),
+    // swap the texture immediately in its settled state — NEVER replay the entrance bloom!
+    if (completedRef.current) {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => {
+        if (!alive) return;
+        img = image;
+        renderAt(duration);
+      };
+      image.onerror = () => {
+        if (alive) setFallback(true);
+      };
+      image.src = src;
+      return () => {
+        alive = false;
+      };
+    }
+
+    washId = registerWash(canvas, 'pending');
+
+    const markComplete = () => {
+      if (completedRef.current) return;
+      completedRef.current = true;
+      if (washId !== null) setWashState(washId, 'completed');
+      onCompleteRef.current?.();
     };
 
     const startBloom = () => {
       if (started || completedRef.current || !alive || !img || !img.complete || !img.naturalWidth) return;
       started = true;
-      setWashState(washId, 'running');
+      if (washId !== null) setWashState(washId, 'running');
       let t0: number | null = null;
       let lastDraw = -1;
-      const minFrameGap = 1 / 30; // ~30fps cap halves WebGL->2D blits while keeping soft watercolor spread silky
+      const minFrameGap = 1 / 30;
       const totalTime = delay + duration;
 
       const tick = (now: number) => {
@@ -125,7 +149,6 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
         if (t < totalTime) {
           raf = requestAnimationFrame(tick);
         } else {
-          // Stamp one final resting frame so the wash stays put at zero ongoing CPU cost
           renderAt(duration);
           markComplete();
         }
@@ -169,10 +192,9 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       alive = false;
       cancelAnimationFrame(raf);
       io?.disconnect();
-      // Always release the coordinator gate on cleanup so hovers can never stay stuck
-      unregisterWash(washId);
+      if (washId !== null) unregisterWash(washId);
     };
-  }, [src, delay, duration, seed, spread, immediate, active]);
+  }, [src, delay, duration, seed, spread, immediate, active, edgeSign]);
 
   if (fallback) {
     return (

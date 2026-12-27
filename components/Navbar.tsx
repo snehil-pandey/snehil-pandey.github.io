@@ -2,7 +2,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Moon, Sun } from 'lucide-react';
 import { DOODLES } from '../constants';
+import { useTheme } from '../src/hooks/useTheme';
+import { getThemeAsset } from '../src/data/themeAssets';
 
 // Register ScrollTrigger
 if (typeof window !== 'undefined') {
@@ -14,6 +17,7 @@ interface NavbarProps {
 }
 
 const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
+  const { theme, isDark, isSwitching, toggleTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isFooterVisible, setIsFooterVisible] = useState(false);
@@ -51,11 +55,11 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       tl.to(containerRef.current, {
         width: "1080px",
         padding: "12px 36px",
-        backgroundColor: "rgba(251, 249, 244, 0.88)",
+        backgroundColor: "var(--nav-pill-bg)",
         backdropFilter: "blur(24px)",
         borderRadius: "9999px",
-        border: "1px solid rgba(210, 198, 178, 0.7)",
-        boxShadow: "0 20px 50px rgba(27, 28, 25, 0.06)",
+        border: "1px solid var(--nav-pill-border)",
+        boxShadow: "var(--nav-pill-shadow)",
         marginTop: "24px",
         ease: "none"
       }, 0);
@@ -73,9 +77,9 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       });
 
       tl.to(containerRef.current, {
-        backgroundColor: "rgba(251, 249, 244, 0.88)",
+        backgroundColor: "var(--nav-pill-bg)",
         backdropFilter: "blur(24px)",
-        borderBottom: "1px solid rgba(210, 198, 178, 0.6)",
+        borderBottom: "1px solid var(--nav-pill-border)",
         padding: "8px 24px",
         ease: "none"
       }, 0);
@@ -198,19 +202,43 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
                 <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-terracotta-accent transition-all duration-500 group-hover:w-full" />
               </a>
             ))}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              disabled={isSwitching}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-pressed={isDark}
+              title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="ml-1 inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface hover:border-terracotta-accent transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
+            </button>
           </div>
 
-          {/* Mobile/Tablet Menu Button */}
-          <button 
-            className="lg:hidden md:landscape:hidden flex flex-col gap-1.5 items-end p-2 group relative z-[120]"
-            onClick={toggleMenu}
-            aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
-            aria-expanded={isMenuOpen}
-          >
-            <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 rotate-45 translate-y-[8px]' : (isScrolled ? 'w-5' : 'w-6')}`} />
-            <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'opacity-0 w-0' : (isScrolled ? 'w-3' : 'w-4')}`} />
-            <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 -rotate-45 -translate-y-[8px]' : (isScrolled ? 'w-4' : 'w-5')}`} />
-          </button>
+          {/* Mobile/Tablet Controls: Theme toggle + Hamburger */}
+          <div className="lg:hidden md:landscape:hidden flex items-center gap-2 relative z-[120]">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              disabled={isSwitching}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-pressed={isDark}
+              title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant text-light-on-surface hover:border-terracotta-accent transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+            >
+              {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+            </button>
+            <button 
+              className="flex flex-col gap-1.5 items-end p-2 group"
+              onClick={toggleMenu}
+              aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
+              aria-expanded={isMenuOpen}
+            >
+              <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 rotate-45 translate-y-[8px]' : (isScrolled ? 'w-5' : 'w-6')}`} />
+              <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'opacity-0 w-0' : (isScrolled ? 'w-3' : 'w-4')}`} />
+              <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 -rotate-45 -translate-y-[8px]' : (isScrolled ? 'w-4' : 'w-5')}`} />
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -224,13 +252,13 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         <div className="absolute inset-0 bg-light-surface" />
         <div className="paper-grain fixed inset-0 pointer-events-none" aria-hidden="true" />
         <img
-          src="/assets/washes/nav-warm-beige-wash.webp"
+          src={getThemeAsset('navWarmBeigeWash', theme)}
           alt=""
           aria-hidden="true"
           className="absolute -top-16 -right-16 w-80 sm:w-96 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
         />
         <img
-          src="/assets/washes/nav-terracotta-cloud.webp"
+          src={getThemeAsset('navTerracottaCloud', theme)}
           alt=""
           aria-hidden="true"
           className="absolute -bottom-16 -left-16 w-80 sm:w-96 h-auto object-contain opacity-35 pointer-events-none select-none mix-blend-multiply"
@@ -268,7 +296,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           <div className="h-32 flex-shrink-0 flex items-center justify-between max-md:landscape:h-20">
             <div className="flex items-center gap-3 opacity-80">
               <img
-                src="/assets/illustrations/markdown-page.png"
+                src={getThemeAsset('markdownPage', theme)}
                 alt=""
                 aria-hidden="true"
                 className="w-6 h-6 object-contain pointer-events-none select-none"
@@ -276,7 +304,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
               <span className="font-label text-[9px] uppercase tracking-[0.4em] font-medium text-light-on-surface-variant">Navigation</span>
             </div>
             <img
-              src="/assets/illustrations/olive-leaf-sprig.png"
+              src={getThemeAsset('oliveLeafSprig', theme)}
               alt=""
               aria-hidden="true"
               className="w-20 sm:w-24 max-md:landscape:w-16 h-auto object-contain opacity-80 pointer-events-none select-none mix-blend-multiply"

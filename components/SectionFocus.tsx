@@ -2,17 +2,20 @@ import React, { useRef } from 'react';
 import WatercolorWash from './WatercolorWash';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { FOCUS_CONTENT } from '../src/data/portfolioContent';
+import { useTheme } from '../src/hooks/useTheme';
+import { getThemeAsset } from '../src/data/themeAssets';
 
 const SectionFocus: React.FC = () => {
+  const { theme } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   useSectionReveal(sectionRef);
 
   return (
-    <section id="focus" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 overflow-x-clip">
+    <section id="focus" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 overflow-x-clip bg-[var(--bg-alt)]">
       <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
         {/* Supplied soft right-edge watercolor wash behind Focus branch */}
         <WatercolorWash
-          src="/assets/washes/edge-wash-right.webp"
+          src={getThemeAsset('edgeWashRight', theme)}
           delay={0.1}
           duration={4.2}
           seed={61}
@@ -20,7 +23,7 @@ const SectionFocus: React.FC = () => {
         />
         {/* Supplied warm beige botanical branch accent */}
         <img
-          src="/assets/illustrations/beige-leaf-branch.png"
+          src={getThemeAsset('beigeLeafBranch', theme)}
           alt=""
           aria-hidden="true"
           loading="lazy"

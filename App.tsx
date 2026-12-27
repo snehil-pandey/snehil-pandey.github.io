@@ -14,6 +14,7 @@ import SectionWritings from './components/SectionWritings';
 import SectionFooter from './components/SectionFooter';
 import Navbar from './components/Navbar';
 import PageIntro from './components/PageIntro';
+import ThemeTransitionOverlay from './components/ThemeTransitionOverlay';
 import { WritingLink } from './writingLinks';
 
 // Code-split heavy MarkdownReader (brings KaTeX, Mermaid, ReactMarkdown) to isolate initial bundle
@@ -119,6 +120,7 @@ const App: React.FC = () => {
       {/* Subtle tactile cotton-paper grain overlay */}
       <div className="paper-grain fixed inset-0 pointer-events-none z-40" aria-hidden="true" />
       <PageIntro onIntroComplete={handleIntroComplete} />
+      <ThemeTransitionOverlay />
 
       <Navbar isHidden={!!selectedArticle} />
 

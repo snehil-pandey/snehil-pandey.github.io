@@ -4,7 +4,24 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const DIR = '/assets/vine/';
+const THEMES = {
+  light: {
+    dir: '/assets/vine/',
+    ext: '.png',
+    tendril: 'rgba(233, 220, 196, 0.7)',
+    twin: 'rgba(168, 164, 155, 0.7)',
+    stem: '#d6c9af',
+    berry: '#e3a982',
+  },
+  dark: {
+    dir: '/assets/dark/vine/',
+    ext: '.webp',
+    tendril: 'rgba(160, 167, 138, 0.72)',
+    twin: 'rgba(169, 138, 203, 0.65)',
+    stem: '#849477',
+    berry: '#D69BAA',
+  },
+};
 const NAMES = ['leaf-1', 'leaf-2', 'leaf-3', 'leaf-4', 'flower-terracotta', 'flower-blue', 'bud', 'lotus'] as const;
 type Sprites = Record<(typeof NAMES)[number], HTMLImageElement>;
 type Pt = { x: number; y: number; a: number; s: number };
@@ -13,6 +30,7 @@ type Props = {
   footerRef: RefObject<HTMLElement | null>;
   imageRef: RefObject<HTMLImageElement | null>;
   imageOpacity?: number;
+  theme?: keyof typeof THEMES;
 };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -41,24 +59,26 @@ function sample(start: number[], curves: number[][]): Pt[] {
   return out;
 }
 
-function loadSprites(): Promise<Sprites> {
+function loadSprites(theme: keyof typeof THEMES): Promise<Sprites> {
+  const { dir, ext } = THEMES[theme];
   return Promise.all(
     NAMES.map(
       (n) =>
         new Promise<[string, HTMLImageElement]>((resolve, reject) => {
           const img = new Image();
           img.onload = () => resolve([n, img]);
-          img.onerror = () => reject(new Error(`Missing ${DIR}${n}.png`));
-          img.src = `${DIR}${n}.png`;
+          img.onerror = () => reject(new Error(`Missing ${dir}${n}${ext}`));
+          img.src = `${dir}${n}${ext}`;
         }),
     ),
   ).then((list) => Object.fromEntries(list) as Sprites);
 }
 
-export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }: Props) {
+export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, theme = 'light' }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const look = THEMES[theme];
     const footer = footerRef.current;
     const art = imageRef.current;
     const canvas = canvasRef.current;
@@ -193,7 +213,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
             y += Math.sin(a) * reach * 0.075 * (1 - k / 45);
             g.lineTo(x, y);
           }
-          g.strokeStyle = 'rgba(233, 220, 196, 0.7)';
+          g.strokeStyle = look.tendril;
           g.lineWidth = 0.8;
           g.stroke();
         });
@@ -205,8 +225,8 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
             const off = Math.sin(p.s / 55) * thick * 2.4;
             return { x: p.x - Math.sin(p.a) * off, y: p.y + Math.cos(p.a) * off, a: p.a, w: width(p.s) * 0.45 };
           });
-        stroke(twin, 'rgba(168, 164, 155, 0.7)');
-        stroke(grown.map((p) => ({ ...p, w: width(p.s) })), '#d6c9af');
+        stroke(twin, look.twin);
+        stroke(grown.map((p) => ({ ...p, w: width(p.s) })), look.stem);
 
         // Small clusters of peach berries, as in the footer painting
         nodes.forEach((n, i) => {
@@ -216,7 +236,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
           const p = at(n.s);
           const angle = p.a + n.side * 1.3;
           const reach = room(p, angle, small ? 12 : 34);
-          g.fillStyle = '#e3a982';
+          g.fillStyle = look.berry;
           for (let k = 0; k < 6; k++) {
             const x = p.x + Math.cos(angle) * reach * (0.45 + noise(i + k) * 0.55) + (noise(k * 3 + i) - 0.5) * 12;
             const y = p.y + Math.sin(angle) * reach * (0.45 + noise(i + k) * 0.55) + (noise(k * 5 + i) - 0.5) * 12;
@@ -312,7 +332,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
     art.addEventListener('load', schedule);
     motion.addEventListener('change', schedule);
     desktopMedia.addEventListener('change', schedule);
-    loadSprites()
+    loadSprites(theme)
       .then((loaded) => {
         if (!alive) return;
         sprites = loaded;
@@ -330,7 +350,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75 }:
       ctx?.revert();
       g.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [footerRef, imageRef, imageOpacity]);
+  }, [footerRef, imageRef, imageOpacity, theme]);
 
   return (
     <canvas

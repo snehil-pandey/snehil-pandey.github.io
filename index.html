@@ -4,6 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem('portfolio-theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <title>Snehil Pandey | Software Developer & Designer</title>
     <meta name="description" content="A curated digital space blending technical precision with an editorial aesthetic. Explore my projects, writings, and experiments.">
     <meta name="keywords" content="Software Developer, UI/UX Designer, Portfolio, GSAP, React, TypeScript, Web Development">
@@ -35,45 +47,56 @@
         theme: {
           extend: {
             colors: {
-              'olive-accent': '#6E7861',
-              'terracotta-accent': '#8A4F3B',
-              'terracotta-dark-highlight': '#D99B82',
-              'warm-beige-wash': '#EFE6D8',
-              'warm-stone': '#D2C6B2',
-              'dusty-blue-light': '#95AEC3',
-              'light-primary': '#1B1C1E',
-              'light-on-primary': '#FFFFFF',
-              'light-primary-container': '#303032',
-              'light-on-primary-container': '#F2F0F3',
-              'light-secondary': '#486174',
-              'light-on-secondary': '#FFFFFF',
-              'light-secondary-container': '#EFE6D8',
-              'light-on-secondary-container': '#1B1C19',
-              'light-tertiary': '#8A4F3B',
-              'light-on-tertiary': '#FFFFFF',
-              'light-tertiary-container': '#FFEDE8',
-              'light-on-tertiary-container': '#522212',
-              'light-background': '#FBF9F4',
-              'light-on-background': '#1B1C19',
-              'light-surface': '#FBF9F4',
-              'light-surface-container-lowest': '#FFFFFF',
-              'light-surface-container-low': '#F5F3EE',
-              'light-surface-container': '#F0EEE9',
-              'light-surface-container-high': '#EAE8E3',
-              'light-on-surface': '#1B1C19',
-              'light-on-surface-variant': '#3C3E42',
-              'light-outline': '#6E6F73',
-              'light-outline-variant': '#D5D4CE',
-              'dark-primary': '#E4E2DD',
-              'dark-on-primary': '#1B1C1E',
-              'dark-secondary': '#D99B82',
-              'dark-on-secondary': '#1B1C1E',
-              'dark-surface': '#141517',
-              'dark-surface-container': '#1E2022',
-              'dark-on-surface': '#E4E2DD',
-              'dark-on-surface-variant': '#B8B8B4',
-              'dark-outline': '#5D5E62',
-              'dark-outline-variant': '#2F3034',
+              'olive-accent': 'var(--color-olive-accent)',
+              'terracotta-accent': 'var(--color-terracotta-accent)',
+              'terracotta-dark-highlight': 'var(--color-terracotta-dark-highlight)',
+              'warm-beige-wash': 'var(--color-warm-beige-wash)',
+              'warm-stone': 'var(--color-warm-stone)',
+              'dusty-blue-light': 'var(--color-dusty-blue-light)',
+              'light-primary': 'var(--color-light-primary)',
+              'light-on-primary': 'var(--color-light-on-primary)',
+              'light-primary-container': 'var(--color-light-primary-container)',
+              'light-on-primary-container': 'var(--color-light-on-primary-container)',
+              'light-secondary': 'var(--color-light-secondary)',
+              'light-on-secondary': 'var(--color-light-on-secondary)',
+              'light-secondary-container': 'var(--color-light-secondary-container)',
+              'light-on-secondary-container': 'var(--color-light-on-secondary-container)',
+              'light-tertiary': 'var(--color-light-tertiary)',
+              'light-on-tertiary': 'var(--color-light-on-tertiary)',
+              'light-tertiary-container': 'var(--color-light-tertiary-container)',
+              'light-on-tertiary-container': 'var(--color-light-on-tertiary-container)',
+              'light-background': 'var(--color-light-background)',
+              'light-on-background': 'var(--color-light-on-background)',
+              'light-surface': 'var(--color-light-surface)',
+              'light-surface-container-lowest': 'var(--color-light-surface-container-lowest)',
+              'light-surface-container-low': 'var(--color-light-surface-container-low)',
+              'light-surface-container': 'var(--color-light-surface-container)',
+              'light-surface-container-high': 'var(--color-light-surface-container-high)',
+              'light-on-surface': 'var(--color-light-on-surface)',
+              'light-on-surface-variant': 'var(--color-light-on-surface-variant)',
+              'light-outline': 'var(--color-light-outline)',
+              'light-outline-variant': 'var(--color-light-outline-variant)',
+              'dark-primary': 'var(--color-dark-primary)',
+              'dark-on-primary': 'var(--color-dark-on-primary)',
+              'dark-secondary': 'var(--color-dark-secondary)',
+              'dark-on-secondary': 'var(--color-dark-on-secondary)',
+              'dark-surface': 'var(--color-dark-surface)',
+              'dark-surface-container': 'var(--color-dark-surface-container)',
+              'dark-on-surface': 'var(--color-dark-on-surface)',
+              'dark-on-surface-variant': 'var(--color-dark-on-surface-variant)',
+              'dark-outline': 'var(--color-dark-outline)',
+              'dark-outline-variant': 'var(--color-dark-outline-variant)',
+              'night-cyan': 'var(--cyan)',
+              'night-periwinkle': 'var(--periwinkle)',
+              'night-violet': 'var(--violet)',
+              'night-magenta': 'var(--magenta)',
+              'night-rose': 'var(--rose)',
+              'night-coral': 'var(--coral)',
+              'night-amber': 'var(--amber)',
+              'night-champagne': 'var(--champagne)',
+              'night-forest': 'var(--forest)',
+              'night-teal': 'var(--teal)',
+              'night-silver': 'var(--silver)',
             },
             spacing: {
               'page-margin': '24px',

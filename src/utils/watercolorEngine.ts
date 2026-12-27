@@ -20,6 +20,7 @@ uniform sampler2D uTex;
 uniform float uT;
 uniform float uSeed;
 uniform float uSpread;
+uniform float uEdgeSign;
 
 float h(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -57,7 +58,8 @@ void main() {
   float body = smoothstep(0.0, 0.9, age);
   float front = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.12, 0.75, age));
   float a = clamp(x.a * (body + front * 0.9), 0.0, 1.0);
-  vec3 c = x.rgb * (1.0 - 0.22 * front);
+  // Darken wet edge on light paper (uEdgeSign = -1.0); softly lighten on dark plum (uEdgeSign = +0.55)
+  vec3 c = clamp(x.rgb * (1.0 + uEdgeSign * 0.22 * front), 0.0, 1.0);
   gl_FragColor = vec4(c * a, a);
 }
 `;
@@ -70,6 +72,7 @@ interface EngineState {
   uT: WebGLUniformLocation | null;
   uSeed: WebGLUniformLocation | null;
   uSpread: WebGLUniformLocation | null;
+  uEdgeSign: WebGLUniformLocation | null;
   textures: Map<string, WebGLTexture>;
 }
 
@@ -138,6 +141,7 @@ function getEngine(): EngineState | null {
     uT: gl.getUniformLocation(prog, 'uT'),
     uSeed: gl.getUniformLocation(prog, 'uSeed'),
     uSpread: gl.getUniformLocation(prog, 'uSpread'),
+    uEdgeSign: gl.getUniformLocation(prog, 'uEdgeSign'),
     textures: new Map(),
   };
   return engine;
@@ -174,6 +178,7 @@ export function renderWatercolorFrame(
   elapsed: number,
   seed: number,
   spread: number,
+  edgeSign: number = -1.0,
 ): boolean {
   const eng = getEngine();
   if (!eng || targetW <= 0 || targetH <= 0) return false;
@@ -197,6 +202,7 @@ export function renderWatercolorFrame(
   gl.uniform1f(eng.uT, elapsed);
   gl.uniform1f(eng.uSeed, seed);
   gl.uniform1f(eng.uSpread, spread);
+  gl.uniform1f(eng.uEdgeSign, edgeSign);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   targetCtx.clearRect(0, 0, targetW, targetH);
