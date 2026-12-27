@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import WatercolorWash from './WatercolorWash';
 import { gsap } from 'gsap';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { EDUCATION_CONTENT } from '../src/data/portfolioContent';
@@ -80,7 +81,7 @@ const SectionEducation: React.FC = () => {
 <section id="education" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
         <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
           {/* Supplied organic bottom-right corner watercolor wash, botanical leaf cluster & stack of books */}
-          <img src="/assets/washes/corner-bottom-right.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax hidden md:block absolute -right-14 -bottom-16 z-0 w-72 h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply" />
+          <WatercolorWash src="/assets/washes/corner-bottom-right.webp" delay={0.1} duration={4.2} seed={83} className="hidden md:block absolute -right-14 -bottom-16 z-0 w-72 h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply" />
           {/* Hand-drawn swirl spiral traced genuinely from inside out along its exact path */}
           <TracedDoodle
             name="swirl-spiral"

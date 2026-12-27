@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import WatercolorWash from './WatercolorWash';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { ABOUT_CONTENT } from '../src/data/portfolioContent';
 
@@ -26,8 +27,8 @@ const SectionAbout: React.FC = () => {
 
               <div className="md:col-span-5 flex justify-center md:justify-end relative">
                 {/* Supplied warm pigment wash behind Polaroid */}
-                <img src="/assets/washes/faded-terracotta-wash.png" alt="" aria-hidden="true" className="wash-parallax absolute -inset-10 w-[330px] h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply" />
-                <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="wash-parallax absolute -right-4 -bottom-6 w-52 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
+                <WatercolorWash src="/assets/washes/faded-terracotta-wash.webp" delay={0.1} duration={4.0} seed={5} className="absolute -inset-10 w-[330px] h-auto object-contain opacity-65 pointer-events-none select-none mix-blend-multiply" />
+                <WatercolorWash src="/assets/washes/muted-olive-wash.webp" delay={0.55} duration={4.0} seed={17} className="absolute -right-4 -bottom-6 w-52 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
                 <img src="/assets/doodles/sparkle-cluster-three.svg" alt="" aria-hidden="true" className="hover-float hidden sm:block absolute -top-6 -left-2 z-20 w-10 h-auto opacity-80 pointer-events-none select-none" />
 
                 <figure className="group relative z-10 bg-light-surface-container-lowest p-3.5 pb-8 border border-light-outline-variant rounded-sm shadow-sm rotate-2 transition-all duration-surface-enter ease-surface-enter hover:rotate-0 hover:-translate-y-1 hover:shadow-md max-w-[250px] w-full">

@@ -28,7 +28,8 @@ const App: React.FC = () => {
 
   const [introFinished, setIntroFinished] = useState(false);
   const [heroFinished, setHeroFinished] = useState(false);
-  const [contentMounted, setContentMounted] = useState(false);
+  // Mount all sections immediately so content is present and interactive without waiting for decorative intros
+  const [contentMounted, setContentMounted] = useState(true);
   const [selectedArticle, setSelectedArticle] = useState<WritingLink | null>(null);
 
   const handleIntroComplete = useCallback(() => {
@@ -55,48 +56,6 @@ const App: React.FC = () => {
       setContentMounted(true);
     }
   }, [introFinished, contentMounted]);
-
-  // Handle scroll lock during intro and smooth scroll unlock after main content is mounted
-  useEffect(() => {
-    const scroller = rootRef.current;
-    if (!scroller) return;
-
-    if (!contentMounted) {
-      scroller.style.overflowY = 'hidden';
-    } else {
-      // Wait until React has committed DOM update and browser calculated layout
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          scroller.style.overflowY = '';
-
-          const prefersReduced =
-            typeof window !== 'undefined' &&
-            window.matchMedia &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-          const sections = mainContentRef.current?.children;
-          if (!prefersReduced && sections && sections.length > 0) {
-            gsap.fromTo(
-              sections,
-              { opacity: 0, y: 40 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.8,
-                stagger: 0.08,
-                ease: 'power3.out',
-                onComplete: () => {
-                  ScrollTrigger.refresh();
-                }
-              }
-            );
-          } else {
-            ScrollTrigger.refresh();
-          }
-        });
-      });
-    }
-  }, [contentMounted]);
 
   // ScrollTriggers and background doodle animations setup after content is mounted
   useEffect(() => {

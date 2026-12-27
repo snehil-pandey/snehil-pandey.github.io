@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import WatercolorWash from './WatercolorWash';
 import { gsap } from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 
@@ -15,9 +16,71 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
   const portraitRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<HTMLDivElement>(null);
+  const [portraitWashesDone, setPortraitWashesDone] = useState(false);
+  const [heroChoreoDone, setHeroChoreoDone] = useState(false);
+  const finishedPortraitWashesRef = useRef(0);
+
+  const handlePortraitWashComplete = useCallback(() => {
+    finishedPortraitWashesRef.current += 1;
+    if (finishedPortraitWashesRef.current >= 3) {
+      setPortraitWashesDone(true);
+    }
+  }, []);
+
+  // Pre-position hero portrait centered on desktop BEFORE Stage 1 washes paint so it never teleports
+  useLayoutEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+    if (typeof window === 'undefined' || window.innerWidth < 768) return;
+    if (!portraitRef.current || !sectionRef.current || !textRef.current) return;
+
+    gsap.set(portraitRef.current, { x: 0 });
+    const portraitRect = portraitRef.current.getBoundingClientRect();
+    const sectionRect = sectionRef.current.getBoundingClientRect();
+    const centerOffset =
+      sectionRect.left + sectionRect.width / 2 - (portraitRect.left + portraitRect.width / 2);
+
+    gsap.set(portraitRef.current, { opacity: 1, x: centerOffset, scale: 0.97 });
+    gsap.set(textRef.current, { opacity: 0, x: 20 });
+    const buildLines = sectionRef.current.querySelectorAll('.hero-build-line-1, .hero-build-line-2, .hero-build-line-3');
+    if (buildLines.length > 0) {
+      gsap.set(buildLines, { clipPath: 'inset(0% 0% 100% 0%)' });
+    }
+
+    // Pre-hide swoosh, arrow, star, and plane so none of them flash visible during Stage 1 portrait washes
+    const swooshMaskPath = sectionRef.current.querySelector('.hero-swoosh-mask-path') as SVGPathElement | null;
+    if (swooshMaskPath && typeof swooshMaskPath.getTotalLength === 'function') {
+      const len = swooshMaskPath.getTotalLength();
+      gsap.set(swooshMaskPath, { strokeDasharray: len, strokeDashoffset: -len });
+    }
+    const arrowMaskPath = arrowRef.current?.querySelector('.hero-arrow-mask-path') as SVGPathElement | null;
+    if (arrowMaskPath && typeof arrowMaskPath.getTotalLength === 'function') {
+      const len = arrowMaskPath.getTotalLength();
+      gsap.set(arrowMaskPath, { strokeDasharray: len, strokeDashoffset: len });
+    }
+    const arrowHeads = arrowRef.current?.querySelectorAll('.hero-arrow-head');
+    if (arrowHeads && arrowHeads.length > 0) {
+      gsap.set(arrowHeads, { opacity: 0 });
+    }
+    const starEl = sectionRef.current.querySelector('.hero-star');
+    if (starEl) {
+      gsap.set(starEl, { opacity: 0, scale: 0.92, rotation: -6 });
+    }
+    const planeBody = sectionRef.current.querySelector('.hero-plane-body');
+    if (planeBody) {
+      gsap.set(planeBody, { opacity: 0 });
+    }
+    const planeDashes = sectionRef.current.querySelectorAll('.hero-plane-dash');
+    if (planeDashes.length > 0) {
+      gsap.set(planeDashes, { opacity: 0 });
+    }
+  }, []);
 
   useEffect(() => {
-    if (!startAnimation) return;
+    if (!startAnimation || !portraitWashesDone) return;
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -25,47 +88,12 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReduced) {
+      setHeroChoreoDone(true);
       onHeroAnimationComplete?.();
       return;
     }
 
     const introDelay = 0.25;
-
-    const triggerSmoothScrollNudge = () => {
-      const scroller = document.getElementById('portfolio-scroll-container');
-      const scrollEl = scroller ?? document.documentElement;
-      const originalScrollBehavior = scrollEl.style.scrollBehavior;
-      scrollEl.style.scrollBehavior = 'auto';
-
-      const scrollState = { y: scroller ? scroller.scrollTop : window.scrollY };
-      const startY = scrollState.y;
-      const targetY = startY + 60;
-
-      const scrollTl = gsap.timeline({
-        onComplete: () => {
-          scrollEl.style.scrollBehavior = originalScrollBehavior;
-        },
-      });
-
-      const applyScroll = (y: number) => {
-        if (scroller) scroller.scrollTop = y;
-        else window.scrollTo(0, y);
-      };
-
-      scrollTl
-        .to(scrollState, {
-          y: targetY,
-          duration: 0.4,
-          ease: 'sine.inOut',
-          onUpdate: () => applyScroll(scrollState.y),
-        })
-        .to(scrollState, {
-          y: startY,
-          duration: 0.3,
-          ease: 'sine.inOut',
-          onUpdate: () => applyScroll(scrollState.y),
-        });
-    };
 
     const ctx = gsap.context(() => {
       if (contentRef.current && sectionRef.current) {
@@ -122,22 +150,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
       const planeFlightPath = sectionRef.current?.querySelector('.hero-plane-flight-path') as SVGPathElement | null;
       const planeBodyEl = sectionRef.current?.querySelector('.hero-plane-body');
 
-      if (washes && washes.length > 0) {
-        gsap.fromTo(
-          washes,
-          { opacity: 0, scale: 0.94 },
-          { opacity: (i) => (i === 0 ? 0.75 : i === 1 ? 0.55 : 0.45), scale: 1, duration: 1.35, stagger: 0.18, delay: introDelay, ease: 'power2.out', clearProps: 'transform' }
-        );
-      }
-
-      const blueWash = sectionRef.current?.querySelector('.hero-blue-wash');
-      if (blueWash) {
-        gsap.fromTo(
-          blueWash,
-          { opacity: 0, scale: 0.96 },
-          { opacity: 0.9, scale: 1, duration: 1.4, delay: introDelay + 0.35, ease: 'power2.out', clearProps: 'transform' }
-        );
-      }
+      // Hero washes now bloom via WebGL WatercolorWash shader; leave opacity untouched here
 
       if (swooshMaskPath && swooshMaskLen > 0) {
         // Negative dashoffset draws the swoosh from bottom-right up to top
@@ -170,8 +183,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         const tl = gsap.timeline({
           delay: introDelay,
           onComplete: () => {
+            setHeroChoreoDone(true);
             onHeroAnimationComplete?.();
-            triggerSmoothScrollNudge();
           },
         });
 
@@ -234,8 +247,8 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
         const tl = gsap.timeline({
           delay: introDelay,
           onComplete: () => {
+            setHeroChoreoDone(true);
             onHeroAnimationComplete?.();
-            triggerSmoothScrollNudge();
           },
         });
 
@@ -380,15 +393,19 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [startAnimation, onHeroAnimationComplete]);
+  }, [startAnimation, portraitWashesDone, onHeroAnimationComplete]);
 
   return (
 <section id="hero" ref={sectionRef} className="min-h-screen w-full overflow-hidden relative flex flex-col items-center justify-center pt-16 pb-8 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20">
-        {/* Very light blue watercolor wash on the right edge to balance the hero */}
-        <img
+        {/* Stage 4: Very light blue watercolor wash on the right edge blooms LAST, after all hero animations finish */}
+        <WatercolorWash
           src="/assets/washes/hero-light-blue-wash.webp"
-          alt=""
-          aria-hidden="true"
+          immediate
+          active={heroChoreoDone}
+          delay={0.1}
+          duration={2.4}
+          seed={23}
+          spread={3.4}
           className="hero-blue-wash hidden sm:block absolute right-0 top-12 md:top-16 lg:top-20 w-[120px] md:w-[165px] lg:w-[195px] h-auto object-contain opacity-85 md:opacity-95 pointer-events-none select-none mix-blend-multiply z-0"
         />
 
@@ -397,10 +414,10 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
             {/* Portrait with Organic Watercolor Pigment Wash (Left Half, Centered) */}
             <div ref={portraitRef} className="flex items-center justify-center md:justify-end relative md:h-[430px] z-20 shrink-0">
               <div className="relative flex items-center justify-center">
-                {/* Supplied multi-layered watercolor pigment behind portrait (warm beige, faded terracotta, soft olive) */}
-                <img src="/assets/washes/warm-beige-wash.png" alt="" aria-hidden="true" className="hero-wash hero-wash-drift-a absolute -inset-12 w-[420px] h-auto object-contain opacity-75 pointer-events-none select-none mix-blend-multiply" />
-                <img src="/assets/washes/faded-terracotta-wash.png" alt="" aria-hidden="true" className="hero-wash hero-wash-drift-b absolute -right-10 bottom-2 w-72 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply" />
-                <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" className="hero-wash absolute -left-10 bottom-6 w-52 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply" />
+                {/* Stage 1: Portrait washes bloom first before Build note traces and portrait slides left */}
+                <WatercolorWash src="/assets/washes/warm-beige-wash.webp" immediate active={startAnimation} delay={0.2} duration={2.0} seed={3} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash hero-wash-drift-a absolute -inset-12 w-[420px] h-auto object-contain opacity-75 pointer-events-none select-none mix-blend-multiply" />
+                <WatercolorWash src="/assets/washes/faded-terracotta-wash.webp" immediate active={startAnimation} delay={0.0} duration={2.0} seed={11} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash hero-wash-drift-b absolute -right-10 bottom-2 w-72 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply" />
+                <WatercolorWash src="/assets/washes/muted-olive-wash.webp" immediate active={startAnimation} delay={0.4} duration={2.0} seed={37} spread={3.4} onComplete={handlePortraitWashComplete} className="hero-wash absolute -left-10 bottom-6 w-52 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply" />
 
                 {/* Hand-drawn ink swoosh from image set behind/around portrait */}
                 <svg viewBox="0 0 900 800" className="hidden sm:block absolute -top-1 -left-14 w-[450px] max-w-none h-auto pointer-events-none select-none opacity-65" aria-hidden="true">

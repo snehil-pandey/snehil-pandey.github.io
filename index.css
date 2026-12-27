@@ -112,6 +112,13 @@ body {
   will-change: translate;
 }
 
+/* Pause ambient hover-float while any watercolor wash in the same section is still blooming */
+.washes-animating .hover-float,
+.washes-animating .hover-float-alt,
+.washes-animating .hover-float-slow {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo-warm-mono {
     transition: none !important;
@@ -357,14 +364,9 @@ button:focus-visible,
       filter: grayscale(55%) contrast(1.05) sepia(10%);
     }
 
-    /* Subtle scroll reveal choreography (never hides content at opacity 0) */
+    /* Reveal sections stay statically positioned; GSAP handles reveal motion without CSS transform fights */
     .reveal-section {
       opacity: 1;
-      transform: translateY(0);
-      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal-section.is-pending {
-      transform: translateY(8px);
     }
 
     /* SVG ink line draw */

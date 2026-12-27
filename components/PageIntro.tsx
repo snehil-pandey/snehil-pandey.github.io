@@ -21,7 +21,21 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [sFillOpacity, setSFillOpacity] = useState<number>(0);
+  const [dismissed, setDismissed] = useState<boolean>(false);
   const hasNotifiedRef = useRef<boolean>(false);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const eraseRafRef = useRef<number>(0);
+
+  const dismissNow = () => {
+    tlRef.current?.kill();
+    cancelAnimationFrame(eraseRafRef.current);
+    if (!hasNotifiedRef.current) {
+      hasNotifiedRef.current = true;
+      onComplete?.();
+      onIntroComplete?.();
+    }
+    setDismissed(true);
+  };
 
   useEffect(() => {
     const notifyComplete = () => {
@@ -31,8 +45,25 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       if (onIntroComplete) onIntroComplete();
     };
 
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      notifyComplete();
+      setDismissed(true);
+      return;
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        dismissNow();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     const sPath = sStrokeRef.current;
-    if (!sPath) return;
+    if (!sPath) return () => window.removeEventListener('keydown', onKeyDown);
 
     // Measure exact SVG stroke path length for pristine stroke-dash drawing
     const pathLength = sPath.getTotalLength();
@@ -41,6 +72,7 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
 
     // Step 1 & 2 Timeline
     const tl = gsap.timeline();
+    tlRef.current = tl;
 
     // Step 2: Animate drawing ONLY the S outline
     // Duration: 1.3s, Ease: power2.inOut for ultra-smooth stroke drawing rhythm
@@ -225,7 +257,7 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
         }
 
         if (progress < 1) {
-          requestAnimationFrame(animateErase);
+          eraseRafRef.current = requestAnimationFrame(animateErase);
         } else {
           // Final sweep pass to ensure 100% clean erase
           ctx!.clearRect(0, 0, width, height);
@@ -233,7 +265,7 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
         }
       }
 
-      requestAnimationFrame(animateErase);
+      eraseRafRef.current = requestAnimationFrame(animateErase);
     }
 
     function fadeAndFinish() {
@@ -253,15 +285,21 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
     }
 
     return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      cancelAnimationFrame(eraseRafRef.current);
       tl.kill();
     };
   }, [onComplete, onIntroComplete]);
+
+  if (dismissed) return null;
 
   return (
     <div
       ref={containerRef}
       id="page-intro-container"
-      className="fixed inset-0 z-[9999] bg-[#000000] flex items-center justify-center overflow-hidden select-none"
+      onClick={dismissNow}
+      title="Click or press Esc to skip intro"
+      className="fixed inset-0 z-[9999] bg-[#000000] flex items-center justify-center overflow-hidden select-none cursor-pointer"
     >
       <div className="relative flex items-center justify-center w-[320px] h-[345px] sm:w-[360px] sm:h-[388px] md:w-[380px] md:h-[410px]">
         {/* SVG Logo - Isolated and animatable */}

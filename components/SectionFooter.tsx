@@ -66,12 +66,8 @@ const SectionFooter: React.FC = () => {
       <div className="absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: "url('/assets/textures/charcoal-paper-grain.png')", backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Scroll-drawn vine growing upward from bottom root across bottom-right to top (hidden on hamburger viewports) */}
       <FooterVine footerRef={footerRef} imageRef={botanicalRef} />
-      {/* Mobile/tablet muted olive wash at top-left */}
-      <img src="/assets/washes/muted-olive-wash.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax md:hidden absolute -left-10 -top-8 w-56 h-auto object-contain opacity-30 pointer-events-none select-none" />
-      {/* Supplied dark botanical composition: anchored directly at the bottom-left corner */}
+      {/* Supplied dark botanical composition: anchored directly at the bottom-left corner (no watercolor washes in footer) */}
       <img ref={botanicalRef} src="/assets/illustrations/footer-botanical-dark.png" alt="" aria-hidden="true" decoding="async" className="hidden md:block absolute -left-8 -bottom-6 w-[310px] h-auto object-contain opacity-0 motion-reduce:opacity-45 pointer-events-none select-none" />
-      {/* Supplied warm terracotta dark pigment cloud on right — sits above bottom bar line */}
-      <img src="/assets/washes/dark-terracotta-cloud.png" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax absolute right-4 md:right-8 bottom-2 md:bottom-4 w-80 h-auto object-contain opacity-35 pointer-events-none select-none" />
 
       <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
         <div className="flex-1 flex flex-col justify-center items-center md:items-start text-center md:text-left">

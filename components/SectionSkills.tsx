@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import WatercolorWash from './WatercolorWash';
 import { useSectionReveal } from '../hooks/useSectionReveal';
 import { SKILLS_CONTENT } from '../src/data/portfolioContent';
 import TracedDoodle from './TracedDoodle';
@@ -37,9 +38,9 @@ const SectionSkills: React.FC = () => {
 <section id="skills" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
         <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
           {/* Subtle atmospheric section wash behind skills grid */}
-          <img src="/assets/washes/section-background-wash.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax hidden md:block absolute -left-16 -top-8 w-[520px] h-auto object-contain opacity-30 pointer-events-none select-none mix-blend-multiply z-0" />
+          <WatercolorWash src="/assets/washes/section-background-wash.webp" delay={0.1} duration={4.4} seed={41} className="hidden md:block absolute -left-16 -top-8 w-[520px] h-auto object-contain opacity-30 pointer-events-none select-none mix-blend-multiply z-0" />
           {/* Supplied Headphones + dusty blue watercolor pigment dab in right margin */}
-          <img src="/assets/washes/dusty-blue-cloud.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="wash-parallax hidden xl:block absolute -right-28 top-10 w-56 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply" />
+          <WatercolorWash src="/assets/washes/dusty-blue-cloud.webp" delay={0.55} duration={4.0} seed={53} className="hidden xl:block absolute -right-28 top-10 w-56 h-auto object-contain opacity-55 pointer-events-none select-none mix-blend-multiply" />
           {/* Hand-drawn rough ink circle traced along its exact loop path */}
           <TracedDoodle
             name="circle-rough"

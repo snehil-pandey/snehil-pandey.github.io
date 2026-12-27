@@ -1,0 +1,205 @@
+// Single shared WebGL watercolor bloom renderer.
+// Uses ONE offscreen WebGL context for the entire portfolio so we never hit
+// the browser's concurrent WebGL context limit (~8–16), then blits each frame
+// onto lightweight 2D canvases that stop animating once their bloom completes.
+
+const VERT = `
+attribute vec2 a;
+varying vec2 vUv;
+void main() {
+  vUv = vec2(a.x * 0.5 + 0.5, 0.5 - a.y * 0.5);
+  gl_Position = vec4(a, 0.0, 1.0);
+}
+`;
+
+// Exact wet-edge watercolor fBM bloom shader from watercolor-bloom.zip
+const FRAG = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform float uT;
+uniform float uSeed;
+uniform float uSpread;
+
+float h(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float n(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(h(i), h(i + vec2(1.0, 0.0)), f.x),
+    mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x),
+    f.y
+  );
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    v += a * n(p);
+    p *= 2.07;
+    a *= 0.5;
+  }
+  return v;
+}
+
+void main() {
+  vec2 q = vUv;
+  vec4 x = texture2D(uTex, q);
+  if (x.a <= 0.001) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
+  float d = length((q - 0.5) * vec2(1.0, 0.8))
+          + (fbm(q * 5.0 + uSeed) - 0.5) * 0.5
+          + (fbm(q * 19.0 + uSeed) - 0.5) * 0.12;
+  float age = uT - max(d, 0.0) * uSpread;
+  float body = smoothstep(0.0, 0.9, age);
+  float front = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.12, 0.75, age));
+  float a = clamp(x.a * (body + front * 0.9), 0.0, 1.0);
+  vec3 c = x.rgb * (1.0 - 0.22 * front);
+  gl_FragColor = vec4(c * a, a);
+}
+`;
+
+interface EngineState {
+  canvas: HTMLCanvasElement;
+  gl: WebGLRenderingContext;
+  prog: WebGLProgram;
+  uTex: WebGLUniformLocation | null;
+  uT: WebGLUniformLocation | null;
+  uSeed: WebGLUniformLocation | null;
+  uSpread: WebGLUniformLocation | null;
+  textures: Map<string, WebGLTexture>;
+}
+
+let engine: EngineState | null | undefined;
+
+function getEngine(): EngineState | null {
+  if (engine !== undefined) return engine;
+  if (typeof document === 'undefined') {
+    engine = null;
+    return null;
+  }
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+  if (!gl) {
+    engine = null;
+    return null;
+  }
+
+  const compile = (type: number, source: string) => {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, source);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  };
+
+  const vs = compile(gl.VERTEX_SHADER, VERT);
+  const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) {
+    engine = null;
+    return null;
+  }
+
+  const prog = gl.createProgram();
+  if (!prog) {
+    engine = null;
+    return null;
+  }
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(prog));
+    engine = null;
+    return null;
+  }
+
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(aLoc);
+  gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+  engine = {
+    canvas,
+    gl,
+    prog,
+    uTex: gl.getUniformLocation(prog, 'uTex'),
+    uT: gl.getUniformLocation(prog, 'uT'),
+    uSeed: gl.getUniformLocation(prog, 'uSeed'),
+    uSpread: gl.getUniformLocation(prog, 'uSpread'),
+    textures: new Map(),
+  };
+  return engine;
+}
+
+function getTexture(eng: EngineState, src: string, img: HTMLImageElement): WebGLTexture | null {
+  const existing = eng.textures.get(src);
+  if (existing) return existing;
+
+  const { gl } = eng;
+  const tex = gl.createTexture();
+  if (!tex) return null;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  eng.textures.set(src, tex);
+  return tex;
+}
+
+export function isWatercolorSupported(): boolean {
+  return getEngine() !== null;
+}
+
+export function renderWatercolorFrame(
+  targetCtx: CanvasRenderingContext2D,
+  targetW: number,
+  targetH: number,
+  src: string,
+  img: HTMLImageElement,
+  elapsed: number,
+  seed: number,
+  spread: number,
+): boolean {
+  const eng = getEngine();
+  if (!eng || targetW <= 0 || targetH <= 0) return false;
+
+  const tex = getTexture(eng, src, img);
+  if (!tex) return false;
+
+  const { gl, canvas } = eng;
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  gl.viewport(0, 0, targetW, targetH);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(eng.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.uniform1i(eng.uTex, 0);
+  gl.uniform1f(eng.uT, elapsed);
+  gl.uniform1f(eng.uSeed, seed);
+  gl.uniform1f(eng.uSpread, spread);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  targetCtx.clearRect(0, 0, targetW, targetH);
+  targetCtx.drawImage(canvas, 0, 0, targetW, targetH);
+  return true;
+}
