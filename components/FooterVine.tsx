@@ -1,6 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DESKTOP_MQ } from '../src/constants/breakpoints';
+import { isPageVisible, subscribeVisibility } from '../src/utils/visibility';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,19 +61,31 @@ function sample(start: number[], curves: number[][]): Pt[] {
   return out;
 }
 
+const spriteCache = new Map<keyof typeof THEMES, Promise<Sprites>>();
+
 function loadSprites(theme: keyof typeof THEMES): Promise<Sprites> {
+  const cached = spriteCache.get(theme);
+  if (cached) return cached;
   const { dir, ext } = THEMES[theme];
-  return Promise.all(
+  const promise = Promise.all(
     NAMES.map(
       (n) =>
         new Promise<[string, HTMLImageElement]>((resolve, reject) => {
           const img = new Image();
+          img.decoding = 'async';
           img.onload = () => resolve([n, img]);
           img.onerror = () => reject(new Error(`Missing ${dir}${n}${ext}`));
           img.src = `${dir}${n}${ext}`;
         }),
     ),
-  ).then((list) => Object.fromEntries(list) as Sprites);
+  )
+    .then((list) => Object.fromEntries(list) as Sprites)
+    .catch((err) => {
+      spriteCache.delete(theme);
+      throw err;
+    });
+  spriteCache.set(theme, promise);
+  return promise;
 }
 
 export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, theme = 'light' }: Props) {
@@ -87,11 +101,15 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Match Navbar hamburger breakpoint: show vine only where desktop/landscape nav is active
-    const desktopMedia = window.matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)');
+    const desktopMedia = window.matchMedia(DESKTOP_MQ);
     let sprites: Sprites | undefined;
     let ctx: gsap.Context | undefined;
     let frame = 0;
+    let resizeTimer = 0;
     let alive = true;
+    let lastW = 0;
+    let lastH = 0;
+    let savedProgress = motion.matches ? 1 : 0;
 
     const build = () => {
       ctx?.revert();
@@ -128,7 +146,17 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
         ],
       );
       const L = pts[pts.length - 1].s;
-      const at = (s: number) => pts.find((p) => p.s >= s) ?? pts[pts.length - 1];
+      // Binary search lookup by arc length instead of O(n) scan per leaf/berry per frame
+      const at = (s: number): Pt => {
+        let lo = 0;
+        let hi = pts.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (pts[mid].s < s) lo = mid + 1;
+          else hi = mid;
+        }
+        return pts[lo] ?? pts[pts.length - 1];
+      };
 
       const thick = small ? 3.8 : 6.2;
       const gap = small ? 30 : 46;
@@ -302,8 +330,14 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
         art.style.transform = `scale(${0.75 + 0.25 * t})`;
       };
 
-      const state = { p: motion.matches ? 1 : 0 };
-      const render = () => {
+      const state = { p: savedProgress };
+      let lastDrawnTip = -1;
+      const render = (force = false) => {
+        if (!force && !isPageVisible()) return;
+        const tip = clamp(state.p / 0.88) * L;
+        if (!force && Math.abs(tip - lastDrawnTip) < 0.5 && state.p < 0.88) return;
+        savedProgress = state.p;
+        lastDrawnTip = tip;
         draw(state.p);
         paintArt(state.p);
       };
@@ -313,40 +347,64 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
           gsap.to(state, {
             p: 1,
             ease: 'none',
-            onUpdate: render,
+            onUpdate: () => render(false),
             scrollTrigger: { trigger: footer, start: 'top 75%', end: 'bottom 98%', scrub: 0.6 },
           });
         }
       }, footer);
       canvas.style.opacity = String(imageOpacity);
-      render();
+      lastW = W;
+      lastH = H;
+      render(true);
     };
 
-    const schedule = () => {
+    const schedule = (force = false) => {
+      if (!force && lastW > 0) {
+        const w = footer.clientWidth;
+        const h = footer.clientHeight;
+        if (w === lastW && Math.abs(h - lastH) <= 48) return;
+      }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(build);
     };
-    const observer = new ResizeObserver(schedule);
+    const onResizeDebounced = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => schedule(false), 150);
+    };
+    const onMediaChange = () => schedule(true);
+    const observer = new ResizeObserver(onResizeDebounced);
     observer.observe(footer);
     observer.observe(art);
-    art.addEventListener('load', schedule);
-    motion.addEventListener('change', schedule);
-    desktopMedia.addEventListener('change', schedule);
+    art.addEventListener('load', onMediaChange);
+    motion.addEventListener('change', onMediaChange);
+    desktopMedia.addEventListener('change', onMediaChange);
+    const unsubVis = subscribeVisibility((vis) => {
+      if (vis) schedule(false);
+    });
     loadSprites(theme)
       .then((loaded) => {
         if (!alive) return;
         sprites = loaded;
-        schedule();
+        schedule(true);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        // Leave static botanical artwork visible if sprite loading fails
+        if (alive && art) {
+          art.style.opacity = String(imageOpacity);
+          art.style.transform = 'scale(1)';
+        }
+      });
 
     return () => {
       alive = false;
+      window.clearTimeout(resizeTimer);
       cancelAnimationFrame(frame);
       observer.disconnect();
-      art.removeEventListener('load', schedule);
-      motion.removeEventListener('change', schedule);
-      desktopMedia.removeEventListener('change', schedule);
+      unsubVis();
+      art.removeEventListener('load', onMediaChange);
+      motion.removeEventListener('change', onMediaChange);
+      desktopMedia.removeEventListener('change', onMediaChange);
       ctx?.revert();
       g.clearRect(0, 0, canvas.width, canvas.height);
     };

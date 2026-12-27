@@ -86,10 +86,12 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
   useEffect(() => {
     const body = document.body;
 
+    let focusRafId: number | null = null;
     if (isOpen) {
       previousFocusRef.current = document.activeElement as HTMLElement | null;
       body.style.overflow = 'hidden';
-      requestAnimationFrame(() => {
+      focusRafId = requestAnimationFrame(() => {
+        focusRafId = null;
         closeBtnRef.current?.focus();
       });
     } else {
@@ -104,6 +106,7 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      if (focusRafId !== null) cancelAnimationFrame(focusRafId);
       body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
       if (isOpen) {

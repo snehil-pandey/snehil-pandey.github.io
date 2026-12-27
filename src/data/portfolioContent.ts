@@ -72,7 +72,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
       'Automated gate ticketing with time-elapsed fare calculations and QR pass generation',
     ],
     stack: ['Flutter', 'Dart', 'Python', 'OpenCV', 'Firebase', 'FastAPI'],
-    image: '/projects/park-here/hardware_sensor_setup.png',
+    image: '/projects/park-here/hardware_sensor_setup.webp',
     snapshots: [
       '/projects/park-here/hardware_sensor_setup.png',
       '/projects/park-here/occupancy_flow_2.jpg',

@@ -21,6 +21,7 @@ import { WritingLink } from './writingLinks';
 const MarkdownReader = lazy(() => import('./components/MarkdownReader'));
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const App: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);

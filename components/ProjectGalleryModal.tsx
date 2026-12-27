@@ -108,11 +108,12 @@ export const ProjectGalleryModal: React.FC<ProjectGalleryModalProps> = ({
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
 
-      requestAnimationFrame(() => {
+      const focusRafId = requestAnimationFrame(() => {
         closeBtnRef.current?.focus();
       });
 
       return () => {
+        cancelAnimationFrame(focusRafId);
         document.body.style.overflow = prevBodyOverflow;
         document.documentElement.style.overflow = prevHtmlOverflow;
         previousFocusRef.current?.focus?.();

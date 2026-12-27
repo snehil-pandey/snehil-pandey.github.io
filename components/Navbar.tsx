@@ -6,6 +6,7 @@ import { Moon, Sun } from 'lucide-react';
 import { DOODLES } from '../constants';
 import { useTheme } from '../src/hooks/useTheme';
 import { getThemeAsset } from '../src/data/themeAssets';
+import { HAMBURGER_MQ, DESKTOP_MQ } from '../src/constants/breakpoints';
 
 // Register ScrollTrigger
 if (typeof window !== 'undefined') {
@@ -20,6 +21,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
   const { theme, isDark, isSwitching, toggleTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [hasOpenedMenu, setHasOpenedMenu] = useState(false);
   const [isFooterVisible, setIsFooterVisible] = useState(false);
   const menuLinksRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -42,7 +44,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
     });
 
     // Desktop & Tablet Landscape Scroll Animation (Pill geometry via GSAP; theme colours purely via CSS)
-    mm.add("(min-width: 1024px), (min-width: 768px) and (orientation: landscape)", () => {
+    mm.add(DESKTOP_MQ, () => {
       const container = containerRef.current;
       if (!container) return;
 
@@ -74,7 +76,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
     });
 
     // Mobile & Tablet Portrait Scroll Animation (surface colours purely via CSS)
-    mm.add("(max-width: 1023px) and (orientation: portrait), (max-width: 767px)", () => {
+    mm.add(HAMBURGER_MQ, () => {
       const container = containerRef.current;
       if (!container) return;
 
@@ -108,20 +110,41 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
   useEffect(() => {
     const scroller = document.getElementById('portfolio-scroll-container');
     const target: HTMLElement | Window = scroller ?? window;
+    let rafId: number | null = null;
+    let prevScrolled: boolean | null = null;
+    let prevFooterVisible: boolean | null = null;
 
-    const handleScroll = () => {
+    const update = () => {
+      rafId = null;
       const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
-      setIsScrolled(scrollTop > 40);
-      
+      const nextScrolled = scrollTop > 40;
+      if (nextScrolled !== prevScrolled) {
+        prevScrolled = nextScrolled;
+        setIsScrolled(nextScrolled);
+      }
+
       const footer = document.getElementById('footer');
       if (footer) {
         const rect = footer.getBoundingClientRect();
-        setIsFooterVisible(rect.top < window.innerHeight * 0.7);
+        const nextFooterVisible = rect.top < window.innerHeight * 0.7;
+        if (nextFooterVisible !== prevFooterVisible) {
+          prevFooterVisible = nextFooterVisible;
+          setIsFooterVisible(nextFooterVisible);
+        }
       }
     };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(update);
+    };
+
     target.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll(); // Initial check
-    return () => target.removeEventListener('scroll', handleScroll);
+    update(); // Initial check
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      target.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   // Lock root scroll container when menu is open
@@ -180,7 +203,10 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
     { name: 'Education', href: '#education' },
   ];
 
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+  const toggleMenu = () => {
+    setHasOpenedMenu(true);
+    setIsMenuOpen(!isMenuOpen);
+  };
 
   return (
     <>
@@ -268,18 +294,24 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         {/* Atmospheric Background Layers */}
         <div className="absolute inset-0 bg-light-surface" />
         <div className="paper-grain fixed inset-0 pointer-events-none" aria-hidden="true" />
-        <img
-          src={getThemeAsset('navWarmBeigeWash', theme)}
-          alt=""
-          aria-hidden="true"
-          className="absolute -top-16 -right-16 w-80 sm:w-96 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
-        />
-        <img
-          src={getThemeAsset('navTerracottaCloud', theme)}
-          alt=""
-          aria-hidden="true"
-          className="absolute -bottom-16 -left-16 w-80 sm:w-96 h-auto object-contain opacity-35 pointer-events-none select-none mix-blend-multiply"
-        />
+        {hasOpenedMenu && (
+          <>
+            <img
+              src={getThemeAsset('navWarmBeigeWash', theme)}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              className="absolute -top-16 -right-16 w-80 sm:w-96 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
+            />
+            <img
+              src={getThemeAsset('navTerracottaCloud', theme)}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              className="absolute -bottom-16 -left-16 w-80 sm:w-96 h-auto object-contain opacity-35 pointer-events-none select-none mix-blend-multiply"
+            />
+          </>
+        )}
 
         <div className="relative h-full w-full flex flex-col justify-center px-8 sm:px-12 backdrop-blur-sm">
           {/* Header space for the S.P. logo to stay visible */}
@@ -312,20 +344,26 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           {/* Decorative Stitch Image Accents - Positioned to balance the layout in landscape */}
           <div className="h-32 flex-shrink-0 flex items-center justify-between max-md:landscape:h-20">
             <div className="flex items-center gap-3 opacity-80">
-              <img
-                src={getThemeAsset('markdownPage', theme)}
-                alt=""
-                aria-hidden="true"
-                className="w-6 h-6 object-contain pointer-events-none select-none"
-              />
+              {hasOpenedMenu && (
+                <img
+                  src={getThemeAsset('markdownPage', theme)}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  className="w-6 h-6 object-contain pointer-events-none select-none"
+                />
+              )}
               <span className="font-label text-[9px] uppercase tracking-[0.4em] font-medium text-light-on-surface-variant">Navigation</span>
             </div>
-            <img
-              src={getThemeAsset('oliveLeafSprig', theme)}
-              alt=""
-              aria-hidden="true"
-              className="w-20 sm:w-24 max-md:landscape:w-16 h-auto object-contain opacity-80 pointer-events-none select-none mix-blend-multiply"
-            />
+            {hasOpenedMenu && (
+              <img
+                src={getThemeAsset('oliveLeafSprig', theme)}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className="w-20 sm:w-24 max-md:landscape:w-16 h-auto object-contain opacity-80 pointer-events-none select-none mix-blend-multiply"
+              />
+            )}
           </div>
         </div>
       </div>

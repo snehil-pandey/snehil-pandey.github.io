@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isWatercolorSupported, renderWatercolorFrame } from '../src/utils/watercolorEngine';
 import { registerWash, setWashState, unregisterWash } from '../src/utils/washCoordinator';
+import { isPageVisible, subscribeVisibility } from '../src/utils/visibility';
 import { useTheme } from '../src/hooks/useTheme';
 
 interface WatercolorWashProps {
@@ -74,9 +75,29 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
     let alive = true;
     let raf = 0;
     let started = false;
+    let loaded = false;
     let img: HTMLImageElement | null = null;
     let io: IntersectionObserver | null = null;
+    let unsubVis: (() => void) | null = null;
+    let docVisible = isPageVisible();
+    let inView = immediate;
+    let activeStart = 0;
+    let accumulatedMs = 0;
+    let lastDraw = -1;
     let washId: string | null = null;
+
+    const shouldRun = () => docVisible && (immediate || inView);
+
+    const stopLoop = () => {
+      if (started && activeStart > 0) {
+        accumulatedMs += performance.now() - activeStart;
+        activeStart = 0;
+      }
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
 
     const renderAt = (elapsed: number) => {
       if (!img || !img.naturalWidth || !alive) return;
@@ -94,6 +115,8 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
         setFallback(true);
         if (!completedRef.current) {
           completedRef.current = true;
+          io?.disconnect();
+          io = null;
           if (washId !== null) setWashState(washId, 'completed');
           onCompleteRef.current?.();
         }
@@ -124,74 +147,113 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
     const markComplete = () => {
       if (completedRef.current) return;
       completedRef.current = true;
+      stopLoop();
+      io?.disconnect();
+      io = null;
       if (washId !== null) setWashState(washId, 'completed');
       onCompleteRef.current?.();
     };
 
-    const startBloom = () => {
-      if (started || completedRef.current || !alive || !img || !img.complete || !img.naturalWidth) return;
-      started = true;
-      if (washId !== null) setWashState(washId, 'running');
-      let t0: number | null = null;
-      let lastDraw = -1;
-      const minFrameGap = 1 / 30;
-      const totalTime = delay + duration;
+    const minFrameGap = 1 / 30;
+    const totalTime = delay + duration;
 
-      const tick = (now: number) => {
-        if (!alive) return;
-        if (t0 === null) t0 = now;
-        const t = (now - t0) / 1000;
-        const elapsed = t - delay;
-        if (elapsed >= 0 && (lastDraw < 0 || t - lastDraw >= minFrameGap)) {
-          lastDraw = t;
-          renderAt(elapsed);
-        }
-        if (t < totalTime) {
-          raf = requestAnimationFrame(tick);
-        } else {
-          renderAt(duration);
-          markComplete();
-        }
-      };
-      raf = requestAnimationFrame(tick);
-    };
-
-    const image = new Image();
-    image.decoding = 'async';
-    image.onload = () => {
-      if (!alive) return;
-      img = image;
-      if (immediate) {
-        if (active) startBloom();
-      } else if (canvas.getBoundingClientRect().top < window.innerHeight * 1.05 && canvas.getBoundingClientRect().bottom > 0) {
-        startBloom();
-      } else {
-        const scroller = document.getElementById('portfolio-scroll-container');
-        io = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((e) => e.isIntersecting)) {
-              io?.disconnect();
-              io = null;
-              startBloom();
-            }
-          },
-          { root: scroller ?? null, threshold: 0.08, rootMargin: '0px 0px -5% 0px' },
-        );
-        io.observe(canvas);
+    const tick = (now: number) => {
+      raf = 0;
+      if (!alive || !shouldRun() || completedRef.current) return;
+      if (activeStart === 0) activeStart = now;
+      const t = (accumulatedMs + (now - activeStart)) / 1000;
+      const elapsed = t - delay;
+      if (elapsed >= 0 && (lastDraw < 0 || t - lastDraw >= minFrameGap)) {
+        lastDraw = t;
+        renderAt(elapsed);
       }
-    };
-    image.onerror = () => {
-      if (alive) {
-        setFallback(true);
+      if (t < totalTime) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        renderAt(duration);
         markComplete();
       }
     };
-    image.src = src;
+
+    const startBloom = () => {
+      if (completedRef.current || !alive || !img || !img.complete || !img.naturalWidth) return;
+      if (!started) {
+        started = true;
+        if (washId !== null) setWashState(washId, 'running');
+      }
+      if (shouldRun() && !raf) {
+        activeStart = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    unsubVis = subscribeVisibility((vis) => {
+      if (!alive || completedRef.current) return;
+      docVisible = vis;
+      if (!vis) {
+        stopLoop();
+      } else if (started && shouldRun() && !raf) {
+        activeStart = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    });
+
+    const loadImage = () => {
+      if (loaded || !alive) return;
+      loaded = true;
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => {
+        if (!alive) return;
+        img = image;
+        if (immediate) {
+          if (active) startBloom();
+        } else if (inView) {
+          startBloom();
+        }
+      };
+      image.onerror = () => {
+        if (alive) {
+          setFallback(true);
+          markComplete();
+        }
+      };
+      image.src = src;
+    };
+
+    const rect = canvas.getBoundingClientRect();
+    const nearViewport = rect.top < window.innerHeight * 1.4 && rect.bottom > -window.innerHeight * 0.4;
+    if (immediate) {
+      loadImage();
+    } else {
+      if (nearViewport) {
+        inView = true;
+        loadImage();
+      }
+      // Keep observing until bloom completes so off-screen washes stop redrawing immediately
+      const scroller = document.getElementById('portfolio-scroll-container');
+      io = new IntersectionObserver(
+        (entries) => {
+          if (!alive || completedRef.current) return;
+          const visibleNow = entries.some((e) => e.isIntersecting);
+          inView = visibleNow;
+          if (visibleNow) {
+            if (!loaded) loadImage();
+            else startBloom();
+          } else {
+            stopLoop();
+          }
+        },
+        { root: scroller ?? null, threshold: 0.01, rootMargin: '25% 0px 25% 0px' },
+      );
+      io.observe(canvas);
+    }
 
     return () => {
       alive = false;
-      cancelAnimationFrame(raf);
+      stopLoop();
       io?.disconnect();
+      unsubVis?.();
       if (washId !== null) unregisterWash(washId);
     };
   }, [src, delay, duration, seed, spread, immediate, active, edgeSign]);

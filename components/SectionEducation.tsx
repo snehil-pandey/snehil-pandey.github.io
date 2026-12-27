@@ -10,6 +10,8 @@ import { EDUCATION_CONTENT } from '../src/data/portfolioContent';
 import TracedDoodle from './TracedDoodle';
 import { useTheme } from '../src/hooks/useTheme';
 import { getThemeAsset } from '../src/data/themeAssets';
+import { DESKTOP_MQ } from '../src/constants/breakpoints';
+import { requestRefresh } from '../src/utils/scrollRefresh';
 
 const SectionEducation: React.FC = () => {
   const { theme, isDark } = useTheme();
@@ -79,17 +81,16 @@ const SectionEducation: React.FC = () => {
         }
       };
 
-      mm.add('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)', () => {
+      mm.add(DESKTOP_MQ, () => {
         setupTimeline('top 78%', 'bottom 68%');
       });
 
-      const handleRefresh = () => ScrollTrigger.refresh();
-      const rafId = requestAnimationFrame(handleRefresh);
-      window.addEventListener('load', handleRefresh, { once: true });
+      requestRefresh();
+      const handleLoad = () => requestRefresh();
+      window.addEventListener('load', handleLoad, { once: true });
 
       return () => {
-        cancelAnimationFrame(rafId);
-        window.removeEventListener('load', handleRefresh);
+        window.removeEventListener('load', handleLoad);
         mm.revert();
       };
     }, sectionRef);

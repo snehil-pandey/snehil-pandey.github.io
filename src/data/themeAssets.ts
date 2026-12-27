@@ -112,7 +112,7 @@ export const THEME_ASSETS = {
     darkGlow: '/assets/dark/glow-layers/dark/large-flower.glow.webp',
   },
   mapPinRoute: {
-    light: '/assets/illustrations/map-pin-route.png',
+    light: '/assets/illustrations/map-pin-route-sm.png',
     dark: '/assets/dark/projects/park-here/marker-and-route.webp',
   },
   markdownPage: {
@@ -124,7 +124,7 @@ export const THEME_ASSETS = {
     dark: '/assets/dark/objects/notebook.webp',
   },
   openLedger: {
-    light: '/assets/illustrations/open-ledger.png',
+    light: '/assets/illustrations/open-ledger-sm.png',
     dark: '/assets/dark/projects/hisabpro/open-ledger.webp',
   },
 

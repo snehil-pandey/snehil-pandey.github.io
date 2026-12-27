@@ -187,12 +187,14 @@ export function renderWatercolorFrame(
   if (!tex) return false;
 
   const { gl, canvas } = eng;
-  if (canvas.width !== targetW || canvas.height !== targetH) {
-    canvas.width = targetW;
-    canvas.height = targetH;
-  }
+  // Grow-only offscreen WebGL backing store so alternating wash aspect ratios never reallocate during scroll
+  if (canvas.width < targetW) canvas.width = targetW;
+  if (canvas.height < targetH) canvas.height = targetH;
 
-  gl.viewport(0, 0, targetW, targetH);
+  // Map viewport at top-left of WebGL canvas (gl origin is bottom-left)
+  gl.viewport(0, canvas.height - targetH, targetW, targetH);
+  gl.scissor(0, canvas.height - targetH, targetW, targetH);
+  gl.enable(gl.SCISSOR_TEST);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(eng.prog);
@@ -204,8 +206,9 @@ export function renderWatercolorFrame(
   gl.uniform1f(eng.uSpread, spread);
   gl.uniform1f(eng.uEdgeSign, edgeSign);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.disable(gl.SCISSOR_TEST);
 
   targetCtx.clearRect(0, 0, targetW, targetH);
-  targetCtx.drawImage(canvas, 0, 0, targetW, targetH);
+  targetCtx.drawImage(canvas, 0, 0, targetW, targetH, 0, 0, targetW, targetH);
   return true;
 }

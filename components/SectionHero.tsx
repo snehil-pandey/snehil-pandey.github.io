@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { useTheme } from '../src/hooks/useTheme';
 import { getThemeAsset, getThemeGlow } from '../src/data/themeAssets';
+import { HAMBURGER_MQ, DESKTOP_MQ } from '../src/constants/breakpoints';
 
 gsap.registerPlugin(MotionPathPlugin);
 
@@ -11,9 +12,6 @@ interface SectionHeroProps {
   startAnimation?: boolean;
   onHeroAnimationComplete?: () => void;
 }
-
-const HAMBURGER_MQ = '(max-width: 1023px) and (orientation: portrait), (max-width: 767px)';
-const DESKTOP_MQ = '(min-width: 1024px), (min-width: 768px) and (orientation: landscape)';
 
 /** Compute vertical starting offset on hamburger layouts so portrait starts centered lower in its container and glides upward to y: 0. */
 function computeHamburgerPortraitOffsetY(sectionEl: HTMLElement, portraitEl: HTMLElement): number {
