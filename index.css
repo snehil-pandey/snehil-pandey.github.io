@@ -1,4 +1,8 @@
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Global Responsiveness & Typography Scaling */
 :root,
 [data-theme="light"] {
