@@ -14,6 +14,14 @@
           t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.dataset.theme = t;
+        var pl = document.createElement('link');
+        pl.rel = 'preload';
+        pl.as = 'image';
+        pl.type = 'image/webp';
+        pl.setAttribute('imagesrcset', (t === 'dark' ? '/assets/dark/hero' : '/assets/hero') + '/snehil-portrait-sm.webp 550w, ' + (t === 'dark' ? '/assets/dark/hero' : '/assets/hero') + '/snehil-portrait-md.webp 825w, ' + (t === 'dark' ? '/assets/dark/hero' : '/assets/hero') + '/snehil-portrait-lg.webp 1100w');
+        pl.setAttribute('imagesizes', '(max-width: 640px) 320px, 370px');
+        pl.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(pl);
       })();
     </script>
     <title>Snehil Pandey | Software Developer & Designer</title>
@@ -126,7 +134,6 @@
         },
       };
     </script>
-    <link rel="preload" as="image" type="image/webp" imagesrcset="/assets/hero/snehil-portrait-sm.webp 550w, /assets/hero/snehil-portrait-md.webp 825w, /assets/hero/snehil-portrait-lg.webp 1100w" imagesizes="(max-width: 640px) 320px, 370px" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@400;600;700&family=Source+Code+Pro:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">

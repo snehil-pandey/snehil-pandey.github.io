@@ -1,5 +1,4 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { ThemeMode } from '../data/themeAssets';
 
 const STORAGE_KEY = 'portfolio-theme';
@@ -72,9 +71,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // Ignore storage errors
       }
     }
-    requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
   }, []);
 
   const commitTransitionTheme = useCallback(() => {

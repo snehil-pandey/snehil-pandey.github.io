@@ -12,8 +12,8 @@ const SectionPrinciples: React.FC = () => {
   useSectionReveal(sectionRef);
 
   return (
-<section id="principles" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 bg-[var(--bg-alt)]">
-        <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+<section id="principles" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
+        <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t pt-10" style={{ borderTopColor: 'var(--sep-principles)' }}>
           {/* Supplied soft left-edge watercolor wash */}
           <WatercolorWash src={getThemeAsset('edgeWashLeft', theme)} delay={0.1} duration={4.2} seed={29} className="hidden md:block absolute -left-24 top-20 w-72 h-auto object-contain opacity-50 pointer-events-none select-none mix-blend-multiply" />
 
@@ -38,7 +38,7 @@ const SectionPrinciples: React.FC = () => {
             />
           </header>
 
-          <div className="relative z-10 divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
+          <div className="relative z-10 divide-y border-t border-b" style={{ borderColor: 'var(--sep-principles-row)' }}>
             {PRINCIPLES_CONTENT.items.map((item) => (
               <div key={item.number} className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
                 <span className="sm:col-span-2 font-headline text-headline-md text-light-tertiary tabular-nums">{item.number}</span>

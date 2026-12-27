@@ -117,7 +117,7 @@ const SectionFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative z-20 border-t border-dark-outline-variant pt-6 md:pt-10 flex flex-row justify-between items-center gap-3 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.15em] sm:tracking-[0.25em] lg:tracking-[0.3em]">
+        <div className="relative z-20 border-t pt-6 md:pt-10 flex flex-row justify-between items-center gap-3 text-dark-on-surface-variant font-label text-xs uppercase tracking-[0.15em] sm:tracking-[0.25em] lg:tracking-[0.3em]" style={{ borderTopColor: 'var(--sep-footer)' }}>
           <div className="flex items-center gap-2.5 shrink-0">
             <img src="/favicon-white.svg" alt="SP" className="w-5 h-5 object-contain shrink-0" />
             <span className="whitespace-nowrap">{FOOTER_CONTENT.location}</span>

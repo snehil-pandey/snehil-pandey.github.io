@@ -11,8 +11,8 @@ const SectionFocus: React.FC = () => {
   useSectionReveal(sectionRef);
 
   return (
-    <section id="focus" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 overflow-x-clip bg-[var(--bg-alt)]">
-      <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+    <section id="focus" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 overflow-x-clip">
+      <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t pt-10" style={{ borderTopColor: 'var(--sep-focus)' }}>
         {/* Supplied soft right-edge watercolor wash behind Focus branch */}
         <WatercolorWash
           src={getThemeAsset('edgeWashRight', theme)}
@@ -46,7 +46,7 @@ const SectionFocus: React.FC = () => {
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
           {FOCUS_CONTENT.items.map((item) => (
-            <div key={item.title} className="group border-t border-light-outline-variant pt-4 flex flex-col gap-1.5 transition-colors duration-state-change hover:border-light-primary/60">
+            <div key={item.title} className="group border-t pt-4 flex flex-col gap-1.5 transition-colors duration-state-change hover:border-light-primary/60" style={{ borderTopColor: 'var(--sep-focus-item)' }}>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-label text-label-sm uppercase tracking-wider text-light-secondary">{item.tag}</span>
                 <span className="font-label text-label-sm text-light-tertiary">{item.status}</span>

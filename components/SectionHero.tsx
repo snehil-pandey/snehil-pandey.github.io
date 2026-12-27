@@ -456,12 +456,12 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
                   <picture className="block w-full h-full">
                     <source
                       type="image/webp"
-                      srcSet="/assets/hero/snehil-portrait-sm.webp 550w, /assets/hero/snehil-portrait-md.webp 825w, /assets/hero/snehil-portrait-lg.webp 1100w"
+                      srcSet={`${isDark ? '/assets/dark/hero' : '/assets/hero'}/snehil-portrait-sm.webp 550w, ${isDark ? '/assets/dark/hero' : '/assets/hero'}/snehil-portrait-md.webp 825w, ${isDark ? '/assets/dark/hero' : '/assets/hero'}/snehil-portrait-lg.webp 1100w`}
                       sizes="(max-width: 640px) 320px, 370px"
                     />
                     <img
-                      src="/assets/hero/snehil-portrait-md.png"
-                      srcSet="/assets/hero/snehil-portrait-sm.png 550w, /assets/hero/snehil-portrait-md.png 825w, /assets/hero/snehil-portrait-lg.png 1100w"
+                      src={`${isDark ? '/assets/dark/hero' : '/assets/hero'}/snehil-portrait-md.png`}
+                      srcSet={`${isDark ? '/assets/dark/hero' : '/assets/hero'}/snehil-portrait-sm.png 550w, ${isDark ? '/assets/dark/hero' : '/assets/hero'}/snehil-portrait-md.png 825w, ${isDark ? '/assets/dark/hero' : '/assets/hero'}/snehil-portrait-lg.png 1100w`}
                       sizes="(max-width: 640px) 320px, 370px"
                       width={825}
                       height={1380}

@@ -11,9 +11,9 @@ const SectionAbout: React.FC = () => {
   useSectionReveal(sectionRef);
 
   return (
-<section id="about" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20 bg-[var(--bg-alt)]">
+<section id="about" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
         <div className="max-w-6xl mx-auto w-full flex flex-col gap-16 relative">
-          <div className="border-t border-light-outline-variant/80 pt-10">
+          <div className="border-t pt-10" style={{ borderTopColor: 'var(--sep-about)' }}>
             {/* Top Split: Narrative + Tilted Polaroid */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
               <div className="md:col-span-7 flex flex-col gap-5">

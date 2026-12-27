@@ -89,6 +89,20 @@
   --md-pre-fg: #E4E2DD;
   --md-pre-border: #2F3034;
   --md-th-bg: #F5F3EE;
+
+  /* Individual per-separator tokens (exact main values in light mode) */
+  --sep-about: rgba(213, 212, 206, 0.8);
+  --sep-projects: rgba(213, 212, 206, 0.8);
+  --sep-principles: rgba(213, 212, 206, 0.8);
+  --sep-principles-row: #D5D4CE;
+  --sep-skills: rgba(213, 212, 206, 0.8);
+  --sep-focus: rgba(213, 212, 206, 0.8);
+  --sep-focus-item: #D5D4CE;
+  --sep-writings: rgba(213, 212, 206, 0.8);
+  --sep-education: rgba(213, 212, 206, 0.8);
+  --sep-footer: #2F3034;
+  --sep-vyxen-link: rgba(210, 198, 178, 0.5);
+  --sep-vyxen-accent: rgba(217, 155, 130, 0.4);
 }
 
 [data-theme="dark"] {
@@ -182,6 +196,20 @@
   --md-pre-fg: #E9E0D4;
   --md-pre-border: #484039;
   --md-th-bg: #302B27;
+
+  /* Distinct per-separator identities adapted to Warm Graphite */
+  --sep-about: rgba(183, 123, 98, 0.36);        /* warm terracotta-greige */
+  --sep-projects: rgba(217, 154, 118, 0.34);    /* muted amber */
+  --sep-principles: rgba(189, 177, 162, 0.28);  /* warm graphite stone */
+  --sep-principles-row: rgba(72, 64, 57, 0.9);  /* divider base */
+  --sep-skills: rgba(117, 169, 176, 0.3);       /* subtle slate-cyan */
+  --sep-focus: rgba(132, 148, 119, 0.36);       /* muted olive-sage */
+  --sep-focus-item: rgba(160, 167, 138, 0.28);  /* soft sage hairline */
+  --sep-writings: rgba(193, 140, 145, 0.34);    /* dusty rose-taupe */
+  --sep-education: rgba(217, 197, 165, 0.3);    /* pale champagne-stone */
+  --sep-footer: #484039;                        /* divider base */
+  --sep-vyxen-link: rgba(217, 197, 165, 0.45);  /* champagne rule */
+  --sep-vyxen-accent: rgba(217, 154, 118, 0.48);/* warm amber rule */
 }
 
 /* Smooth 300ms colour transitions on theme switch (disabled for reduced motion) */
@@ -207,12 +235,11 @@
   opacity: 0.11;
   mix-blend-mode: normal;
 }
-[data-theme="dark"] .portrait,
 [data-theme="dark"] .photo-warm-mono {
   filter: brightness(0.9) grayscale(65%) contrast(1.04);
 }
 [data-theme="dark"] .portrait {
-  filter: brightness(0.9);
+  filter: none;
 }
 [data-theme="dark"] .hero-ink-svg g path:not([fill="#f8f1e3"]):not([fill="#c9c5bd"]):not([fill="#8f969f"]),
 [data-theme="dark"] .hero-ink-svg .hero-arrow-head {

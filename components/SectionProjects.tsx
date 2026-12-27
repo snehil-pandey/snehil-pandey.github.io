@@ -68,7 +68,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
 
   return (
 <section id="projects" ref={sectionRef} className="reveal-section relative py-12 md:py-16 px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 scroll-mt-20">
-        <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t border-light-outline-variant/80 pt-10">
+        <div className="max-w-6xl mx-auto w-full flex flex-col gap-12 relative border-t pt-10" style={{ borderTopColor: 'var(--sep-projects)' }}>
           {/* Section Header */}
           <header className="flex flex-col gap-2.5">
             <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
@@ -332,7 +332,7 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                   {VYXEN_FEATURE.description}
                 </p>
                 <div className="pt-1 flex flex-wrap items-center gap-4">
-                  <button type="button" id="vyxen-toggle-btn" onClick={() => setShowMoreProjects((prev) => !prev)} className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-dark-primary border-b border-dark-outline/60 pb-0.5 hover:border-dark-primary transition-colors duration-state-change">
+                  <button type="button" id="vyxen-toggle-btn" onClick={() => setShowMoreProjects((prev) => !prev)} className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-dark-primary border-b pb-0.5 hover:border-dark-primary transition-colors duration-state-change" style={{ borderBottomColor: 'var(--sep-vyxen-link)' }}>
                     <span>{showMoreProjects ? 'Hide Experiments' : 'Explore Experiment'}</span>
                     <span className="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_forward</span>
                   </button>
@@ -355,7 +355,8 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                         })
                       )
                     }
-                    className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-dark-secondary border-b border-dark-secondary/45 pb-0.5 hover:border-dark-secondary transition-colors duration-state-change"
+                    className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-dark-secondary border-b pb-0.5 hover:border-dark-secondary transition-colors duration-state-change"
+                    style={{ borderBottomColor: 'var(--sep-vyxen-accent)' }}
                   >
                     <span>Read Architecture</span>
                   </button>
