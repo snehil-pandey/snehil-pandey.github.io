@@ -64,7 +64,7 @@ const SectionFooter: React.FC = () => {
   }, []);
 
   return (
-    <footer id="footer" ref={footerRef} className="reveal-section min-h-[100dvh] md:min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-5 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-8 sm:py-12 md:py-24 max-md:landscape:py-12">
+    <footer id="footer" ref={footerRef} className="reveal-section h-screen h-[100dvh] min-h-0 max-h-screen max-h-[100dvh] w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-5 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-8 sm:py-12 md:py-24 max-md:landscape:py-12 [@media(max-height:767px)_and_(min-width:768px)_and_(orientation:landscape)]:!py-8">
       {/* Supplied dark charcoal paper texture */}
       <div className="footer-grain absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: `url('${getThemeAsset('charcoalPaperGrain', theme)}')`, backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Scroll-drawn vine growing upward from bottom root across bottom-right to top (hidden on hamburger viewports) */}
