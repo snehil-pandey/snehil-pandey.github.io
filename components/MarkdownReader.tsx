@@ -167,10 +167,12 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          role="dialog"
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="markdown-reader-dialog"
+            role="dialog"
           aria-modal="true"
           aria-labelledby="markdown-reader-title"
           initial={{ opacity: 0 }}
@@ -408,13 +410,14 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
             </button>
           </footer>
         </motion.div>
-      )}
+        )}
+      </AnimatePresence>
       <MarkdownImageViewer
         src={zoomImage?.src ?? null}
         alt={zoomImage?.alt ?? ''}
         onClose={() => setZoomImage(null)}
       />
-    </AnimatePresence>
+    </>
   );
 };
 

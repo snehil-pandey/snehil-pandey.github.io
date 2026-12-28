@@ -14,8 +14,8 @@
           } catch (e) {}
           if (saved === 'light' || saved === 'dark') {
             t = saved;
-          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            t = 'dark';
+          } else {
+            t = 'light';
           }
         } catch (e) {
           t = 'light';

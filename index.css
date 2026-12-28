@@ -284,9 +284,27 @@
 }
 .nav-bar-surface {
   background-color: color-mix(in srgb, var(--nav-pill-bg) calc(var(--nav-p, 0) * 100%), transparent) !important;
-  backdrop-filter: blur(calc(var(--nav-p, 0) * 24px));
-  -webkit-backdrop-filter: blur(calc(var(--nav-p, 0) * 24px));
+  backdrop-filter: blur(calc(var(--nav-p, 0) * 12px));
+  -webkit-backdrop-filter: blur(calc(var(--nav-p, 0) * 12px));
   border-bottom: 1px solid color-mix(in srgb, var(--nav-pill-border) calc(var(--nav-p, 0) * 100%), transparent);
+}
+/* Declarative class controlled by React so menu open/close & scroll re-renders never drop the background */
+@media (max-width: 1023px) and (orientation: portrait), (max-width: 767px) {
+  .nav-adaptive-surface {
+    background-color: color-mix(in srgb, var(--nav-pill-bg) calc(var(--nav-p, 0) * 100%), transparent) !important;
+    backdrop-filter: blur(calc(var(--nav-p, 0) * 12px));
+    -webkit-backdrop-filter: blur(calc(var(--nav-p, 0) * 12px));
+    border-bottom: 1px solid color-mix(in srgb, var(--nav-pill-border) calc(var(--nav-p, 0) * 100%), transparent);
+  }
+}
+@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+  .nav-adaptive-surface {
+    background-color: color-mix(in srgb, var(--nav-pill-bg) calc(var(--nav-p, 0) * 100%), transparent) !important;
+    backdrop-filter: blur(calc(var(--nav-p, 0) * 24px));
+    -webkit-backdrop-filter: blur(calc(var(--nav-p, 0) * 24px));
+    border: 1px solid color-mix(in srgb, var(--nav-pill-border) calc(var(--nav-p, 0) * 100%), transparent);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, calc(var(--nav-p, 0) * var(--nav-shadow-alpha, 0.06)));
+  }
 }
 [data-theme="light"] {
   --nav-shadow-alpha: 0.06;

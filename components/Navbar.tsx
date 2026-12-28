@@ -60,7 +60,6 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         }
       });
 
-      container.classList.add('nav-pill-surface');
       tl.to(container, {
         width: "1080px",
         padding: "12px 36px",
@@ -70,7 +69,6 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       }, 0);
 
       return () => {
-        container.classList.remove('nav-pill-surface');
         container.style.removeProperty('--nav-p');
       };
     });
@@ -92,14 +90,12 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
         }
       });
 
-      container.classList.add('nav-bar-surface');
       tl.to(container, {
         padding: "8px 24px",
         ease: "none"
       }, 0);
 
       return () => {
-        container.classList.remove('nav-bar-surface');
         container.style.removeProperty('--nav-p');
       };
     });
@@ -221,7 +217,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           className={`flex items-center justify-between relative z-[110] ${
             isMenuOpen
               ? 'w-full px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-2 bg-transparent border-transparent shadow-none'
-              : 'w-full px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-2 sm:py-2.5 lg:py-3 max-lg:landscape:py-1 bg-transparent'
+              : 'nav-adaptive-surface w-full px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-2 sm:py-2.5 lg:py-3 max-lg:landscape:py-1 bg-transparent'
           }`}
         >
           <a 

@@ -59,8 +59,20 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
           {visibleWritings.map((art, i) => {
             const isExternal = !art.isMD && /^https?:\/\//.test(art.link);
             const cover = art.image || STITCH_WRITING_IMAGES[i % STITCH_WRITING_IMAGES.length];
-            const cardContent = (
-              <>
+            const actionLabel = art.actionLabel || (isExternal ? 'Read External' : 'Read Note');
+            const actionClass =
+              'inline-flex w-fit items-center gap-1.5 pt-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent';
+            const cardClass =
+              'text-left group bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 md:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center transition-all duration-state-change hover:border-light-primary hover:-translate-y-0.5 hover:shadow-sm';
+
+            return (
+              <article
+                key={art.name}
+                data-component-id="card-interactive"
+                data-component-type="card"
+                data-component-variant="interactive"
+                className={cardClass}
+              >
                 <div className="sm:col-span-4 overflow-hidden rounded-sm bg-light-surface-container-low">
                   <img
                     src={cover}
@@ -80,44 +92,32 @@ const SectionWritings: React.FC<SectionWritingsProps> = ({ onOpenArticle }) => {
                   <p data-design-text-token="body-sm" className="font-body text-body-sm text-light-on-surface-variant text-pretty">
                     {art.description}
                   </p>
-                  <span className="inline-flex items-center gap-1.5 pt-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface">
-                    <span className="group-hover:underline underline-offset-4">{art.actionLabel || (isExternal ? 'Read External' : 'Read Note')}</span>
-                    <span className="material-symbols-outlined text-body-sm transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">
-                      {isExternal ? 'arrow_outward' : 'arrow_forward'}
-                    </span>
-                  </span>
+                  {isExternal ? (
+                    <a
+                      href={art.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={actionClass}
+                    >
+                      <span className="hover:underline underline-offset-4">{actionLabel}</span>
+                      <span className="material-symbols-outlined text-body-sm transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">
+                        arrow_outward
+                      </span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onOpenArticle?.(art)}
+                      className={actionClass}
+                    >
+                      <span className="hover:underline underline-offset-4">{actionLabel}</span>
+                      <span className="material-symbols-outlined text-body-sm transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </button>
+                  )}
                 </div>
-              </>
-            );
-
-            const cardClass =
-              'text-left group bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 md:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center transition-all duration-state-change hover:border-light-primary hover:-translate-y-0.5 hover:shadow-sm';
-
-            return isExternal ? (
-              <a
-                key={art.name}
-                href={art.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-component-id="card-interactive"
-                data-component-type="card"
-                data-component-variant="interactive"
-                className={cardClass}
-              >
-                {cardContent}
-              </a>
-            ) : (
-              <button
-                key={art.name}
-                type="button"
-                data-component-id="card-interactive"
-                data-component-type="card"
-                data-component-variant="interactive"
-                onClick={() => onOpenArticle?.(art)}
-                className={cardClass}
-              >
-                {cardContent}
-              </button>
+              </article>
             );
           })}
         </div>

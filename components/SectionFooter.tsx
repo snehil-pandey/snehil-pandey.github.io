@@ -64,7 +64,7 @@ const SectionFooter: React.FC = () => {
   }, []);
 
   return (
-    <footer id="footer" ref={footerRef} className="reveal-section min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-12 md:py-24 max-md:landscape:py-12">
+    <footer id="footer" ref={footerRef} className="reveal-section min-h-[100dvh] md:min-h-screen max-md:landscape:h-auto w-full flex flex-col relative overflow-hidden bg-dark-surface text-dark-on-surface px-5 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-8 sm:py-12 md:py-24 max-md:landscape:py-12">
       {/* Supplied dark charcoal paper texture */}
       <div className="footer-grain absolute inset-0 pointer-events-none select-none opacity-35" style={{ backgroundImage: `url('${getThemeAsset('charcoalPaperGrain', theme)}')`, backgroundSize: "512px 512px", backgroundRepeat: "repeat" }} aria-hidden="true"></div>
       {/* Scroll-drawn vine growing upward from bottom root across bottom-right to top (hidden on hamburger viewports) */}
@@ -89,27 +89,27 @@ const SectionFooter: React.FC = () => {
       {/* Supplied dark botanical composition: anchored directly at the bottom-left corner (no watercolor washes on non-hamburger viewports) */}
       <img ref={botanicalRef} src={getThemeAsset('footerBotanicalDark', theme)} alt="" aria-hidden="true" decoding="async" className="hidden md:block absolute -left-8 -bottom-6 w-[310px] h-auto object-contain opacity-0 motion-reduce:opacity-45 pointer-events-none select-none" />
 
-      <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-12">
+      <div ref={contentRef} className="max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between relative z-10 gap-8 sm:gap-12">
         <div className="flex-1 flex flex-col justify-center items-center md:items-start text-center md:text-left">
-          <h2 data-design-text-token="display-lg" className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl italic leading-tight mb-8 md:mb-12 text-dark-on-surface">
+          <h2 data-design-text-token="display-lg" className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl italic leading-tight mb-5 sm:mb-8 md:mb-12 text-dark-on-surface">
             Let’s <span className="text-dark-secondary">connect.</span>
           </h2>
 
-          <div className="flex flex-col md:flex-row gap-8 md:gap-12 lg:gap-20 xl:gap-32 w-full justify-between items-center md:items-start text-center md:text-left">
-            <div className="space-y-3 md:space-y-5 flex flex-col items-center md:items-start">
+          <div className="flex flex-col md:flex-row gap-6 sm:gap-8 md:gap-12 lg:gap-20 xl:gap-32 w-full justify-between items-center md:items-start text-center md:text-left">
+            <div className="space-y-2 sm:space-y-3 md:space-y-5 flex flex-col items-center md:items-start">
               <h4 className="font-label text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-dark-on-surface-variant">Contact</h4>
               <ul className="space-y-2 flex flex-col items-center md:items-start">
                 <li>
-                  <a href={`mailto:${FOOTER_CONTENT.email}`} className="font-headline text-xl sm:text-2xl md:text-3xl text-dark-on-surface hover:text-dark-secondary transition-colors duration-300 whitespace-nowrap">
+                  <a href={`mailto:${FOOTER_CONTENT.email}`} className="font-headline text-lg sm:text-2xl md:text-3xl text-dark-on-surface hover:text-dark-secondary transition-colors duration-300 break-all sm:whitespace-nowrap">
                     {FOOTER_CONTENT.email}
                   </a>
                 </li>
               </ul>
             </div>
 
-            <div className="space-y-3 md:space-y-5 flex flex-col items-center md:items-start">
+            <div className="space-y-2 sm:space-y-3 md:space-y-5 flex flex-col items-center md:items-start">
               <h4 className="font-label text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-dark-on-surface-variant">Elsewhere</h4>
-              <ul className="space-y-2 flex flex-col items-center md:items-start">
+              <ul className="space-y-1.5 sm:space-y-2 flex flex-col items-center md:items-start">
                 {[
                   ['GitHub', FOOTER_CONTENT.github],
                   ['LinkedIn', FOOTER_CONTENT.linkedin],

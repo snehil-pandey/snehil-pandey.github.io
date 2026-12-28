@@ -23,8 +23,7 @@ export interface ThemeTransitionState {
  * Priority:
  *  1. Valid theme already resolved by index.html inline script (`data-theme`).
  *  2. Valid explicitly saved preference in localStorage.
- *  3. System `prefers-color-scheme` preference.
- *  4. Light theme fallback.
+ *  3. Light theme default.
  */
 function resolveInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined') {
@@ -37,13 +36,6 @@ function resolveInitialTheme(): ThemeMode {
       if (saved === 'light' || saved === 'dark') return saved;
     } catch {
       // Ignore storage access errors (private browsing / sandboxed contexts)
-    }
-    try {
-      if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
-    } catch {
-      // Ignore matchMedia errors
     }
   }
   return 'light';
@@ -191,26 +183,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       document.documentElement.classList.remove('theme-switching');
     };
   }, []);
-
-  // Follow system theme changes only when the user has not saved an explicit choice
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
-    if (!mq) return;
-    const onChange = (e: MediaQueryListEvent) => {
-      if (switchingRef.current) return;
-      let saved: string | null = null;
-      try {
-        saved = window.localStorage.getItem(STORAGE_KEY);
-      } catch {
-        saved = null;
-      }
-      if (saved !== 'light' && saved !== 'dark') {
-        applyThemeImmediate(e.matches ? 'dark' : 'light', false);
-      }
-    };
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, [applyThemeImmediate]);
 
   return (
     <ThemeContext.Provider

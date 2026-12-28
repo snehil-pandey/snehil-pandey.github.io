@@ -79,8 +79,20 @@ export const writingLinks: WritingLink[] = [
       'The reasoning behind the paper, the pigment, the motion and the two themes.',
     link: '/case-study/CASE_STUDY.md',
     isMD: true,
-    isBunch: false,
+    isBunch: true,
     type: 'writing',
+    structure: [
+      {
+        name: 'CASE_STUDY.md',
+        type: 'file',
+        link: '/case-study/CASE_STUDY.md',
+      },
+      {
+        name: 'TECHNICAL_APPENDIX.md',
+        type: 'file',
+        link: '/case-study/TECHNICAL_APPENDIX.md',
+      },
+    ],
   },
   {
     image: '/assets/photos/writing-ai-knowledge.jpg',
