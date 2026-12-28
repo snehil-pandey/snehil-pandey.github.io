@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "sync:case-study": "node scripts/sync-case-study.mjs",
+    "predev": "node scripts/sync-case-study.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/sync-case-study.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit"

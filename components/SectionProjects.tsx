@@ -332,10 +332,6 @@ const SectionProjects: React.FC<SectionProjectsProps> = ({ onOpenProject }) => {
                   {VYXEN_FEATURE.description}
                 </p>
                 <div className="pt-1 flex flex-wrap items-center gap-4">
-                  <button type="button" id="vyxen-toggle-btn" onClick={() => setShowMoreProjects((prev) => !prev)} className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-dark-primary border-b pb-0.5 hover:border-dark-primary transition-colors duration-state-change" style={{ borderBottomColor: 'var(--sep-vyxen-link)' }}>
-                    <span>{showMoreProjects ? 'Hide Experiments' : 'Explore Experiment'}</span>
-                    <span className="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_forward</span>
-                  </button>
                   <button
                     type="button"
                     onClick={() =>

@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, Loader2, Folder, FileText, Menu, ArrowUp } from 'lucide-react';
 import { StructureItem } from '../writingLinks';
 import Mermaid from './Mermaid';
+import MarkdownImageViewer from './MarkdownImageViewer';
 
 // Import KaTeX styles for math rendering
 import 'katex/dist/katex.min.css';
@@ -44,6 +45,7 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [readProgress, setReadProgress] = useState<number>(0);
+  const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
@@ -301,6 +303,73 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
                       remarkPlugins={[remarkGfm, remarkMath]} 
                       rehypePlugins={[rehypeRaw, rehypeKatex]}
                       components={{
+                        img({ src, alt, ...props }: any) {
+                          let resolvedSrc = src || '';
+                          if (
+                            resolvedSrc &&
+                            !/^(https?:|data:|\/)/.test(resolvedSrc) &&
+                            currentUrl &&
+                            typeof window !== 'undefined'
+                          ) {
+                            try {
+                              resolvedSrc = new URL(resolvedSrc, new URL(currentUrl, window.location.origin)).pathname;
+                            } catch {
+                              // keep original
+                            }
+                          }
+                          return (
+                            <img
+                              src={resolvedSrc}
+                              alt={alt || ''}
+                              loading="lazy"
+                              decoding="async"
+                              title="Click to inspect & zoom"
+                              onClick={() => resolvedSrc && setZoomImage({ src: resolvedSrc, alt: alt || '' })}
+                              className="max-w-full h-auto rounded-sm my-4 cursor-zoom-in transition-opacity hover:opacity-90"
+                              {...props}
+                            />
+                          );
+                        },
+                        a({ href, children, ...props }: any) {
+                          const targetHref = href || '';
+                          const isRelMd =
+                            targetHref &&
+                            !/^(https?:|mailto:|#|\/)/.test(targetHref) &&
+                            /\.md($|#)/i.test(targetHref);
+                          if (isRelMd && currentUrl && typeof window !== 'undefined') {
+                            let resolved = targetHref;
+                            try {
+                              resolved = new URL(targetHref, new URL(currentUrl, window.location.origin)).pathname;
+                            } catch {
+                              // keep original
+                            }
+                            return (
+                              <a
+                                href={resolved}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setCurrentUrl(resolved);
+                                  contentRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+                                }}
+                                {...props}
+                              >
+                                {children}
+                              </a>
+                            );
+                          }
+                          return (
+                            <a href={href} {...props}>
+                              {children}
+                            </a>
+                          );
+                        },
+                        table({ children, ...props }: any) {
+                          return (
+                            <div className="w-full overflow-x-auto my-4">
+                              <table {...props}>{children}</table>
+                            </div>
+                          );
+                        },
                         code({ node, className, children, ...props }: any) {
                           const match = /language-(\w+)/.exec(className || '');
                           const language = match ? match[1] : '';
@@ -340,6 +409,11 @@ const MarkdownReader: React.FC<MarkdownReaderProps> = ({
           </footer>
         </motion.div>
       )}
+      <MarkdownImageViewer
+        src={zoomImage?.src ?? null}
+        alt={zoomImage?.alt ?? ''}
+        onClose={() => setZoomImage(null)}
+      />
     </AnimatePresence>
   );
 };
