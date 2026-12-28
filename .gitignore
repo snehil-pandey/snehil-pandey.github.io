@@ -25,4 +25,6 @@ dist-ssr
 
 # HTML themes / temporary files
 read_page_theme.html
+perf/
+web.zip
 
