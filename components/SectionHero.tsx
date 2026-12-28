@@ -505,7 +505,7 @@ const SectionHero: React.FC<SectionHeroProps> = ({ startAnimation = true, onHero
   }, [startAnimation, portraitWashesDone, onHeroAnimationComplete]);
 
   return (
-<section id="hero" ref={sectionRef} className="min-h-screen min-h-[100dvh] w-full overflow-hidden relative flex flex-col items-center justify-start lg:justify-center md:landscape:justify-center pt-[calc(clamp(4.25rem,11vw,6.25rem)+env(safe-area-inset-top,0px))] [@media(max-height:700px)]:pt-[calc(4rem+env(safe-area-inset-top,0px))] pb-[calc(clamp(1.25rem,5vw,3.5rem)+env(safe-area-inset-bottom,0px))] pl-[max(clamp(1.25rem,5vw,3rem),env(safe-area-inset-left,0px))] pr-[max(clamp(1.25rem,5vw,3rem),env(safe-area-inset-right,0px))] lg:pt-16 lg:pb-8 lg:px-16 xl:px-20 md:landscape:pt-16 md:landscape:pb-8 md:landscape:px-12">
+<section id="hero" ref={sectionRef} className="h-screen h-[100dvh] min-h-screen min-h-[100dvh] max-h-screen max-h-[100dvh] w-full overflow-hidden relative flex flex-col items-center justify-start lg:justify-center md:landscape:justify-center pt-[calc(clamp(4.25rem,11vw,6.25rem)+env(safe-area-inset-top,0px))] [@media(max-height:700px)]:pt-[calc(4rem+env(safe-area-inset-top,0px))] pb-[calc(clamp(1.25rem,5vw,3.5rem)+env(safe-area-inset-bottom,0px))] pl-[max(clamp(1.25rem,5vw,3rem),env(safe-area-inset-left,0px))] pr-[max(clamp(1.25rem,5vw,3rem),env(safe-area-inset-right,0px))] lg:pt-16 lg:pb-8 lg:px-16 xl:px-20 md:landscape:pt-16 md:landscape:pb-8 md:landscape:px-12">
         {/* Stage 4: Very light blue watercolor wash on the right edge blooms LAST, after all hero animations finish */}
         <WatercolorWash
           src={getThemeAsset('heroLightBlueWash', theme)}
