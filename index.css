@@ -425,7 +425,7 @@ body,
 
 /* Single full-viewport root scroll container (scrollbar hidden across browsers) */
 .portfolio-scroll-container {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow-y: auto;
@@ -528,6 +528,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html, .portfolio-scroll-container { scroll-behavior: auto !important; }
   .photo-warm-mono {
     transition: none !important;
   }
@@ -912,3 +913,1326 @@ button:focus-visible,
     }
   
 /* STITCH_DESIGN_CSS_END */
+
+/* ==========================================================================
+   HERO & FOOTER CONTINUOUS RESPONSIVE SYSTEM
+   Width-, height-, aspect-ratio-, safe-area-, and orientation-aware sizing.
+   Strictly scoped to #hero and #footer so no unrelated sections are affected.
+   ========================================================================== */
+
+/* --- HERO: Base / Stacked Portrait (240px+ narrow, mobile & tablet portrait) --- */
+.hero-section {
+  --hero-nav-h: 56px;
+  --hero-pt: calc(var(--hero-nav-h) + clamp(0.65rem, 3.2dvh, 2.25rem) + env(safe-area-inset-top, 0px));
+  --hero-pb: calc(clamp(1.25rem, 4dvh, 2.75rem) + env(safe-area-inset-bottom, 0px));
+  --hero-pl: max(clamp(0.875rem, 4.5vw, 3rem), env(safe-area-inset-left, 0px));
+  --hero-pr: max(clamp(0.875rem, 4.5vw, 3rem), env(safe-area-inset-right, 0px));
+  --hero-max-w: min(100%, 42rem);
+  --hero-gap: clamp(0.95rem, 3.4dvh, 2.5rem);
+  --hero-portrait-w: clamp(132px, min(60vw, 39dvh), 330px);
+  --hero-eyebrow-size: clamp(0.92rem, min(4.2vw, 2.5dvh), 1.15rem);
+  --hero-h1-size: clamp(1.9rem, min(9.8vw, 7dvh), 3.75rem);
+  --hero-h1-lh: 1.04;
+  --hero-label-size: clamp(0.64rem, min(2.9vw, 1.8dvh), 0.75rem);
+  --hero-quote-size: clamp(0.92rem, min(4.3vw, 2.8dvh), 1.375rem);
+  --hero-quote-max: min(26rem, 100%);
+  --hero-text-gap: clamp(0.5rem, 1.9dvh, 1rem);
+  --hero-cta-py: clamp(0.42rem, 1.1dvh, 0.52rem);
+  --hero-cta-px: clamp(0.85rem, 3vw, 1.15rem);
+  --hero-cta-size: clamp(0.625rem, min(2.4vw, 1.65dvh), 0.72rem);
+  --hero-cta-track: clamp(0.05em, 0.14vw, 0.08em);
+  --hero-cta-gap: 0.35em;
+  --hero-cta-row-gap: clamp(0.4rem, 1.6vw, 0.65rem);
+  --hero-blue-wash-w: clamp(56px, 16vw, 130px);
+
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  overflow: clip;
+  padding-top: var(--hero-pt);
+  padding-bottom: var(--hero-pb);
+  padding-left: var(--hero-pl);
+  padding-right: var(--hero-pr);
+}
+
+.hero-content {
+  width: 100%;
+  max-width: var(--hero-max-w);
+  margin-inline: auto;
+  margin-block: auto;
+  position: relative;
+  z-index: 10;
+}
+
+.hero-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hero-gap);
+  width: 100%;
+}
+
+.hero-portrait-col {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.hero-portrait-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hero-portrait-w);
+  aspect-ratio: 370 / 410;
+  flex-shrink: 0;
+}
+
+.hero-portrait-figure {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Portrait-relative watercolor washes: exact approved desktop ratios at 370px,
+   automatically scaling proportionally at every viewport size. */
+.hero-wash-beige {
+  position: absolute;
+  width: 113.5%;
+  max-width: none;
+  height: auto;
+  top: -11.7%;
+  left: -13%;
+}
+.hero-wash-terracotta {
+  position: absolute;
+  width: 77.8%;
+  max-width: none;
+  height: auto;
+  right: -10.8%;
+  bottom: 2%;
+}
+.hero-wash-olive {
+  position: absolute;
+  width: 56.2%;
+  max-width: none;
+  height: auto;
+  left: -10.8%;
+  bottom: 5.8%;
+}
+
+/* Right-edge light blue wash + dark glow */
+.hero-blue-wash,
+.hero-blue-glow {
+  display: none;
+  width: var(--hero-blue-wash-w);
+  height: auto;
+  top: clamp(2.25rem, 8dvh, 5.25rem);
+  right: 0;
+}
+
+/* Portrait-relative decorative ink assets */
+.hero-swoosh-svg {
+  display: none;
+  position: absolute;
+  top: -0.3%;
+  left: -15.1%;
+  width: 121.6%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.65;
+}
+.hero-star-corner {
+  display: none;
+  position: absolute;
+  top: -4%;
+  left: 3.5%;
+  width: clamp(18px, 9.7%, 38px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.85;
+}
+.hero-build-note {
+  display: none;
+  position: absolute;
+  left: -21.6%;
+  bottom: -2%;
+  z-index: 20;
+  width: clamp(64px, 30.3%, 116px);
+  aspect-ratio: 847 / 838;
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(-6deg);
+}
+.hero-arrow-wrap {
+  display: none;
+  position: absolute;
+  right: -17.3%;
+  top: 10%;
+  z-index: 20;
+  width: clamp(54px, 34.6%, 134px);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.8;
+}
+
+/* Typography column */
+.hero-text-col {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  z-index: 10;
+}
+
+.hero-text-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--hero-text-gap);
+  width: 100%;
+  max-width: var(--hero-quote-max);
+  min-width: 0;
+}
+
+.hero-eyebrow {
+  font-size: var(--hero-eyebrow-size);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.hero-h1 {
+  font-size: var(--hero-h1-size);
+  font-weight: 500;
+  line-height: var(--hero-h1-lh);
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+}
+
+.hero-name-break {
+  display: none;
+}
+
+.hero-star {
+  display: none;
+  position: absolute;
+  top: 0.1em;
+  right: -0.9em;
+  width: clamp(14px, 0.42em, 26px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.85;
+}
+
+.hero-role {
+  font-size: var(--hero-label-size);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: clamp(0.08em, 0.35vw, 0.12em);
+}
+
+.hero-quote {
+  font-size: var(--hero-quote-size);
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hero-cta-row-gap);
+  padding-top: clamp(0.15rem, 0.85dvh, 0.45rem);
+}
+
+.hero-cta-btn {
+  padding: var(--hero-cta-py) var(--hero-cta-px);
+  font-size: var(--hero-cta-size);
+  line-height: 1.1;
+  letter-spacing: var(--hero-cta-track);
+  gap: var(--hero-cta-gap);
+  min-height: 0;
+}
+
+.hero-cta-btn.rounded-full.border-light-outline-variant {
+  border-image-width: 7px 11px;
+}
+
+.hero-cta-arrow {
+  font-size: 1.05em;
+  line-height: 1 !important;
+}
+
+.hero-plane {
+  display: none;
+  position: absolute;
+  right: clamp(-0.25rem, 0.5vw, 0.5rem);
+  bottom: clamp(-1.75rem, -2dvh, -0.5rem);
+  width: clamp(54px, 7vw, 102px);
+  height: auto;
+  opacity: 0.85;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+/* Very tiny portrait (< 360px wide): pull top washes in slightly & keep readable */
+@media (max-width: 359px) {
+  .hero-section {
+    --hero-portrait-w: clamp(128px, min(58vw, 37dvh), 196px);
+    --hero-h1-size: clamp(1.85rem, 10.5vw, 2.3rem);
+    --hero-quote-size: clamp(0.9rem, 4.7vw, 1.05rem);
+  }
+}
+
+/* Short portrait / cramped square-ish mobile (< 600px height stacked) */
+@media (max-width: 767px) and (max-height: 580px) {
+  .hero-section {
+    --hero-portrait-w: clamp(124px, min(52vw, 34dvh), 195px);
+    --hero-gap: clamp(0.65rem, 2.4dvh, 1.15rem);
+    --hero-text-gap: clamp(0.3rem, 1.2dvh, 0.55rem);
+  }
+}
+
+/* Show subtle corner star & right wash once width permits */
+@media (min-width: 520px) {
+  .hero-star-corner {
+    display: block;
+  }
+  .hero-blue-wash {
+    display: block;
+  }
+  [data-theme="dark"] .hero-blue-glow {
+    display: block;
+  }
+}
+
+/* Tablet Portrait (600px–1023px tall): deliberate editorial poster composition */
+@media (min-width: 600px) and (orientation: portrait) {
+  .hero-section {
+    --hero-nav-h: 60px;
+    --hero-max-w: min(100%, 48rem);
+    --hero-gap: clamp(1.75rem, 3.8dvh, 3rem);
+    --hero-portrait-w: clamp(235px, min(44vw, 39dvh), 360px);
+    --hero-eyebrow-size: clamp(1.08rem, 2.4vw, 1.25rem);
+    --hero-h1-size: clamp(2.85rem, min(8.2vw, 6.8dvh), 4.2rem);
+    --hero-label-size: clamp(0.72rem, 1.6vw, 0.8rem);
+    --hero-quote-size: clamp(1.12rem, 2.55vw, 1.45rem);
+    --hero-quote-max: 30rem;
+    --hero-blue-wash-w: clamp(92px, 16vw, 175px);
+    --hero-cta-py: 0.52rem;
+    --hero-cta-px: 1.15rem;
+    --hero-cta-size: 0.72rem;
+    --hero-cta-track: 0.08em;
+  }
+  .hero-star {
+    display: block;
+    right: -1em;
+  }
+  .hero-build-note {
+    display: block;
+    left: -24%;
+    bottom: 0;
+  }
+}
+
+/* --- HERO: Side-by-Side (matches HERO_SIDE_BY_SIDE_MQ exactly!) --- */
+@media (min-width: 1024px),
+       (min-width: 768px) and (orientation: landscape),
+       (min-width: 480px) and (max-height: 540px) and (orientation: landscape) {
+  .hero-section {
+    --hero-max-w: min(100%, 64rem);
+    --hero-gap: clamp(1.5rem, 5vw, 4rem);
+    --hero-portrait-w: clamp(240px, min(32vw, 50dvh), 415px);
+    --hero-eyebrow-size: clamp(0.92rem, min(1.65vw, 2.7dvh), 1.125rem);
+    --hero-h1-size: clamp(2.25rem, min(4.8vw, 8.4dvh), 3.95rem);
+    --hero-h1-lh: 1.05;
+    --hero-label-size: clamp(0.64rem, 1.05vw, 0.75rem);
+    --hero-quote-size: clamp(0.96rem, min(1.75vw, 3dvh), 1.3rem);
+    --hero-quote-max: 100%;
+    --hero-text-gap: clamp(0.5rem, 1.5dvh, 0.95rem);
+    --hero-blue-wash-w: clamp(92px, 13.5vw, 200px);
+    --hero-cta-py: 0.5rem;
+    --hero-cta-px: 1.12rem;
+    --hero-cta-size: 0.72rem;
+    --hero-cta-track: 0.08em;
+    --hero-cta-row-gap: clamp(0.45rem, 1vw, 0.7rem);
+  }
+  .hero-content {
+    container-type: inline-size;
+  }
+  .hero-layout {
+    --hero-side-w: var(--hero-portrait-w);
+    --hero-side-w: min(var(--hero-portrait-w), calc((100cqi - var(--hero-gap)) / 2));
+    display: grid;
+    grid-template-columns: repeat(2, var(--hero-side-w));
+    justify-content: center;
+    align-items: stretch;
+    justify-items: stretch;
+  }
+  .hero-portrait-col {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-portrait-stage {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 370 / 410;
+  }
+  .hero-text-col {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+  .hero-text-inner {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .hero-name-break {
+    display: inline;
+  }
+  .hero-cta-row {
+    justify-content: flex-start;
+  }
+  .hero-swoosh-svg {
+    display: block;
+  }
+  .hero-star {
+    display: block;
+    right: -1.1em;
+  }
+  .hero-arrow-wrap {
+    display: block;
+  }
+}
+
+/* Mobile & Short Landscape (480px+ wide, <= 540px tall) */
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 540px) {
+  .hero-section {
+    --hero-nav-h: 48px;
+    --hero-pt: calc(var(--hero-nav-h) + clamp(0.25rem, 1.8dvh, 0.75rem) + env(safe-area-inset-top, 0px));
+    --hero-pb: calc(clamp(0.45rem, 2.2dvh, 1rem) + env(safe-area-inset-bottom, 0px));
+    --hero-pl: max(clamp(1rem, 4.5vw, 3.25rem), env(safe-area-inset-left, 0px));
+    --hero-pr: max(clamp(1rem, 4.5vw, 3.25rem), env(safe-area-inset-right, 0px));
+    --hero-max-w: min(100%, 56rem);
+    --hero-gap: clamp(1.35rem, 4.5vw, 3.5rem);
+    --hero-portrait-w: clamp(175px, min(36vw, 61dvh), 320px);
+    --hero-eyebrow-size: clamp(0.8rem, min(1.9vw, 3.6dvh), 1rem);
+    --hero-h1-size: clamp(1.65rem, min(4.8vw, 10dvh), 2.8rem);
+    --hero-h1-lh: 1.02;
+    --hero-label-size: clamp(0.56rem, min(1.35vw, 2.4dvh), 0.68rem);
+    --hero-quote-size: clamp(0.78rem, min(1.9vw, 3.7dvh), 1.06rem);
+    --hero-quote-max: 100%;
+    --hero-text-gap: clamp(0.28rem, 1.3dvh, 0.6rem);
+    --hero-cta-py: clamp(0.32rem, 1dvh, 0.44rem);
+    --hero-cta-px: clamp(0.65rem, 1.3vw, 0.9rem);
+    --hero-cta-size: clamp(0.56rem, min(1.2vw, 2.25dvh), 0.65rem);
+    --hero-cta-track: 0.06em;
+    --hero-cta-row-gap: clamp(0.35rem, 0.9vw, 0.6rem);
+    --hero-blue-wash-w: clamp(58px, 10vw, 116px);
+  }
+  .hero-cta-btn.rounded-full.border-light-outline-variant {
+    border-image-width: 6px 9px;
+  }
+  .hero-star {
+    right: -0.95em;
+  }
+  .hero-arrow-wrap {
+    right: -18%;
+    width: clamp(44px, 31%, 92px);
+  }
+  .hero-plane {
+    display: none;
+  }
+}
+
+/* Very narrow short landscape (< 640px wide, e.g. 568x320): keep framing clean */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 639px) and (max-height: 540px) {
+  .hero-arrow-wrap {
+    display: none;
+  }
+  .hero-star-corner {
+    display: none;
+  }
+}
+
+/* Comfortable phone landscape (>= 760px wide & >= 360px tall): bring back subtle plane */
+@media (orientation: landscape) and (min-width: 760px) and (min-height: 360px) and (max-height: 540px) {
+  .hero-plane {
+    display: block;
+    width: clamp(46px, 6.8vw, 68px);
+    right: 0;
+    bottom: -0.65rem;
+  }
+}
+
+/* Taller short landscape (>= 880px wide & >= 440px tall): show Build note */
+@media (orientation: landscape) and (min-width: 880px) and (min-height: 440px) and (max-height: 540px) {
+  .hero-build-note {
+    display: block;
+    width: clamp(64px, 28%, 88px);
+    left: -21%;
+  }
+}
+
+/* Tablet Landscape & Compact Laptop (541px+ height) */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 541px) {
+  .hero-section {
+    --hero-nav-h: 52px;
+    --hero-pt: calc(var(--hero-nav-h) + clamp(0.75rem, 2.8dvh, 1.75rem) + env(safe-area-inset-top, 0px));
+    --hero-pb: calc(clamp(1.25rem, 3.5dvh, 2.5rem) + env(safe-area-inset-bottom, 0px));
+    --hero-pl: max(clamp(2.5rem, 5.5vw, 4.5rem), env(safe-area-inset-left, 0px));
+    --hero-pr: max(clamp(2.5rem, 5.5vw, 4.5rem), env(safe-area-inset-right, 0px));
+    --hero-portrait-w: clamp(250px, min(36vw, 50dvh), 380px);
+    --hero-h1-size: clamp(2.4rem, min(4.8vw, 8dvh), 3.75rem);
+  }
+  .hero-plane {
+    display: block;
+    width: clamp(58px, 7.2vw, 88px);
+    right: 0.25rem;
+    bottom: -1.15rem;
+  }
+  .hero-build-note {
+    display: block;
+  }
+}
+
+/* Standard Desktop & Compact Laptop (>= 1024px wide, >= 541px height) */
+@media (min-width: 1024px) and (min-height: 541px) {
+  .hero-section {
+    --hero-nav-h: 72px;
+    --hero-pt: calc(var(--hero-nav-h) + clamp(0.5rem, 2.2dvh, 1.5rem) + env(safe-area-inset-top, 0px));
+    --hero-pb: calc(clamp(1.5rem, 3.5dvh, 2.5rem) + env(safe-area-inset-bottom, 0px));
+    --hero-pl: max(clamp(3rem, 5vw, 5rem), env(safe-area-inset-left, 0px));
+    --hero-pr: max(clamp(3rem, 5vw, 5rem), env(safe-area-inset-right, 0px));
+    --hero-max-w: 64rem;
+    --hero-gap: clamp(3rem, 4.5vw, 4.25rem);
+    --hero-portrait-w: clamp(320px, min(32vw, 54dvh), 415px);
+    --hero-h1-size: clamp(3rem, min(4.3vw, 7.8dvh), 3.95rem);
+    --hero-h1-lh: 1.0625;
+    --hero-quote-size: clamp(1.08rem, min(1.65vw, 2.85dvh), 1.3rem);
+    --hero-cta-py: 0.54rem;
+    --hero-cta-px: 1.2rem;
+    --hero-cta-size: 0.72rem;
+    --hero-blue-wash-w: clamp(150px, 13.5vw, 195px);
+  }
+  .hero-plane {
+    display: block;
+    width: clamp(78px, 6.8vw, 96px);
+    right: 0.5rem;
+    bottom: -1.5rem;
+  }
+  .hero-build-note {
+    display: block;
+  }
+}
+
+/* Large Displays & Ultrawides (>= 1920px) */
+@media (min-width: 1920px) and (min-height: 541px) {
+  .hero-section {
+    --hero-max-w: min(72rem, 86vw);
+    --hero-gap: clamp(4rem, 4.5vw, 5.5rem);
+    --hero-portrait-w: clamp(415px, min(24vw, 46dvh), 460px);
+    --hero-h1-size: clamp(3.95rem, min(3.8vw, 7dvh), 4.5rem);
+    --hero-quote-size: clamp(1.3rem, 1.3vw, 1.48rem);
+    --hero-quote-max: 100%;
+    --hero-blue-wash-w: clamp(195px, 11vw, 265px);
+  }
+  .hero-plane {
+    width: clamp(96px, 5.5vw, 112px);
+  }
+}
+
+/* ==========================================================================
+   FOOTER: Base / Stacked Portrait (240px+ narrow, mobile & tablet portrait)
+   Never hard-clamped with max-height so content is never clipped at 200% zoom
+   or on tiny/short screens.
+   ========================================================================== */
+.footer-section {
+  --footer-pt: calc(clamp(1.75rem, 6dvh, 4rem) + env(safe-area-inset-top, 0px));
+  --footer-pb: calc(clamp(1.15rem, 3.5dvh, 2.25rem) + env(safe-area-inset-bottom, 0px));
+  --footer-pl: max(clamp(1rem, 5vw, 2.5rem), env(safe-area-inset-left, 0px));
+  --footer-pr: max(clamp(1rem, 5vw, 2.5rem), env(safe-area-inset-right, 0px));
+  --footer-gap: clamp(1.5rem, 4dvh, 3rem);
+  --footer-h2-size: clamp(2.1rem, min(12vw, 8.5dvh), 4.5rem);
+  --footer-h2-mb: clamp(1rem, 3.5dvh, 2.5rem);
+  --footer-section-label-size: clamp(0.65rem, 2.8vw, 0.78rem);
+  --footer-email-size: clamp(0.9rem, 4.7vw, 1.5rem);
+  --footer-link-size: clamp(0.98rem, 4.4vw, 1.35rem);
+  --footer-cta-px: clamp(1.25rem, 5vw, 1.75rem);
+  --footer-cta-py: clamp(0.7rem, 2.2dvh, 0.9rem);
+  --footer-cta-size: clamp(0.68rem, 2.8vw, 0.8rem);
+  --footer-wash-olive-w: clamp(104px, 46vw, 224px);
+  --footer-wash-terracotta-w: clamp(128px, 56vw, 288px);
+  --footer-botanical-w: 0px;
+  --footer-bottom-pt: clamp(1rem, 2.8dvh, 1.75rem);
+  --footer-bottom-pb: clamp(0.25rem, 1.2dvh, 1rem);
+  --footer-bottom-pl: 0px;
+  --footer-bottom-pr: 0px;
+
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding-top: var(--footer-pt);
+  padding-bottom: var(--footer-pb);
+  padding-left: var(--footer-pl);
+  padding-right: var(--footer-pr);
+}
+
+.footer-content {
+  max-width: 80rem;
+  margin-inline: auto;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 10;
+  gap: var(--footer-gap);
+}
+
+.footer-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.footer-h2 {
+  font-size: var(--footer-h2-size);
+  line-height: 1.04;
+  margin-bottom: var(--footer-h2-mb);
+}
+
+.footer-cols {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.15rem, 3.2dvh, 2rem);
+  width: 100%;
+  align-items: center;
+  text-align: center;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.4rem, 1.2dvh, 0.9rem);
+  min-width: 0;
+}
+
+.footer-col-label {
+  font-size: var(--footer-section-label-size);
+}
+
+.footer-email {
+  font-size: var(--footer-email-size);
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.footer-elsewhere-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.25rem, 0.9dvh, 0.5rem);
+}
+
+.footer-link {
+  font-size: var(--footer-link-size);
+  line-height: 1.3;
+}
+
+.footer-cta-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(0.4rem, 1.5dvh, 1rem);
+}
+
+.footer-cta-btn {
+  padding: var(--footer-cta-py) var(--footer-cta-px);
+  font-size: var(--footer-cta-size);
+  min-height: 40px;
+}
+
+.footer-bottom {
+  position: relative;
+  z-index: 20;
+  border-top-width: 1px;
+  border-top-style: solid;
+  padding-top: var(--footer-bottom-pt);
+  padding-bottom: var(--footer-bottom-pb);
+  padding-left: var(--footer-bottom-pl);
+  padding-right: var(--footer-bottom-pr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+}
+
+.footer-wash-olive {
+  width: var(--footer-wash-olive-w);
+  height: auto;
+}
+.footer-wash-terracotta {
+  width: var(--footer-wash-terracotta-w);
+  height: auto;
+}
+.footer-botanical-art {
+  width: var(--footer-botanical-w);
+  height: auto;
+  max-width: none;
+  left: calc(var(--footer-botanical-w) * -0.1);
+  bottom: calc(var(--footer-botanical-w) * -0.075);
+}
+
+@media (min-width: 340px) {
+  .footer-bottom {
+    justify-content: space-between;
+  }
+}
+
+/* Tablet Portrait (600px–1023px) */
+@media (min-width: 600px) and (orientation: portrait) {
+  .footer-section {
+    --footer-pl: max(clamp(2.25rem, 6.5vw, 4.5rem), env(safe-area-inset-left, 0px));
+    --footer-pr: max(clamp(2.25rem, 6.5vw, 4.5rem), env(safe-area-inset-right, 0px));
+    --footer-h2-size: clamp(3.6rem, min(10vw, 9dvh), 6rem);
+    --footer-email-size: clamp(1.35rem, 3.2vw, 1.875rem);
+    --footer-link-size: clamp(1.2rem, 2.8vw, 1.6rem);
+  }
+}
+
+/* Tablet Portrait >= 768px & Desktop-width base */
+@media (min-width: 768px) {
+  .footer-section {
+    --footer-botanical-w: clamp(150px, min(20vw, 30dvh), 220px);
+    --footer-bottom-pl: clamp(7rem, 16vw, 8.75rem);
+    --footer-bottom-pr: clamp(1.5rem, 4vw, 3rem);
+  }
+  .footer-main {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .footer-cols {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    gap: clamp(1.5rem, 4vw, 5rem);
+  }
+  .footer-col {
+    align-items: flex-start;
+  }
+  .footer-elsewhere-list {
+    align-items: flex-start;
+  }
+  .footer-cta-wrap {
+    margin-left: auto;
+    align-self: center;
+    padding-top: 0;
+    justify-content: flex-end;
+  }
+  .footer-bottom {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+}
+
+/* Compact / Mobile Landscape (480px+ wide, <= 540px tall)
+   Dedicated 3-column row with 2x2 Elsewhere grid so everything fits comfortably
+   on short landscape screens (568x320 through 960x540) with zero clipping. */
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 540px) {
+  .footer-section {
+    --footer-pt: calc(clamp(0.85rem, 4.2dvh, 2rem) + env(safe-area-inset-top, 0px));
+    --footer-pb: calc(clamp(0.65rem, 3.2dvh, 1.35rem) + env(safe-area-inset-bottom, 0px));
+    --footer-pl: max(clamp(1rem, 5vw, 4.25rem), env(safe-area-inset-left, 0px));
+    --footer-pr: max(clamp(1rem, 5vw, 4.25rem), env(safe-area-inset-right, 0px));
+    --footer-gap: clamp(0.6rem, 2.6dvh, 1.35rem);
+    --footer-h2-size: clamp(1.9rem, min(6.2vw, 13.5dvh), 4rem);
+    --footer-h2-mb: clamp(0.5rem, 2.4dvh, 1.25rem);
+    --footer-section-label-size: clamp(0.6rem, 1.4vw, 0.72rem);
+    --footer-email-size: clamp(0.8rem, min(2.2vw, 4.5dvh), 1.35rem);
+    --footer-link-size: clamp(0.8rem, min(2.15vw, 4.2dvh), 1.22rem);
+    --footer-cta-px: clamp(0.9rem, 2.4vw, 1.65rem);
+    --footer-cta-py: clamp(0.45rem, 1.8dvh, 0.78rem);
+    --footer-cta-size: clamp(0.62rem, 1.4vw, 0.74rem);
+    --footer-wash-olive-w: clamp(92px, 18vw, 165px);
+    --footer-wash-terracotta-w: clamp(115px, 22vw, 200px);
+    --footer-botanical-w: clamp(88px, min(14vw, 28dvh), 165px);
+    --footer-bottom-pt: clamp(0.5rem, 2.2dvh, 1rem);
+    --footer-bottom-pb: clamp(0.15rem, 0.8dvh, 0.5rem);
+    --footer-bottom-pl: 0px;
+    --footer-bottom-pr: 0px;
+  }
+  .footer-main {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .footer-cols {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    gap: clamp(0.5rem, 1.8dvh, 0.9rem) clamp(0.75rem, 2.5vw, 2.5rem);
+  }
+  .footer-col {
+    align-items: flex-start;
+    gap: clamp(0.25rem, 1.1dvh, 0.55rem);
+  }
+  .footer-elsewhere-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    gap: clamp(0.15rem, 0.8dvh, 0.35rem) clamp(0.75rem, 2.4vw, 1.75rem);
+    align-items: start;
+  }
+  .footer-cta-wrap {
+    margin-left: auto;
+    align-self: center;
+    padding-top: 0;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+  .footer-bottom {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+}
+
+/* Reserve clearance for botanical & right vine gutter only when FooterVine is active (>=768px landscape) */
+@media (orientation: landscape) and (min-width: 768px) and (max-height: 540px) {
+  .footer-section {
+    --footer-pl: max(clamp(3.25rem, 7vw, 4.75rem), env(safe-area-inset-left, 0px));
+    --footer-pr: max(clamp(3.25rem, 7vw, 4.75rem), env(safe-area-inset-right, 0px));
+    --footer-bottom-pl: clamp(4.25rem, 9vw, 6.25rem);
+    --footer-bottom-pr: clamp(2rem, 5.5vw, 4rem);
+  }
+}
+
+/* Tablet Landscape & Compact Laptop (>= 768px landscape, >= 541px height) */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 541px) {
+  .footer-section {
+    --footer-pt: calc(clamp(2.25rem, 7dvh, 5.5rem) + env(safe-area-inset-top, 0px));
+    --footer-pb: calc(clamp(1.75rem, 5.5dvh, 5rem) + env(safe-area-inset-bottom, 0px));
+    --footer-pl: max(clamp(3.5rem, 7vw, 6rem), env(safe-area-inset-left, 0px));
+    --footer-pr: max(clamp(3.5rem, 7vw, 6rem), env(safe-area-inset-right, 0px));
+    --footer-gap: clamp(1.5rem, 4dvh, 3rem);
+    --footer-h2-size: clamp(3.5rem, min(8.6vw, 14.5dvh), 7.25rem);
+    --footer-h2-mb: clamp(1.25rem, 3.8dvh, 2.75rem);
+    --footer-email-size: clamp(1.15rem, 2.3vw, 1.75rem);
+    --footer-link-size: clamp(1.1rem, 2.1vw, 1.65rem);
+    --footer-botanical-w: clamp(170px, min(21vw, 34dvh), 280px);
+    --footer-bottom-pt: clamp(1.25rem, 3dvh, 2.25rem);
+    --footer-bottom-pb: clamp(0.75rem, 2.2dvh, 1.75rem);
+    --footer-bottom-pl: clamp(5.5rem, 10vw, 7.75rem);
+    --footer-bottom-pr: clamp(4.5rem, 9vw, 8rem);
+  }
+}
+
+/* Standard Desktop (>= 1024px wide, >= 541px height) */
+@media (min-width: 1024px) and (min-height: 541px) {
+  .footer-section {
+    --footer-pt: calc(clamp(3rem, 8dvh, 6rem) + env(safe-area-inset-top, 0px));
+    --footer-pb: calc(clamp(2.25rem, 7dvh, 6rem) + env(safe-area-inset-bottom, 0px));
+    --footer-pl: max(clamp(5rem, 8.2vw, 8rem), env(safe-area-inset-left, 0px));
+    --footer-pr: max(clamp(5rem, 8.2vw, 8rem), env(safe-area-inset-right, 0px));
+    --footer-h2-size: clamp(4.5rem, min(8.8vw, 15dvh), 8rem);
+    --footer-h2-mb: clamp(1.5rem, 4dvh, 3rem);
+    --footer-email-size: clamp(1.35rem, 2.2vw, 1.875rem);
+    --footer-link-size: clamp(1.25rem, 2vw, 1.875rem);
+    --footer-cta-px: clamp(1.75rem, 2.5vw, 2.5rem);
+    --footer-cta-py: clamp(0.9rem, 1.5vw, 1.25rem);
+    --footer-cta-size: 0.875rem;
+    --footer-botanical-w: clamp(220px, min(21.5vw, 36dvh), 310px);
+    --footer-bottom-pt: clamp(1.75rem, 3.2dvh, 2.5rem);
+    --footer-bottom-pb: clamp(1rem, 2.2dvh, 2rem);
+    --footer-bottom-pl: clamp(6.75rem, 9.5vw, 8rem);
+    --footer-bottom-pr: clamp(5.5rem, 9.5vw, 9rem);
+  }
+}
+
+/* Large Displays & Ultrawides (>= 1920px) */
+@media (min-width: 1920px) and (min-height: 541px) {
+  .footer-section {
+    --footer-pl: clamp(8rem, 8.5vw, 14rem);
+    --footer-pr: clamp(8rem, 8.5vw, 14rem);
+    --footer-botanical-w: clamp(310px, 16vw, 380px);
+    --footer-bottom-pl: clamp(8rem, 8vw, 9.5rem);
+    --footer-bottom-pr: clamp(8rem, 8vw, 9.5rem);
+  }
+}
+
+/* ==========================================================================
+   PORTFOLIO-WIDE CONTINUOUS RESPONSIVE SYSTEM
+   Fluid typography, spacing, safe-area padding, card proportions, Navbar &
+   overlay scaling across 240px..5120px, short landscape, foldables & zoom.
+   Hero and Footer dedicated systems above remain untouched.
+   ========================================================================== */
+
+:root {
+  --sec-px: max(clamp(0.875rem, 4.8vw, 6rem), env(safe-area-inset-left, 0px));
+  --sec-pl: max(clamp(0.875rem, 4.8vw, 6rem), env(safe-area-inset-left, 0px));
+  --sec-pr: max(clamp(0.875rem, 4.8vw, 6rem), env(safe-area-inset-right, 0px));
+  --sec-py: clamp(1.75rem, min(5.5vw, 5.5dvh), 4rem);
+  --sec-top-pt: clamp(1.4rem, min(4.2vw, 4.2dvh), 2.5rem);
+  --sec-gap: clamp(1.4rem, min(4.5vw, 4.5dvh), 3rem);
+  --sec-gap-lg: clamp(1.65rem, min(5.5vw, 5.5dvh), 4rem);
+  --sec-max-w: 72rem;
+
+  /* Fluid editorial scale — matches approved desktop sizes at 1280px+ */
+  --type-headline-lg: clamp(1.625rem, min(7vw, 6.2dvh), 2.5rem);
+  --type-headline-md: clamp(1.28rem, min(5.2vw, 5dvh), 1.75rem);
+  --type-title-lg: clamp(1.08rem, min(4.1vw, 4.2dvh), 1.375rem);
+  --type-body-lg: clamp(0.92rem, 1.8vw, 1.03125rem);
+  --type-body-md: clamp(0.875rem, 1.4vw, 0.9375rem);
+  --type-body-sm: clamp(0.8125rem, 1.25vw, 0.875rem);
+  --type-label-sm: clamp(0.6875rem, 1.15vw, 0.75rem);
+
+  /* Card & grid fluid sizing */
+  --card-pad: clamp(1rem, min(3.6vw, 3.8dvh), 1.5rem);
+  --card-pad-skill: clamp(1.05rem, min(3.8vw, 4dvh), 1.75rem);
+  --card-pad-feature: clamp(1.05rem, min(4.2vw, 4.2dvh), 2.5rem);
+  --card-pad-writing: clamp(0.9rem, min(3.2vw, 3.4dvh), 1.5rem);
+  --card-grid-gap: clamp(0.95rem, 2.2vw, 1.5rem);
+}
+
+/* Base section rhythm + safe horizontal clipping (never breaks ScrollTrigger) */
+.portfolio-section {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  padding-block: var(--sec-py);
+  padding-left: var(--sec-pl);
+  padding-right: var(--sec-pr);
+  scroll-margin-top: clamp(3.5rem, 7dvh, 5.25rem);
+}
+
+.portfolio-section-inner {
+  width: 100%;
+  max-width: var(--sec-max-w);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sec-gap);
+  position: relative;
+}
+
+.portfolio-section-inner--lg {
+  gap: var(--sec-gap-lg);
+}
+
+.portfolio-section-rule {
+  padding-top: var(--sec-top-pt);
+}
+
+/* Fluid type classes (preserve family, weight, tracking & color tokens) */
+.type-headline-lg {
+  font-size: var(--type-headline-lg);
+  line-height: 1.08;
+  overflow-wrap: break-word;
+}
+.type-headline-md {
+  font-size: var(--type-headline-md);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.type-title-lg {
+  font-size: var(--type-title-lg);
+  line-height: 1.28;
+  overflow-wrap: break-word;
+}
+.type-body-lg {
+  font-size: var(--type-body-lg);
+  line-height: 1.62;
+  overflow-wrap: break-word;
+}
+.type-body-md {
+  font-size: var(--type-body-md);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.type-body-sm {
+  font-size: var(--type-body-sm);
+  line-height: 1.56;
+  overflow-wrap: break-word;
+}
+.type-label-sm {
+  font-size: var(--type-label-sm);
+  line-height: 1.4;
+}
+
+/* Fluid cards & grid spacing */
+.portfolio-card {
+  padding: var(--card-pad);
+}
+.portfolio-card-skill {
+  padding: var(--card-pad-skill);
+}
+.portfolio-card-feature {
+  padding: var(--card-pad-feature);
+}
+.portfolio-card-writing {
+  padding: var(--card-pad-writing);
+}
+.portfolio-card-grid {
+  gap: var(--card-grid-gap);
+}
+
+/* Ensure masking-tape chips fit comfortably on ultra-narrow viewports */
+span.border-light-outline-variant.rounded-sm,
+.highlighter-chip {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Navbar continuous fluid layout */
+.site-nav-inner {
+  padding-left: max(clamp(0.875rem, 4.2vw, 6rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.875rem, 4.2vw, 6rem), env(safe-area-inset-right, 0px));
+  padding-top: max(clamp(0.4rem, 1.2dvh, 0.75rem), env(safe-area-inset-top, 0px));
+  padding-bottom: clamp(0.4rem, 1.2dvh, 0.75rem);
+}
+.site-nav-links {
+  gap: clamp(0.6rem, 1.45vw, 1.85rem);
+}
+.site-nav-link {
+  font-size: clamp(0.5625rem, 0.72vw, 0.65rem);
+  letter-spacing: clamp(0.08em, 0.16vw, 0.22em);
+}
+.site-nav-logo {
+  width: clamp(2rem, min(7vw, 6.5dvh), 2.85rem);
+  height: clamp(2rem, min(7vw, 6.5dvh), 2.85rem);
+}
+.site-nav-logo--scrolled {
+  width: clamp(1.8rem, min(5.5vw, 5.2dvh), 2.25rem);
+  height: clamp(1.8rem, min(5.5vw, 5.2dvh), 2.25rem);
+}
+
+/* Mobile/tablet navigation drawer */
+.site-mobile-menu-inner {
+  padding-left: max(clamp(1rem, 5.5vw, 3rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1rem, 5.5vw, 3rem), env(safe-area-inset-right, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.site-mobile-spacer-top {
+  height: clamp(3.5rem, 10dvh, 6rem);
+}
+.site-mobile-spacer-bottom {
+  height: clamp(3.25rem, 10dvh, 7.5rem);
+}
+.site-mobile-link {
+  font-size: clamp(1.25rem, min(6.2vw, 5.4dvh), 2.25rem);
+  line-height: 1.15;
+}
+.site-mobile-wash {
+  width: clamp(11rem, 52vw, 24rem);
+}
+
+/* About Polaroid relative washes so they never overwhelm narrow screens */
+.about-polaroid-wrap {
+  width: min(100%, clamp(185px, 64vw, 250px));
+}
+.about-wash-primary {
+  width: 132%;
+  max-width: none;
+  left: -16%;
+  top: -15%;
+}
+.about-wash-olive {
+  width: 83%;
+  max-width: none;
+  right: -8%;
+  bottom: -10%;
+}
+
+/* Principles row fluid vertical spacing */
+.principles-row {
+  padding-block: clamp(1.05rem, min(3.4vw, 3.6dvh), 1.75rem);
+}
+
+/* Focus grid fluid spacing */
+.focus-grid {
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  row-gap: clamp(1.15rem, 3vw, 2rem);
+}
+
+/* Education timeline spacing & card padding on desktop/tablet-landscape */
+.edu-card-desktop {
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+/* PageIntro fluid sizing (prevents clipping on 240x320, 280x653, 568x320) */
+.page-intro-mark {
+  width: min(82vw, 70dvh, 380px);
+  aspect-ratio: 400 / 432;
+  height: auto;
+}
+.page-intro-skip {
+  bottom: max(1rem, min(4dvh, 2rem), env(safe-area-inset-bottom, 0px));
+  font-size: clamp(0.625rem, 1.6vw, 0.6875rem);
+  letter-spacing: clamp(0.16em, 0.4vw, 0.28em);
+}
+
+/* Gallery Modal responsive chrome */
+.gallery-header {
+  padding-top: max(clamp(0.55rem, 2dvh, 1.25rem), env(safe-area-inset-top, 0px));
+  padding-bottom: clamp(0.55rem, 2dvh, 1.25rem);
+  padding-left: max(clamp(0.75rem, 3.5vw, 2rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3.5vw, 2rem), env(safe-area-inset-right, 0px));
+}
+.gallery-title {
+  font-size: clamp(1.15rem, min(4.6vw, 4.4dvh), 1.875rem);
+  line-height: 1.1;
+}
+.gallery-stage {
+  padding-inline: max(clamp(0.65rem, 3vw, 2rem), env(safe-area-inset-left, 0px));
+  padding-block: clamp(0.6rem, 2.4dvh, 1.75rem);
+}
+.gallery-frame {
+  padding: clamp(0.4rem, min(2vw, 2dvh), 1.25rem);
+}
+.gallery-footer {
+  padding-top: clamp(0.45rem, 1.6dvh, 1rem);
+  padding-bottom: max(clamp(0.45rem, 1.6dvh, 1rem), env(safe-area-inset-bottom, 0px));
+  padding-left: max(clamp(0.75rem, 3vw, 2rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3vw, 2rem), env(safe-area-inset-right, 0px));
+}
+.gallery-thumb {
+  width: clamp(2.75rem, min(12vw, 13dvh), 5rem);
+  height: clamp(1.75rem, min(7.5vw, 8.2dvh), 3rem);
+}
+
+/* MarkdownReader responsive chrome */
+.reader-header {
+  padding-top: max(clamp(0.55rem, 2dvh, 1rem), env(safe-area-inset-top, 0px));
+  padding-bottom: clamp(0.55rem, 2dvh, 1rem);
+  padding-left: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-right, 0px));
+}
+.reader-title {
+  font-size: clamp(1.1rem, min(4.5vw, 4.2dvh), 1.875rem);
+}
+.reader-body-scroll {
+  padding-left: max(clamp(0.9rem, 4vw, 2rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.9rem, 4vw, 2rem), env(safe-area-inset-right, 0px));
+  padding-block: clamp(1.5rem, 5dvh, 5rem);
+}
+.reader-footer {
+  padding-top: clamp(0.55rem, 1.6dvh, 1rem);
+  padding-bottom: max(clamp(0.55rem, 1.6dvh, 1rem), env(safe-area-inset-bottom, 0px));
+  padding-left: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-right, 0px));
+}
+.markdown-body {
+  overflow-wrap: break-word;
+}
+.markdown-body p {
+  font-size: clamp(0.9375rem, 1.7vw, 1.0625rem);
+}
+.markdown-body pre {
+  padding: clamp(0.85rem, 2.5vw, 1.35rem) clamp(0.9rem, 2.8vw, 1.5rem);
+  max-width: 100%;
+}
+.markdown-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+  max-width: 100%;
+}
+
+/* Tablet Portrait & Medium Widths (640px - 1023px) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  :root {
+    --sec-pl: max(clamp(1.75rem, 5vw, 3.25rem), env(safe-area-inset-left, 0px));
+    --sec-pr: max(clamp(1.75rem, 5vw, 3.25rem), env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Compact Desktop & 1024px - 1279px */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root {
+    --sec-pl: max(clamp(3rem, 5.2vw, 4.75rem), env(safe-area-inset-left, 0px));
+    --sec-pr: max(clamp(3rem, 5.2vw, 4.75rem), env(safe-area-inset-right, 0px));
+  }
+  .site-nav-inner {
+    padding-inline: max(clamp(1.5rem, 3.2vw, 3rem), env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Standard Desktop (1280px - 1919px): exact approved proportions */
+@media (min-width: 1280px) and (max-width: 1919px) {
+  :root {
+    --sec-pl: max(clamp(5rem, 7vw, 8rem), env(safe-area-inset-left, 0px));
+    --sec-pr: max(clamp(5rem, 7vw, 8rem), env(safe-area-inset-right, 0px));
+    --sec-max-w: 72rem;
+  }
+}
+
+/* Large Displays & Ultrawides (1920px - 2559px) */
+@media (min-width: 1920px) {
+  :root {
+    --sec-pl: max(8rem, 8vw);
+    --sec-pr: max(8rem, 8vw);
+    --sec-max-w: 76rem;
+    --type-headline-lg: clamp(2.5rem, 2.15vw, 2.85rem);
+  }
+}
+
+/* Super-Ultrawides & 4K+ (>= 2560px) */
+@media (min-width: 2560px) {
+  :root {
+    --sec-max-w: 80rem;
+    --sec-py: clamp(4rem, 4.5dvh, 5.25rem);
+  }
+}
+
+/* Short Landscape Viewports (phone & foldable landscape <= 540px height) */
+@media (max-height: 540px) and (orientation: landscape) {
+  :root {
+    --sec-py: clamp(1.25rem, 4.8dvh, 2.25rem);
+    --sec-top-pt: clamp(1.1rem, 4dvh, 1.75rem);
+    --sec-gap: clamp(1.1rem, 4.2dvh, 1.85rem);
+    --sec-gap-lg: clamp(1.35rem, 5dvh, 2.25rem);
+    --card-pad: clamp(0.9rem, 3.2dvh, 1.25rem);
+    --card-pad-skill: clamp(0.9rem, 3.2dvh, 1.3rem);
+    --card-pad-feature: clamp(1rem, 3.5dvh, 1.5rem);
+    --card-pad-writing: clamp(0.85rem, 3dvh, 1.2rem);
+  }
+  .site-nav-inner {
+    padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+    padding-bottom: 0.35rem;
+    padding-left: max(clamp(0.875rem, 2.6vw, 2rem), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(0.875rem, 2.6vw, 2rem), env(safe-area-inset-right, 0px));
+  }
+  .site-nav-links {
+    gap: clamp(0.45rem, 1.05vw, 1.15rem);
+  }
+  .site-nav-link {
+    font-size: clamp(0.53125rem, 0.95vw, 0.6rem);
+    letter-spacing: clamp(0.04em, 0.1vw, 0.14em);
+  }
+  .site-mobile-spacer-top {
+    height: 3.1rem;
+  }
+  .site-mobile-spacer-bottom {
+    height: 2.5rem;
+  }
+  .gallery-header,
+  .gallery-footer {
+    padding-block: 0.45rem;
+  }
+  .gallery-stage {
+    padding-block: 0.45rem;
+  }
+  .reader-header,
+  .reader-footer {
+    padding-block: 0.45rem;
+  }
+  .reader-body-scroll {
+    padding-block: 1.25rem;
+  }
+}
+
+/* Tablet Landscape Compact (768px - 1023px wide in landscape) */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) {
+  .site-nav-inner {
+    padding-left: max(clamp(0.875rem, 2.4vw, 1.75rem), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(0.875rem, 2.4vw, 1.75rem), env(safe-area-inset-right, 0px));
+  }
+  .site-nav-links {
+    gap: clamp(0.45rem, 1.1vw, 0.95rem);
+  }
+  .site-nav-link {
+    font-size: clamp(0.53125rem, 0.9vw, 0.59375rem);
+    letter-spacing: clamp(0.04em, 0.09vw, 0.12em);
+  }
+}
+
+/* Ultra-narrow & wearable viewports (< 360px) */
+@media (max-width: 359px) {
+  :root {
+    --sec-pl: max(0.75rem, env(safe-area-inset-left, 0px));
+    --sec-pr: max(0.75rem, env(safe-area-inset-right, 0px));
+    --card-pad: 0.875rem;
+    --card-pad-skill: 0.9rem;
+    --card-pad-feature: 0.9rem;
+    --card-pad-writing: 0.8rem;
+  }
+  span.border-light-outline-variant.rounded-sm,
+  .highlighter-chip {
+    padding: 3px 10px !important;
+  }
+  [data-theme="dark"] .highlighter-chip,
+  [data-theme="dark"] span.border-light-outline-variant.rounded-sm {
+    padding: 3px 10px !important;
+  }
+  .bg-doodle-wave {
+    width: 3.5rem;
+  }
+  .bg-doodle-cloud {
+    width: 3rem;
+  }
+  .bg-doodle-dots {
+    width: 2.5rem;
+  }
+  .bg-doodle-star {
+    width: 1.85rem;
+  }
+}
+
+/* Ensure tight wrapping for long pill buttons on very narrow screens */
+@media (max-width: 340px) {
+  .open-note-btn {
+    width: 100%;
+    padding-inline: 0.9rem;
+  }
+}
+

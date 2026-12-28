@@ -92,7 +92,7 @@ export const Mermaid: React.FC<MermaidProps> = ({ code }) => {
   }
 
   return (
-    <div className="my-8 p-6 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-x-auto flex justify-center items-center">
+    <div className="my-6 sm:my-8 p-3 sm:p-6 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-x-auto flex justify-center items-center max-w-full">
       <div
         className="mermaid-svg-container w-full flex justify-center max-w-full overflow-x-auto"
         dangerouslySetInnerHTML={{ __html: svg }}

@@ -58,9 +58,13 @@ export function useSectionReveal(sectionRef: RefObject<HTMLElement | null>) {
 
       const applyWashReveal = (isMobile: boolean) => {
         const settleAtRest = el.id === 'education';
-        const parallaxWashes = el.querySelectorAll('.wash-parallax');
-        parallaxWashes.forEach((wash) => {
-          const targetOpacity = parseFloat(window.getComputedStyle(wash).opacity) || 0.6;
+        const parallaxWashes = Array.from(el.querySelectorAll('.wash-parallax'));
+        // Batch style reads before any GSAP style writes
+        const targetOpacities = parallaxWashes.map(
+          (wash) => parseFloat(window.getComputedStyle(wash).opacity) || 0.6,
+        );
+        parallaxWashes.forEach((wash, idx) => {
+          const targetOpacity = targetOpacities[idx];
 
           if (isMobile) {
             // Lightweight one-shot fade on mobile/low-powered devices for silky scrolling

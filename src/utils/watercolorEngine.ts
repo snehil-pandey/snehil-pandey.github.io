@@ -213,9 +213,16 @@ function getEngine(): EngineState | null {
   return engine;
 }
 
+const MAX_TEXTURES = 48;
+
 function getTexture(eng: EngineState, src: string, img: HTMLImageElement): WebGLTexture | null {
   const existing = eng.textures.get(src);
-  if (existing) return existing;
+  if (existing) {
+    // Refresh insertion order for LRU eviction
+    eng.textures.delete(src);
+    eng.textures.set(src, existing);
+    return existing;
+  }
 
   const { gl } = eng;
   const tex = gl.createTexture();
@@ -228,6 +235,13 @@ function getTexture(eng: EngineState, src: string, img: HTMLImageElement): WebGL
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   eng.textures.set(src, tex);
+
+  while (eng.textures.size > MAX_TEXTURES) {
+    const oldest = eng.textures.entries().next().value;
+    if (!oldest || oldest[0] === src) break;
+    gl.deleteTexture(oldest[1]);
+    eng.textures.delete(oldest[0]);
+  }
   return tex;
 }
 

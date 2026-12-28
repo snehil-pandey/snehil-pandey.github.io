@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useTheme } from '../src/hooks/useTheme';
-import { waitForInitialReadiness } from '../src/utils/themeReadiness';
+import { createReadinessScope } from '../src/utils/readinessCoordinator';
+import { waitForInitialReadiness, type ReadinessResult } from '../src/utils/themeReadiness';
 
 interface PageIntroProps {
   onComplete?: () => void;
@@ -24,13 +25,14 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
   const pGroupRef = useRef<SVGGElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [sFillOpacity, setSFillOpacity] = useState<number>(0);
   const [dismissed, setDismissed] = useState<boolean>(false);
   const hasNotifiedRef = useRef<boolean>(false);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const eraseRafRef = useRef<number>(0);
+  const scopeRef = useRef<ReturnType<typeof createReadinessScope> | null>(null);
 
   const dismissNow = () => {
+    scopeRef.current?.cancel('user-skip');
     tlRef.current?.kill();
     cancelAnimationFrame(eraseRafRef.current);
     if (!hasNotifiedRef.current) {
@@ -42,6 +44,10 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
   };
 
   useEffect(() => {
+    const scope = createReadinessScope('initial-load');
+    scopeRef.current = scope;
+    let isCancelled = false;
+
     const notifyComplete = () => {
       if (hasNotifiedRef.current) return;
       hasNotifiedRef.current = true;
@@ -53,10 +59,25 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Start genuine critical initial readiness check immediately (in parallel with intro mark)
+    let resourcesReady = false;
+    const readinessPromise: Promise<ReadinessResult> = waitForInitialReadiness(2800, scope).then((res) => {
+      resourcesReady = true;
+      return res;
+    });
+
     if (prefersReduced) {
-      notifyComplete();
-      setDismissed(true);
-      return;
+      readinessPromise.then(() => {
+        if (isCancelled) return;
+        scope.finalize();
+        notifyComplete();
+        setDismissed(true);
+      });
+      return () => {
+        isCancelled = true;
+        scope.cancel('unmount');
+      };
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -66,47 +87,54 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Start critical initial resource readiness check in parallel with intro choreography
-    let isCancelled = false;
-    const readinessPromise = waitForInitialReadiness(2500);
-    let resourcesReady = false;
-    readinessPromise.then(() => {
-      resourcesReady = true;
-    });
-
     const sPath = sStrokeRef.current;
-    if (!sPath) return () => window.removeEventListener('keydown', onKeyDown);
+    if (!sPath) {
+      readinessPromise.then(() => {
+        if (isCancelled) return;
+        scope.finalize();
+        notifyComplete();
+        setDismissed(true);
+      });
+      return () => {
+        isCancelled = true;
+        scope.cancel('unmount');
+        window.removeEventListener('keydown', onKeyDown);
+      };
+    }
 
     // Measure exact SVG stroke path length for pristine stroke-dash drawing
     const pathLength = sPath.getTotalLength();
     sPath.style.strokeDasharray = `${pathLength}`;
     sPath.style.strokeDashoffset = `${pathLength}`;
+    sPath.setAttribute('fill-opacity', '0');
 
     // Step 1 & 2 Timeline
     const tl = gsap.timeline();
     tlRef.current = tl;
 
     // Step 2: Animate drawing ONLY the S outline
-    // Duration: 1.3s, Ease: power2.inOut for ultra-smooth stroke drawing rhythm
     tl.to(sPath, {
       strokeDashoffset: 0,
       duration: 1.3,
-      ease: 'power2.inOut'
+      ease: 'power2.inOut',
     });
 
-    // Step 2b: Smoothly fade in the solid S color fill (slower and softer)
+    // Step 2b: Mutate SVG fill-opacity directly (avoids ~42 React re-renders per intro)
     const fillState = { opacity: 0 };
-    tl.to(fillState, {
-      opacity: 1,
-      duration: 0.7,
-      ease: 'power2.out',
-      onUpdate: () => {
-        setSFillOpacity(fillState.opacity);
-      }
-    }, '-=0.25'); // Start filling slightly before stroke completely lands for seamless flow
+    tl.to(
+      fillState,
+      {
+        opacity: 1,
+        duration: 0.7,
+        ease: 'power2.out',
+        onUpdate: () => {
+          sPath.setAttribute('fill-opacity', fillState.opacity.toFixed(3));
+        },
+      },
+      '-=0.25',
+    );
 
-    // Step 3: Animate the P slide-in (slower, ultra-smooth ease)
-    // Slide 12px right to left (x: 12 -> 0), opacity 0 -> 1 over 0.85s, ease: power2.out
+    // Step 3: Animate the P slide-in
     if (pGroupRef.current) {
       tl.to(
         pGroupRef.current,
@@ -114,9 +142,9 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
           opacity: 1,
           x: 0,
           duration: 0.85,
-          ease: 'power2.out'
+          ease: 'power2.out',
         },
-        '+=0.1'
+        '+=0.1',
       );
     }
 
@@ -128,7 +156,6 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       startCanvasErasure();
     });
 
-    // Helper to run Step 4 Organic Canvas Erasure
     function startCanvasErasure() {
       const canvas = canvasRef.current;
       if (!canvas) {
@@ -147,7 +174,6 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
         return;
       }
 
-      // Draw initial complete theme-matched logo onto canvas
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = document.documentElement.dataset.theme === 'dark' ? '#E9E0D4' : '#1B1C19';
 
@@ -159,16 +185,14 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       ctx.fill(pathP1);
       ctx.fill(pathP2);
 
-      // Overlap transition: Smoothly fade out the underlying SVG over 0.3s
       if (svgRef.current) {
         gsap.to(svgRef.current, {
           opacity: 0,
           duration: 0.3,
-          ease: 'power1.out'
+          ease: 'power1.out',
         });
       }
 
-      // Prepare feathered radial brush for organic wet ink sponge erasing
       const radius = 65;
       const brushCanvas = document.createElement('canvas');
       brushCanvas.width = radius * 2;
@@ -186,38 +210,29 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       bCtx.arc(radius, radius, radius, 0, Math.PI * 2);
       bCtx.fill();
 
-      // Configure multi-line diagonal sweep paths (top-left to bottom-right)
       const numChannels = 14;
       const startDist = -140;
       const endDist = Math.hypot(width + 140, height + 140);
 
-      // Pre-calculate parallel channel offsets perpendicularly along diagonal
       const channelOffsets = Array.from({ length: numChannels }, (_, i) => {
         const span = 520;
         return (i - (numChannels - 1) / 2) * (span / numChannels);
       });
 
-      // Track last positions for continuous interpolated stamping
       const lastPositions: { x: number; y: number }[] = channelOffsets.map(() => ({ x: 0, y: 0 }));
       let isFirstFrame = true;
 
-      // Slower 1300ms organic sponge erasure sweep
       const durationMs = 1300;
       const startTime = performance.now();
 
       function animateErase(now: number) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
-
-        // Smooth cosine ease-in-out progress for fluid motion
         const easedProgress = 0.5 - 0.5 * Math.cos(progress * Math.PI);
 
-        // Switch canvas context to destination-out to erase logo pixels
         ctx!.globalCompositeOperation = 'destination-out';
-
         const currentDist = startDist + (endDist - startDist) * easedProgress;
 
-        // Angle ~ 45 deg diagonal direction
         const angle = Math.PI / 4;
         const dirX = Math.cos(angle);
         const dirY = Math.sin(angle);
@@ -234,12 +249,10 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
 
           const lastX = lastPositions[idx].x;
           const lastY = lastPositions[idx].y;
-
           const dx = centerX - lastX;
           const dy = centerY - lastY;
           const dist = Math.hypot(dx, dy);
 
-          // Interpolate and stamp every 2px to guarantee ultra-smooth feathered trail
           const stepSize = 2;
           const steps = Math.max(1, Math.ceil(dist / stepSize));
 
@@ -247,11 +260,8 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
             const t = step / steps;
             const px = lastX + dx * t;
             const py = lastY + dy * t;
-
-            // Subtle organic hand-made sponge jitter
             const jitterX = (Math.random() - 0.5) * 3;
             const jitterY = (Math.random() - 0.5) * 3;
-
             ctx!.drawImage(brushCanvas, px + jitterX - radius, py + jitterY - radius);
           }
 
@@ -260,8 +270,8 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
 
         isFirstFrame = false;
 
-        // Trigger Hero animation 0.5s before PageIntro finishes
-        if (elapsed >= durationMs - 500) {
+        // Only release the Hero early if critical initial resources have ACTUALLY finished loading!
+        if (elapsed >= durationMs - 500 && resourcesReady) {
           notifyComplete();
           if (containerRef.current) {
             containerRef.current.style.pointerEvents = 'none';
@@ -271,7 +281,6 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
         if (progress < 1) {
           eraseRafRef.current = requestAnimationFrame(animateErase);
         } else {
-          // Final sweep pass to ensure 100% clean erase
           ctx!.clearRect(0, 0, width, height);
           fadeAndFinish();
         }
@@ -281,28 +290,33 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
     }
 
     async function fadeAndFinish() {
-      // Two-gate reveal: choreography complete AND critical initial resources ready (bounded)
+      // Strict two-gate reveal: choreography complete AND genuine critical readiness resolved
       if (!resourcesReady) {
         await readinessPromise;
       }
       if (isCancelled) return;
+      scope.finalize();
       notifyComplete();
       if (containerRef.current) {
+        containerRef.current.style.pointerEvents = 'none';
         gsap.to(containerRef.current, {
           opacity: 0,
           duration: 0.6,
           ease: 'power2.out',
           onComplete: () => {
-            if (containerRef.current) {
-              containerRef.current.style.display = 'none';
+            if (!isCancelled) {
+              setDismissed(true);
             }
-          }
+          },
         });
+      } else {
+        setDismissed(true);
       }
     }
 
     return () => {
       isCancelled = true;
+      scope.cancel('unmount');
       window.removeEventListener('keydown', onKeyDown);
       cancelAnimationFrame(eraseRafRef.current);
       tl.kill();
@@ -326,7 +340,7 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex items-center justify-center w-[320px] h-[345px] sm:w-[360px] sm:h-[388px] md:w-[380px] md:h-[410px]">
+      <div className="page-intro-mark relative z-10 flex items-center justify-center">
         {/* SVG Logo - Isolated and animatable */}
         <svg
           ref={svgRef}
@@ -341,7 +355,7 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
             ref={sStrokeRef}
             d={S_PATH_D}
             fill={inkColor}
-            fillOpacity={sFillOpacity}
+            fillOpacity={0}
             stroke={inkColor}
             strokeWidth="3.5"
             strokeLinecap="round"
@@ -367,7 +381,7 @@ const PageIntro: React.FC<PageIntroProps> = ({ onComplete, onIntroComplete }) =>
       </div>
 
       {/* Subtle editorial skip hint */}
-      <span className="absolute bottom-8 z-10 font-label text-[11px] uppercase tracking-[0.28em] text-[var(--text-muted)] pointer-events-none">
+      <span className="page-intro-skip absolute z-10 font-label uppercase text-[var(--text-muted)] pointer-events-none text-center px-4">
         Click or Esc to skip
       </span>
     </div>

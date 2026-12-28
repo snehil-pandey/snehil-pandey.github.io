@@ -16,6 +16,7 @@ import Navbar from './components/Navbar';
 import PageIntro from './components/PageIntro';
 import ThemeTransitionOverlay from './components/ThemeTransitionOverlay';
 import { WritingLink } from './writingLinks';
+import { subscribeVisibility } from './src/utils/visibility';
 
 // Code-split heavy MarkdownReader (brings KaTeX, Mermaid, ReactMarkdown) to isolate initial bundle
 const MarkdownReader = lazy(() => import('./components/MarkdownReader'));
@@ -63,55 +64,76 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!contentMounted) return;
 
+    const ambientTweens: gsap.core.Tween[] = [];
     const ctx = gsap.context(() => {
       const prefersReduced =
         typeof window !== 'undefined' &&
         window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Persistent floating shapes logic (disabled under prefers-reduced-motion)
+      // Only animate doodles that are actually rendered at the current viewport size
+      // (avoids 24 wasted infinite tweens on hidden min-[2000px]:block corner doodles)
+      const isRendered = (el: Element) => getComputedStyle(el).display !== 'none';
+
       const doodles = doodlesRef.current?.querySelectorAll('.floating-doodle');
       if (!prefersReduced && doodles) {
         doodles.forEach((doodle, i) => {
-          gsap.to(doodle, {
+          if (!isRendered(doodle)) return;
+          const tw = gsap.to(doodle, {
             y: i % 2 === 0 ? '-20px' : '20px',
             duration: 3 + (i % 5) * 0.7,
             repeat: -1,
             yoyo: true,
-            ease: 'sine.inOut'
+            ease: 'sine.inOut',
           });
+          ambientTweens.push(tw);
         });
       }
 
-      if (!prefersReduced && mainContentRef.current) {
-        // Horizontal parallax for edge shapes
-        gsap.to('.parallax-left', {
-          x: '-60px',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: mainContentRef.current,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: true,
-            invalidateOnRefresh: true,
-          }
-        });
+      if (!prefersReduced && mainContentRef.current && doodlesRef.current) {
+        const leftEls = Array.from(doodlesRef.current.querySelectorAll('.parallax-left')).filter(isRendered);
+        const rightEls = Array.from(doodlesRef.current.querySelectorAll('.parallax-right')).filter(isRendered);
 
-        gsap.to('.parallax-right', {
-          x: '60px',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: mainContentRef.current,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: true,
-            invalidateOnRefresh: true,
-          }
-        });
+        if (leftEls.length > 0) {
+          gsap.to(leftEls, {
+            x: '-60px',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: mainContentRef.current,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          });
+        }
+
+        if (rightEls.length > 0) {
+          gsap.to(rightEls, {
+            x: '60px',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: mainContentRef.current,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          });
+        }
       }
     }, rootRef);
 
+    // Pause infinite ambient doodle tweens while tab is hidden
+    const unsubVis = subscribeVisibility((visible) => {
+      ambientTweens.forEach((tw) => {
+        if (visible) tw.resume();
+        else tw.pause();
+      });
+    });
+
     return () => {
+      unsubVis();
       ctx.revert();
     };
   }, [contentMounted]);
@@ -126,12 +148,12 @@ const App: React.FC = () => {
       <Navbar isHidden={!!selectedArticle} />
 
       {/* Background Fixed Layer */}
-      <div ref={doodlesRef} className={`fixed inset-0 pointer-events-none z-[-1] ${selectedArticle ? 'invisible' : ''}`}>
+      <div ref={doodlesRef} className={`fixed inset-0 overflow-hidden pointer-events-none z-[-1] ${selectedArticle ? 'invisible' : ''}`}>
         {/* Base doodles (visible on all screens with fixed subtle sizing) */}
-        <DOODLES.Star className="floating-doodle parallax-left absolute top-[16%] left-[5%] w-10 sm:w-12 text-warm-stone/60" />
-        <DOODLES.Wave className="floating-doodle parallax-right absolute top-[42%] right-[5%] w-20 sm:w-24 text-warm-stone/60 rotate-12" />
-        <DOODLES.Cloud className="floating-doodle parallax-left absolute top-[72%] left-[5%] w-16 sm:w-20 text-warm-stone/60" />
-        <DOODLES.DotCluster className="floating-doodle parallax-right absolute bottom-[8%] right-[5%] w-14 sm:w-16 text-warm-stone/60" />
+        <DOODLES.Star className="bg-doodle-star floating-doodle parallax-left absolute top-[16%] left-[5%] w-10 sm:w-12 text-warm-stone/60" />
+        <DOODLES.Wave className="bg-doodle-wave floating-doodle parallax-right absolute top-[42%] right-[5%] w-20 sm:w-24 text-warm-stone/60 rotate-12" />
+        <DOODLES.Cloud className="bg-doodle-cloud floating-doodle parallax-left absolute top-[72%] left-[5%] w-16 sm:w-20 text-warm-stone/60" />
+        <DOODLES.DotCluster className="bg-doodle-dots floating-doodle parallax-right absolute bottom-[8%] right-[5%] w-14 sm:w-16 text-warm-stone/60" />
 
         {/* High COUNT of subtle/small doodles ONLY for ultra-wide / 4K screens (>= 2000px) tightly clustered around 4 CORNERS */}
         {/* TOP-LEFT CORNER CLUSTER */}

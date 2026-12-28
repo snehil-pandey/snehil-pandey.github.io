@@ -1,40 +1,42 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { useTheme } from '../src/hooks/useTheme';
+import { useThemeTransition } from '../src/hooks/useTheme';
+import { createReadinessScope } from '../src/utils/readinessCoordinator';
 import { waitForThemeReadiness } from '../src/utils/themeReadiness';
 import { DOODLES } from '../constants';
 
 /**
  * Dedicated, readiness-gated, direction-aware theme-switch veil.
  *
- * Explicit lifecycle:
+ * Explicit lifecycle per monotonic `operationId`:
  *   covering -> applying -> waiting-for-readiness -> revealing -> complete/idle
  *
- * Reveals ONLY when:
- *   1. Covering choreography has finished, AND
- *   2. Destination theme, Navbar tokens, and visible viewport assets are committed/decoded
- *      (bounded by timeout so a broken/slow resource never deadlocks the UI).
+ * Rapid repeated theme switches cancel the obsolete readiness scope immediately
+ * so a stale theme can never commit or reveal out of order.
  */
 const ThemeTransitionOverlay: React.FC = () => {
-  const { transition, setTransitionPhase, commitTransitionTheme, finishTransition } = useTheme();
+  const { transition, setTransitionPhase, commitTransitionTheme, finishTransition } = useThemeTransition();
   const veilRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
-  const runIdRef = useRef(0);
 
   useEffect(() => {
     if (!transition.active) return;
 
-    const myRunId = ++runIdRef.current;
+    const myOpId = transition.operationId;
+    const targetTheme = transition.toTheme;
+    const scope = createReadinessScope(`theme:${targetTheme}`);
     let cancelled = false;
-    const isStale = () => cancelled || runIdRef.current !== myRunId;
+    const isStale = () => cancelled || scope.isCancelled();
 
     const veil = veilRef.current;
     const mark = markRef.current;
     const line = lineRef.current;
     if (!veil || !mark || !line) {
-      commitTransitionTheme();
-      finishTransition();
+      if (commitTransitionTheme(myOpId)) {
+        finishTransition(myOpId);
+      }
+      scope.cancel('missing-overlay-refs');
       return;
     }
 
@@ -44,24 +46,32 @@ const ThemeTransitionOverlay: React.FC = () => {
       onComplete: async () => {
         if (isStale()) return;
 
-        // Stage C — Apply destination theme atomically while veil fully covers the viewport
-        setTransitionPhase('applying');
-        commitTransitionTheme();
+        // Stage C — Apply destination theme atomically while veil covers the viewport
+        setTransitionPhase('applying', myOpId, 'pending');
+        const committed = commitTransitionTheme(myOpId);
+        if (!committed || isStale()) return;
 
-        // Stage D — Wait for real destination readiness (viewport images + paint commit)
+        // Stage D — Wait for genuine destination readiness (root token commit, visible <img>s & visible WatercolorWash targets)
+        setTransitionPhase('waiting-for-readiness', myOpId, 'pending');
+        const result = await waitForThemeReadiness(targetTheme, 2000, scope);
+
         if (isStale()) return;
-        setTransitionPhase('waiting-for-readiness');
-        await waitForThemeReadiness(1200);
 
-        if (isStale()) return;
+        const finalized = scope.finalize();
+        const readinessTag =
+          finalized.state === 'failed'
+            ? 'failed'
+            : finalized.state === 'degraded-ready' || result.degraded
+              ? 'degraded-ready'
+              : 'ready';
 
-        // Stage E — Reveal destination theme only after both choreography & readiness complete
-        setTransitionPhase('revealing');
+        // Stage E — Reveal destination theme only after both covering & readiness resolve
+        setTransitionPhase('revealing', myOpId, readinessTag);
         revealTl = gsap.timeline({
           onComplete: () => {
             if (isStale()) return;
-            setTransitionPhase('complete');
-            finishTransition();
+            setTransitionPhase('complete', myOpId, readinessTag);
+            finishTransition(myOpId);
           },
         });
         revealTl.to(mark, { opacity: 0, y: -4, duration: 0.18, ease: 'power2.in' });
@@ -90,11 +100,13 @@ const ThemeTransitionOverlay: React.FC = () => {
 
     return () => {
       cancelled = true;
+      scope.cancel('superseded-or-unmounted');
       coverTl.kill();
       revealTl?.kill();
     };
   }, [
     transition.active,
+    transition.operationId,
     transition.fromTheme,
     transition.toTheme,
     setTransitionPhase,

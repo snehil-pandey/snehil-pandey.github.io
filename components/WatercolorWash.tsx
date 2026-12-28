@@ -11,8 +11,42 @@ import {
   subscribeWashQuality,
 } from '../src/utils/washQuality';
 import { registerWash, setWashState, unregisterWash } from '../src/utils/washCoordinator';
+import { loadImageCached } from '../src/utils/imageCache';
+import {
+  registerWashTarget,
+  unregisterWashTarget,
+  updateWashTarget,
+} from '../src/utils/readinessCoordinator';
 import { isPageVisible, subscribeVisibility } from '../src/utils/visibility';
 import { useTheme } from '../src/hooks/useTheme';
+
+// Shared module-level debounced resize listener so 15–20 washes never register duplicate window listeners
+const resizeSubscribers = new Set<() => void>();
+let sharedResizeBound = false;
+let sharedResizeTimer: number | null = null;
+
+function subscribeSharedResize(cb: () => void): () => void {
+  resizeSubscribers.add(cb);
+  if (!sharedResizeBound && typeof window !== 'undefined') {
+    sharedResizeBound = true;
+    window.addEventListener(
+      'resize',
+      () => {
+        if (sharedResizeTimer !== null) window.clearTimeout(sharedResizeTimer);
+        sharedResizeTimer = window.setTimeout(() => {
+          sharedResizeTimer = null;
+          resizeSubscribers.forEach((fn) => fn());
+        }, 150);
+      },
+      { passive: true },
+    );
+  }
+  return () => {
+    resizeSubscribers.delete(cb);
+  };
+}
+
+let nextWashTargetId = 1;
 
 interface WatercolorWashProps {
   src: string;
@@ -55,13 +89,12 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   const completedRef = useRef(false);
+  const targetIdRef = useRef<string>(`wash-${nextWashTargetId++}`);
   // Track the highest settled canvas resolution so finished washes never step down
   // on a later quality drop, theme switch, or resize.
   const settledSizeRef = useRef<{ w: number; h: number } | null>(null);
 
   // Listen for WebGL context loss / restore across the single shared context.
-  // On loss -> show static <img> fallback immediately (no blank wash).
-  // On restore -> bump epoch so canvas re-mounts and redraws without replaying completed blooms.
   useEffect(() => {
     return subscribeWatercolorContext((event) => {
       if (event === 'lost') {
@@ -74,6 +107,7 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
   }, []);
 
   useEffect(() => {
+    const targetId = targetIdRef.current;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia &&
@@ -100,6 +134,10 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       return;
     }
 
+    // Register this wash target so initial/theme readiness loaders track visible washes accurately
+    registerWashTarget(targetId, canvas, src, immediate);
+
+    const abortController = new AbortController();
     let alive = true;
     let raf = 0;
     let started = false;
@@ -108,6 +146,7 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
     let io: IntersectionObserver | null = null;
     let unsubVis: (() => void) | null = null;
     let unsubQuality: (() => void) | null = null;
+    let unsubResize: (() => void) | null = null;
     let docVisible = isPageVisible();
     let inView = immediate;
     let activeStart = 0;
@@ -157,37 +196,58 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       }
     };
 
-    // If this wash already finished blooming once (e.g. theme changed, context restored, or scrolled back),
-    // redraw immediately in its settled state at the current level or higher — NEVER replay the bloom
-    // and NEVER downgrade below its settled resolution.
+    // If this wash already finished blooming once (e.g. theme changed, context restored),
+    // redraw immediately in its settled state — and DEFER offscreen washes until scrolled near view.
     if (completedRef.current) {
-      const image = new Image();
-      image.decoding = 'async';
-      image.onload = () => {
-        if (!alive) return;
-        img = image;
-        renderAt(duration, true);
-      };
-      image.onerror = () => {
-        if (alive) setFallback(true);
-      };
-      image.src = src;
+      let settledLoaded = false;
 
-      let resizeTimer: number | null = null;
-      const onResize = () => {
-        if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-          resizeTimer = null;
-          if (!alive || !img) return;
-          renderAt(duration, true);
-        }, 150);
+      const loadSettled = () => {
+        if (settledLoaded || !alive) return;
+        settledLoaded = true;
+        loadImageCached(src, { signal: abortController.signal }).then((res) => {
+          if (!alive || res.status === 'aborted') return;
+          if (res.ok && res.img) {
+            img = res.img;
+            updateWashTarget(targetId, src, true, false);
+            renderAt(duration, true);
+          } else {
+            updateWashTarget(targetId, src, false, true);
+            setFallback(true);
+          }
+        });
       };
-      window.addEventListener('resize', onResize, { passive: true });
+
+      const rect = canvas.getBoundingClientRect();
+      const nearViewport = immediate || (rect.top < window.innerHeight * 1.4 && rect.bottom > -window.innerHeight * 0.4);
+      if (nearViewport) {
+        loadSettled();
+      } else {
+        const scroller = document.getElementById('portfolio-scroll-container');
+        io = new IntersectionObserver(
+          (entries) => {
+            if (!alive || settledLoaded) return;
+            if (entries.some((e) => e.isIntersecting)) {
+              io?.disconnect();
+              io = null;
+              loadSettled();
+            }
+          },
+          { root: scroller ?? null, threshold: 0.01, rootMargin: '25% 0px 25% 0px' },
+        );
+        io.observe(canvas);
+      }
+
+      unsubResize = subscribeSharedResize(() => {
+        if (!alive || !img) return;
+        renderAt(duration, true);
+      });
 
       return () => {
         alive = false;
-        if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-        window.removeEventListener('resize', onResize);
+        abortController.abort();
+        io?.disconnect();
+        unsubResize?.();
+        unregisterWashTarget(targetId);
       };
     }
 
@@ -241,8 +301,6 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       }
     };
 
-    // Quality changes apply ONLY to washes that are still animating or not yet started.
-    // Finished washes keep their settled resolution until a theme switch or resize.
     unsubQuality = subscribeWashQuality(() => {
       if (!alive || !img || completedRef.current) return;
       lastDraw = -1;
@@ -267,24 +325,22 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
     const loadImage = () => {
       if (loaded || !alive) return;
       loaded = true;
-      const image = new Image();
-      image.decoding = 'async';
-      image.onload = () => {
-        if (!alive) return;
-        img = image;
-        if (immediate) {
-          if (active) startBloom();
-        } else if (inView) {
-          startBloom();
-        }
-      };
-      image.onerror = () => {
-        if (alive) {
+      loadImageCached(src, { signal: abortController.signal }).then((res) => {
+        if (!alive || res.status === 'aborted') return;
+        if (res.ok && res.img) {
+          img = res.img;
+          updateWashTarget(targetId, src, true, false);
+          if (immediate) {
+            if (active) startBloom();
+          } else if (inView) {
+            startBloom();
+          }
+        } else {
+          updateWashTarget(targetId, src, false, true);
           setFallback(true);
           markComplete();
         }
-      };
-      image.src = src;
+      });
     };
 
     const rect = canvas.getBoundingClientRect();
@@ -296,7 +352,6 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
         inView = true;
         loadImage();
       }
-      // Keep observing until bloom completes so off-screen washes stop redrawing immediately
       const scroller = document.getElementById('portfolio-scroll-container');
       io = new IntersectionObserver(
         (entries) => {
@@ -317,10 +372,13 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
 
     return () => {
       alive = false;
+      abortController.abort();
       stopLoop();
       io?.disconnect();
       unsubVis?.();
       unsubQuality?.();
+      unsubResize?.();
+      unregisterWashTarget(targetId);
       if (washId !== null) unregisterWash(washId);
     };
   }, [src, delay, duration, seed, spread, immediate, active, edgeSign, contextEpoch]);

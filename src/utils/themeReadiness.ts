@@ -1,34 +1,73 @@
 /**
- * Shared, bounded readiness utilities for initial loading (PageIntro)
- * and direction-aware theme switching (ThemeTransitionOverlay).
+ * Genuine readiness utilities for initial loading (PageIntro) and
+ * direction-aware theme switching (ThemeTransitionOverlay).
  *
  * Guarantees:
- * - Never rejects or deadlocks a loader (bounded timeouts + error fallbacks).
- * - Only waits for critical / currently visible viewport assets, never offscreen lazy images.
- * - Uses browser-native `document.fonts.ready`, `img.decode()`, and `requestAnimationFrame`.
+ * - Tracks explicit named tasks via `readinessCoordinator` (never fake timers).
+ * - Only waits for genuinely critical / currently visible viewport assets & washes.
+ * - Uses shared bounded `imageCache` to deduplicate image fetches & `img.decode()`.
+ * - Never silently treats failed or timed-out images as succeeded.
+ * - Honours cancellation/supersession cleanly for rapid theme switches.
  */
+
+import type { ThemeMode } from '../data/themeAssets';
+import { loadImageCached } from './imageCache';
+import {
+  createReadinessScope,
+  getCriticalHeroWashUrls,
+  getVisibleWashUrls,
+  type ReadinessScope,
+  type ReadinessSnapshot,
+  type ReadinessState,
+} from './readinessCoordinator';
 
 export interface ReadinessResult {
   ready: boolean;
+  degraded: boolean;
+  cancelled: boolean;
   timedOut: boolean;
+  state: ReadinessState;
   failed: string[];
+  degradedTasks: string[];
+  snapshot: ReadinessSnapshot;
 }
 
-export function waitForFrames(count = 2): Promise<void> {
+const CRITICAL_FONT_FAMILIES = ['Cormorant', 'Lato', 'Source Code Pro'];
+
+export function waitForFrames(count = 2, signal?: AbortSignal): Promise<void> {
   if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') {
     return Promise.resolve();
   }
+  if (signal?.aborted) return Promise.resolve();
+
   return new Promise((resolve) => {
     let remaining = Math.max(1, count);
+    let rafId = 0;
+
+    const cleanup = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (signal) signal.removeEventListener('abort', onAbort);
+    };
+
+    const onAbort = () => {
+      cleanup();
+      resolve();
+    };
+
+    if (signal) {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+
     const tick = () => {
       remaining -= 1;
       if (remaining <= 0) {
+        cleanup();
         resolve();
       } else {
-        requestAnimationFrame(tick);
+        rafId = requestAnimationFrame(tick);
       }
     };
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   });
 }
 
@@ -44,129 +83,324 @@ function isInViewport(el: Element): boolean {
   );
 }
 
-function waitForImage(img: HTMLImageElement, timeoutMs: number): Promise<string | null> {
+function getExpectedThemeTokensResolved(targetTheme?: ThemeMode): boolean {
+  if (typeof document === 'undefined') return true;
+  const root = document.documentElement;
+  const active = root.dataset.theme;
+  if (targetTheme && active !== targetTheme) return false;
+  if (!targetTheme && active !== 'light' && active !== 'dark') return false;
+  const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+  return bg.length > 0;
+}
+
+async function waitForImgElement(
+  img: HTMLImageElement,
+  timeoutMs: number,
+  signal?: AbortSignal,
+): Promise<{ ok: boolean; status: 'loaded' | 'failed' | 'timeout' | 'aborted'; label: string }> {
   const label = img.currentSrc || img.src || img.alt || 'image';
 
-  // Already loaded & decoded
+  if (signal?.aborted) {
+    return { ok: false, status: 'aborted', label };
+  }
+
+  // Already loaded & has valid dimensions
   if (img.complete && img.naturalWidth > 0) {
     if (typeof img.decode === 'function') {
-      return Promise.race([
-        img.decode().then(() => null).catch(() => null),
-        new Promise<null>((r) => window.setTimeout(() => r(null), Math.min(timeoutMs, 350))),
-      ]);
+      try {
+        await Promise.race([
+          img.decode(),
+          new Promise<void>((resolve) => window.setTimeout(resolve, Math.min(timeoutMs, 350))),
+        ]);
+      } catch {
+        // decode() can reject on already-decoded or SVG images even when naturalWidth > 0
+      }
     }
-    return Promise.resolve(null);
+    return { ok: true, status: 'loaded', label };
+  }
+
+  // Already finished loading with broken naturalWidth
+  if (img.complete && img.naturalWidth === 0 && (img.currentSrc || img.getAttribute('src'))) {
+    return { ok: false, status: 'failed', label };
   }
 
   return new Promise((resolve) => {
     let settled = false;
-    const done = (failedSrc: string | null) => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
+    let timer: number | undefined;
+
+    const cleanup = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
       img.removeEventListener('load', onLoad);
       img.removeEventListener('error', onError);
-      resolve(failedSrc);
+      signal?.removeEventListener('abort', onAbort);
+    };
+
+    const done = (ok: boolean, status: 'loaded' | 'failed' | 'timeout' | 'aborted') => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve({ ok, status, label });
     };
 
     const onLoad = () => {
+      if (img.naturalWidth === 0) {
+        done(false, 'failed');
+        return;
+      }
       if (typeof img.decode === 'function') {
-        img.decode().then(() => done(null)).catch(() => done(null));
+        img
+          .decode()
+          .then(() => done(true, 'loaded'))
+          .catch(() => done(img.complete && img.naturalWidth > 0, img.naturalWidth > 0 ? 'loaded' : 'failed'));
       } else {
-        done(null);
+        done(true, 'loaded');
       }
     };
-    const onError = () => done(label);
+    const onError = () => done(false, 'failed');
+    const onAbort = () => done(false, 'aborted');
 
-    const timer = window.setTimeout(() => done(null), timeoutMs);
+    timer = window.setTimeout(() => done(false, 'timeout'), timeoutMs);
     img.addEventListener('load', onLoad, { once: true });
     img.addEventListener('error', onError, { once: true });
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
 
-/**
- * Waits for visible viewport images and browser layout/paint commit
- * after a theme change (`data-theme` swap).
- */
-export async function waitForThemeReadiness(timeoutMs = 1200): Promise<ReadinessResult> {
-  const failed: string[] = [];
-  let timedOut = false;
+async function checkFontsTask(scope: ReadinessScope, timeoutMs: number): Promise<void> {
+  const taskId = 'fonts:critical';
+  scope.registerTask(taskId, false); // Degrade gracefully to fallback fonts rather than hard-failing
 
-  // Let React commit updated asset URLs and CSS custom properties
-  await waitForFrames(2);
-
-  const visibleImgs = Array.from(document.querySelectorAll('img')).filter((img) => {
-    if (!isInViewport(img)) return false;
-    const src = img.getAttribute('src') || '';
-    if (!src) return false;
-    // Skip inline data URIs (already in memory)
-    if (src.startsWith('data:')) return false;
-    return true;
-  });
-
-  const timeoutPromise = new Promise<'timeout'>((resolve) =>
-    window.setTimeout(() => resolve('timeout'), timeoutMs),
-  );
-
-  const checksPromise = Promise.all(
-    visibleImgs.map((img) => waitForImage(img, timeoutMs)),
-  ).then((results) => {
-    results.forEach((f) => {
-      if (f) failed.push(f);
-    });
-    return 'ok' as const;
-  });
-
-  const outcome = await Promise.race([checksPromise, timeoutPromise]);
-  if (outcome === 'timeout') {
-    timedOut = true;
+  if (typeof document === 'undefined' || !document.fonts?.ready) {
+    scope.resolveTask(taskId, 'ready', 'Font Loading API unavailable');
+    return;
   }
 
-  // One final paint frame so styles/assets are composited before lifting veil
-  await waitForFrames(1);
+  let timer: number | undefined;
+  const onAbort = () => {
+    if (timer !== undefined) window.clearTimeout(timer);
+  };
+  scope.signal.addEventListener('abort', onAbort, { once: true });
 
-  return { ready: !timedOut, timedOut, failed };
+  const outcome = await Promise.race([
+    document.fonts.ready.then(() => 'ready' as const).catch(() => 'error' as const),
+    new Promise<'timeout'>((resolve) => {
+      timer = window.setTimeout(() => resolve('timeout'), Math.min(timeoutMs, 1800));
+    }),
+  ]);
+  onAbort();
+  scope.signal.removeEventListener('abort', onAbort);
+
+  if (scope.isCancelled()) {
+    scope.resolveTask(taskId, 'cancelled');
+    return;
+  }
+
+  if (outcome === 'timeout') {
+    scope.resolveTask(taskId, 'degraded', 'Font loading timed out; continuing with fallback metrics');
+    return;
+  }
+  if (outcome === 'error') {
+    scope.resolveTask(taskId, 'degraded', 'document.fonts.ready rejected');
+    return;
+  }
+
+  const missing: string[] = [];
+  CRITICAL_FONT_FAMILIES.forEach((family) => {
+    const loaded = Array.from(document.fonts).some(
+      (f) => f.family.replace(/["']/g, '').toLowerCase().includes(family.toLowerCase()) && f.status === 'loaded',
+    );
+    if (!loaded) missing.push(family);
+  });
+
+  if (missing.length > 0) {
+    scope.resolveTask(taskId, 'degraded', `Missing/fallback font families: ${missing.join(', ')}`);
+  } else {
+    scope.resolveTask(taskId, 'ready');
+  }
+}
+
+function toResult(snapshot: ReadinessSnapshot, timedOut: boolean): ReadinessResult {
+  return {
+    ready: !snapshot.cancelled && snapshot.state === 'ready',
+    degraded: snapshot.state === 'degraded-ready' || snapshot.degradedTasks.length > 0,
+    cancelled: snapshot.cancelled,
+    timedOut,
+    state: snapshot.state,
+    failed: snapshot.failedCritical,
+    degradedTasks: snapshot.degradedTasks,
+    snapshot,
+  };
 }
 
 /**
- * Waits for critical initial resources needed for the first usable Hero view:
- * - Required webfonts (`document.fonts.ready`)
- * - Hero portrait LCP image (`#hero img.portrait`)
- * - Initial browser layout & paint frames
- * Bounded by `timeoutMs` so a slow/failed resource never blocks entry forever.
+ * Waits for genuine critical resources needed for the first usable Hero view:
+ * 1. Resolved `data-theme` attribute & CSS theme tokens.
+ * 2. Critical webfonts (degrades cleanly if a font fails or times out).
+ * 3. Hero portrait LCP image (`#hero img.portrait`) loaded & decoded.
+ * 4. Critical visible Hero `WatercolorWash` images loaded & decoded via shared cache.
+ * 5. Initial browser layout & paint commit frames.
  */
-export async function waitForInitialReadiness(timeoutMs = 2500): Promise<ReadinessResult> {
-  const failed: string[] = [];
+export async function waitForInitialReadiness(
+  timeoutMs = 2800,
+  externalScope?: ReadinessScope,
+): Promise<ReadinessResult> {
+  const scope = externalScope ?? createReadinessScope('initial-load');
+  const ownsScope = !externalScope;
   let timedOut = false;
 
-  const fontsTask =
-    typeof document !== 'undefined' && document.fonts?.ready
-      ? document.fonts.ready.then(() => null).catch(() => null)
-      : Promise.resolve(null);
+  scope.setState('preparing');
+  scope.registerTask('theme:root', true);
+  const themeOk = getExpectedThemeTokensResolved();
+  scope.resolveTask('theme:root', themeOk ? 'ready' : 'degraded', themeOk ? undefined : 'Theme tokens not yet resolved');
+
+  // Allow initial React tree & wash registrations to commit for 1 frame
+  await waitForFrames(1, scope.signal);
+  if (scope.isCancelled()) {
+    return toResult(ownsScope ? scope.finalize() : scope.getSnapshot(), false);
+  }
+
+  scope.setState('waiting-for-critical');
+
+  const fontsPromise = checkFontsTask(scope, timeoutMs);
 
   const heroImg =
     typeof document !== 'undefined'
       ? (document.querySelector('#hero img.portrait') as HTMLImageElement | null)
       : null;
-  const heroTask = heroImg ? waitForImage(heroImg, timeoutMs) : Promise.resolve(null);
-
-  const timeoutPromise = new Promise<'timeout'>((resolve) =>
-    window.setTimeout(() => resolve('timeout'), timeoutMs),
-  );
-
-  const outcome = await Promise.race([
-    Promise.all([fontsTask, heroTask]).then(([, heroErr]) => {
-      if (heroErr) failed.push(heroErr);
-      return 'ok' as const;
-    }),
-    timeoutPromise,
-  ]);
-
-  if (outcome === 'timeout') {
-    timedOut = true;
+  let heroImgPromise: Promise<void> = Promise.resolve();
+  if (heroImg) {
+    scope.registerTask('hero:portrait', true);
+    heroImgPromise = waitForImgElement(heroImg, timeoutMs, scope.signal).then((res) => {
+      if (scope.isCancelled() || res.status === 'aborted') {
+        scope.resolveTask('hero:portrait', 'cancelled');
+      } else if (res.ok) {
+        scope.resolveTask('hero:portrait', 'ready');
+      } else if (res.status === 'timeout') {
+        timedOut = true;
+        scope.resolveTask('hero:portrait', 'degraded', `Timed out loading ${res.label}`);
+      } else {
+        scope.resolveTask('hero:portrait', 'failed', `Failed loading ${res.label}`);
+      }
+    });
   }
 
-  await waitForFrames(2);
+  const washUrls = getCriticalHeroWashUrls().filter((u) => !u.startsWith('data:'));
+  const washPromises = washUrls.map((url, idx) => {
+    const taskId = `hero:wash:${idx}`;
+    scope.registerTask(taskId, false); // Washes have static fallback if one fails
+    return loadImageCached(url, { timeoutMs, signal: scope.signal }).then((res) => {
+      if (scope.isCancelled() || res.status === 'aborted') {
+        scope.resolveTask(taskId, 'cancelled');
+      } else if (res.ok) {
+        scope.resolveTask(taskId, 'ready');
+      } else if (res.status === 'timeout') {
+        timedOut = true;
+        scope.resolveTask(taskId, 'degraded', `Timed out loading ${url}`);
+      } else {
+        scope.resolveTask(taskId, 'failed', res.error || `Failed loading ${url}`);
+      }
+    });
+  });
 
-  return { ready: !timedOut, timedOut, failed };
+  await Promise.all([fontsPromise, heroImgPromise, ...washPromises]);
+  if (scope.isCancelled()) {
+    return toResult(ownsScope ? scope.finalize() : scope.getSnapshot(), timedOut);
+  }
+
+  scope.setState('rendering');
+  await waitForFrames(2, scope.signal);
+
+  const snapshot = ownsScope ? scope.finalize() : scope.getSnapshot();
+  return toResult(snapshot, timedOut);
+}
+
+/**
+ * Waits for genuine destination-theme readiness after committing `data-theme`:
+ * 1. Verifies `document.documentElement.dataset.theme === targetTheme` & CSS vars resolved.
+ * 2. Waits for currently visible viewport non-`data:` `<img>` elements to load & decode.
+ * 3. Waits for currently visible `WatercolorWash` canvases' target-theme assets via `imageCache`.
+ * 4. Confirms paint commit via `requestAnimationFrame`.
+ * Never waits for offscreen lazy sections, and cancels immediately if superseded.
+ */
+export async function waitForThemeReadiness(
+  targetTheme: ThemeMode,
+  timeoutMs = 1800,
+  externalScope?: ReadinessScope,
+): Promise<ReadinessResult> {
+  const scope = externalScope ?? createReadinessScope(`theme:${targetTheme}`);
+  const ownsScope = !externalScope;
+  let timedOut = false;
+
+  scope.setState('preparing');
+
+  // Let React commit updated `data-theme`, CSS vars, `<img>` srcs, and wash targets
+  await waitForFrames(2, scope.signal);
+  if (scope.isCancelled()) {
+    return toResult(ownsScope ? scope.finalize() : scope.getSnapshot(), false);
+  }
+
+  scope.registerTask('theme:commit', true);
+  const rootCommitted = getExpectedThemeTokensResolved(targetTheme);
+  scope.resolveTask(
+    'theme:commit',
+    rootCommitted ? 'ready' : 'failed',
+    rootCommitted ? undefined : `Expected data-theme="${targetTheme}", got "${document.documentElement.dataset.theme}"`,
+  );
+
+  scope.setState('waiting-for-critical');
+
+  const visibleImgs = Array.from(document.querySelectorAll('img')).filter((img) => {
+    if (!isInViewport(img)) return false;
+    const src = img.currentSrc || img.getAttribute('src') || '';
+    if (!src || src.startsWith('data:')) return false;
+    return true;
+  });
+
+  const imgTasks = visibleImgs.map((img, idx) => {
+    const label = img.currentSrc || img.getAttribute('src') || `img-${idx}`;
+    const taskId = `theme:img:${idx}`;
+    scope.registerTask(taskId, false);
+    return waitForImgElement(img, timeoutMs, scope.signal).then((res) => {
+      if (scope.isCancelled() || res.status === 'aborted') {
+        scope.resolveTask(taskId, 'cancelled');
+      } else if (res.ok) {
+        scope.resolveTask(taskId, 'ready');
+      } else if (res.status === 'timeout') {
+        timedOut = true;
+        scope.resolveTask(taskId, 'degraded', `Timed out loading ${label}`);
+      } else {
+        scope.resolveTask(taskId, 'failed', `Failed loading ${label}`);
+      }
+    });
+  });
+
+  // Track visible WatercolorWash canvases' target-theme images directly via shared cache
+  const visibleWashes = getVisibleWashUrls().filter((u) => !u.startsWith('data:'));
+  const washTasks = visibleWashes.map((url, idx) => {
+    const taskId = `theme:wash:${idx}`;
+    scope.registerTask(taskId, false);
+    return loadImageCached(url, { timeoutMs, signal: scope.signal }).then((res) => {
+      if (scope.isCancelled() || res.status === 'aborted') {
+        scope.resolveTask(taskId, 'cancelled');
+      } else if (res.ok) {
+        scope.resolveTask(taskId, 'ready');
+      } else if (res.status === 'timeout') {
+        timedOut = true;
+        scope.resolveTask(taskId, 'degraded', `Timed out loading ${url}`);
+      } else {
+        scope.resolveTask(taskId, 'failed', res.error || `Failed loading ${url}`);
+      }
+    });
+  });
+
+  await Promise.all([...imgTasks, ...washTasks]);
+  if (scope.isCancelled()) {
+    return toResult(ownsScope ? scope.finalize() : scope.getSnapshot(), timedOut);
+  }
+
+  scope.setState('rendering');
+  await waitForFrames(2, scope.signal);
+
+  const snapshot = ownsScope ? scope.finalize() : scope.getSnapshot();
+  return toResult(snapshot, timedOut);
 }

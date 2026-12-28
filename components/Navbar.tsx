@@ -18,13 +18,14 @@ interface NavbarProps {
 }
 
 const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
-  const { theme, isDark, isSwitching, toggleTheme } = useTheme();
+  const { theme, isDark, toggleTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [hasOpenedMenu, setHasOpenedMenu] = useState(false);
   const [isFooterVisible, setIsFooterVisible] = useState(false);
   const menuLinksRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const entranceRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const linksContainerRef = useRef<HTMLDivElement>(null);
 
@@ -34,13 +35,19 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
 
     const mm = gsap.matchMedia();
 
-    // Entrance Animation (All devices)
-    mm.add("(all)", () => {
-      gsap.set(navRef.current, { y: -20, opacity: 0 });
+    // Entrance Animation (All devices) on inner wrapper so GSAP never overrides <nav>'s hide opacity/transform
+    mm.add("all", () => {
+      if (!entranceRef.current) return;
+      gsap.set(entranceRef.current, { y: -20, opacity: 0 });
 
-      gsap.to(navRef.current, 
-        { y: 0, opacity: 1, duration: 1.0, ease: "power3.out", delay: introDelay }
-      );
+      gsap.to(entranceRef.current, {
+        y: 0,
+        opacity: 1,
+        duration: 1.0,
+        ease: "power3.out",
+        delay: introDelay,
+        clearProps: "opacity,transform",
+      });
     });
 
     // Desktop & Tablet Landscape Scroll Animation (Pill geometry via GSAP; theme colours purely via CSS)
@@ -54,6 +61,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           start: "top top",
           end: "70% top",
           scrub: 1,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             container.style.setProperty('--nav-p', self.progress.toFixed(3));
           },
@@ -61,10 +69,13 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       });
 
       tl.to(container, {
-        width: "1080px",
-        padding: "12px 36px",
+        width: () => `${Math.min(1080, Math.max(240, window.innerWidth - (window.innerWidth < 1024 ? 24 : 32)))}px`,
+        paddingTop: () => (window.innerHeight <= 540 ? "7px" : "12px"),
+        paddingBottom: () => (window.innerHeight <= 540 ? "7px" : "12px"),
+        paddingLeft: () => `${window.innerWidth < 900 ? 18 : window.innerWidth < 1100 ? 24 : 36}px`,
+        paddingRight: () => `${window.innerWidth < 900 ? 18 : window.innerWidth < 1100 ? 24 : 36}px`,
         borderRadius: "9999px",
-        marginTop: "24px",
+        marginTop: () => (window.innerHeight <= 540 ? "8px" : "24px"),
         ease: "none"
       }, 0);
 
@@ -84,6 +95,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           start: "top top",
           end: "70% top",
           scrub: 1,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             container.style.setProperty('--nav-p', self.progress.toFixed(3));
           },
@@ -91,7 +103,10 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       });
 
       tl.to(container, {
-        padding: "8px 24px",
+        paddingTop: "8px",
+        paddingBottom: "8px",
+        paddingLeft: () => `${Math.min(24, Math.max(12, Math.round(window.innerWidth * 0.042)))}px`,
+        paddingRight: () => `${Math.min(24, Math.max(12, Math.round(window.innerWidth * 0.042)))}px`,
         ease: "none"
       }, 0);
 
@@ -122,7 +137,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
       const footer = document.getElementById('footer');
       if (footer) {
         const rect = footer.getBoundingClientRect();
-        const nextFooterVisible = rect.top < window.innerHeight * 0.7;
+        const nextFooterVisible = rect.top < window.innerHeight * 0.78;
         if (nextFooterVisible !== prevFooterVisible) {
           prevFooterVisible = nextFooterVisible;
           setIsFooterVisible(nextFooterVisible);
@@ -136,10 +151,29 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
     };
 
     target.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    window.addEventListener('hashchange', handleScroll, { passive: true });
+
+    const footerEl = document.getElementById('footer');
+    let io: IntersectionObserver | undefined;
+    if (footerEl && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(
+        () => handleScroll(),
+        {
+          root: scroller ?? null,
+          threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
+        },
+      );
+      io.observe(footerEl);
+    }
+
     update(); // Initial check
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       target.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('hashchange', handleScroll);
+      io?.disconnect();
     };
   }, []);
 
@@ -178,15 +212,19 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
     };
   }, [isMenuOpen]);
 
-  // Close menu on resize
+  // Close menu on resize/orientation switch into desktop nav
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024 && isMenuOpen) {
+      if (isMenuOpen && (window.innerWidth >= 1024 || window.matchMedia(DESKTOP_MQ).matches)) {
         setIsMenuOpen(false);
       }
     };
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+    };
   }, [isMenuOpen]);
 
   const navLinks = [
@@ -212,30 +250,31 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           isHidden || (isFooterVisible && !isMenuOpen) ? 'opacity-0 -translate-y-10 pointer-events-none' : 'opacity-100 translate-y-0'
         } transition-all duration-700 ease-in-out`}
       >
-        <div 
-          ref={containerRef}
-          className={`flex items-center justify-between relative z-[110] ${
-            isMenuOpen
-              ? 'w-full px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-2 bg-transparent border-transparent shadow-none'
-              : 'nav-adaptive-surface w-full px-6 sm:px-8 md:px-12 lg:px-24 xl:px-32 py-2 sm:py-2.5 lg:py-3 max-lg:landscape:py-1 bg-transparent'
-          }`}
-        >
+        <div ref={entranceRef} className="w-full flex justify-center">
+          <div 
+            ref={containerRef}
+            className={`flex items-center justify-between relative z-[110] min-w-0 ${
+              isMenuOpen
+                ? 'site-nav-inner w-full bg-transparent border-transparent shadow-none'
+                : 'nav-adaptive-surface site-nav-inner w-full bg-transparent'
+            }`}
+          >
           <a 
             href="#hero" 
-            className="group relative flex items-center gap-2.5 transition-all duration-500" 
+            className="group relative flex items-center gap-2.5 shrink-0 transition-all duration-500" 
             onClick={() => setIsMenuOpen(false)}
             aria-label="Home"
           >
-            <DOODLES.Logo className={`${isScrolled ? 'w-8 h-8 lg:w-9 lg:h-9' : 'w-10 h-10 lg:w-12 lg:h-12'} text-light-on-surface transition-all duration-500 group-hover:scale-110`} />
+            <DOODLES.Logo className={`${isScrolled ? 'site-nav-logo--scrolled' : 'site-nav-logo'} text-light-on-surface transition-all duration-500 group-hover:scale-110`} />
           </a>
 
           {/* Desktop Nav */}
-          <div ref={linksContainerRef} className="hidden lg:flex md:landscape:flex items-center gap-3 xl:gap-6 2xl:gap-8">
+          <div ref={linksContainerRef} className="hidden lg:flex md:landscape:flex items-center site-nav-links min-w-0">
             {navLinks.map((link) => (
               <a 
                 key={link.name} 
                 href={link.href}
-                className="text-[9px] xl:text-[10px] font-bold uppercase tracking-[0.16em] xl:tracking-[0.25em] text-light-on-surface-variant hover:text-light-on-surface transition-all duration-500 relative group whitespace-nowrap"
+                className="site-nav-link font-bold uppercase text-light-on-surface-variant hover:text-light-on-surface transition-all duration-500 relative group whitespace-nowrap shrink-0"
               >
                 {link.name}
                 <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-terracotta-accent transition-all duration-500 group-hover:w-full" />
@@ -244,11 +283,10 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
             <button
               type="button"
               onClick={toggleTheme}
-              disabled={isSwitching}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               aria-pressed={isDark}
               title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="ml-1 inline-flex items-center justify-center w-8 h-8 rounded-full border-0 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+              className="ml-1 inline-flex items-center justify-center w-8 h-8 rounded-full border-0 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-300 cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
             >
               {isDark ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
@@ -259,11 +297,10 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
             <button
               type="button"
               onClick={toggleTheme}
-              disabled={isSwitching}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               aria-pressed={isDark}
               title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full border-0 text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full border-0 text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-300 cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-accent"
             >
               {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
             </button>
@@ -277,6 +314,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
               <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'opacity-0 w-0' : (isScrolled ? 'w-3' : 'w-4')}`} />
               <div className={`h-[2px] bg-light-on-surface transition-all duration-[1500ms] ease-out ${isMenuOpen ? 'w-6 -rotate-45 -translate-y-[8px]' : (isScrolled ? 'w-4' : 'w-5')}`} />
             </button>
+          </div>
           </div>
         </div>
       </nav>
@@ -297,38 +335,38 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
               alt=""
               aria-hidden="true"
               decoding="async"
-              className="absolute -top-16 -right-16 w-80 sm:w-96 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
+              className="site-mobile-wash absolute -top-12 -right-12 h-auto object-contain opacity-45 pointer-events-none select-none mix-blend-multiply"
             />
             <img
               src={getThemeAsset('navTerracottaCloud', theme)}
               alt=""
               aria-hidden="true"
               decoding="async"
-              className="absolute -bottom-16 -left-16 w-80 sm:w-96 h-auto object-contain opacity-35 pointer-events-none select-none mix-blend-multiply"
+              className="site-mobile-wash absolute -bottom-12 -left-12 h-auto object-contain opacity-35 pointer-events-none select-none mix-blend-multiply"
             />
           </>
         )}
 
-        <div className="relative h-full w-full flex flex-col justify-center px-8 sm:px-12 backdrop-blur-sm">
+        <div className="site-mobile-menu-inner relative h-full w-full flex flex-col justify-between backdrop-blur-sm">
           {/* Header space for the S.P. logo to stay visible */}
-          <div className="h-24 flex-shrink-0" />
+          <div className="site-mobile-spacer-top flex-shrink-0" />
 
           <div 
             ref={menuLinksRef} 
-            className="flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full"
+            className="flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full py-2"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 max-md:landscape:grid-cols-2 gap-y-3 sm:gap-y-4 md:gap-y-6 gap-x-6 sm:gap-x-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 max-md:landscape:grid-cols-2 gap-y-2.5 sm:gap-y-4 md:gap-y-6 gap-x-6 sm:gap-x-12">
               {navLinks.map((link, idx) => (
                 <a 
                   key={link.name} 
                   href={link.href}
                   onClick={() => setIsMenuOpen(false)}
-                  className="group flex items-baseline gap-3 sm:gap-4 transition-all duration-500"
+                  className="group flex items-baseline gap-2.5 sm:gap-4 transition-all duration-500 min-w-0"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-terracotta-accent group-hover:text-light-on-surface transition-colors shrink-0">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.26em] text-terracotta-accent group-hover:text-light-on-surface transition-colors shrink-0">
                     0{idx + 1}
                   </span>
-                  <h3 className="serif text-2xl sm:text-3xl md:text-4xl italic text-light-on-surface group-hover:translate-x-3 transition-transform duration-500 relative whitespace-nowrap">
+                  <h3 className="serif site-mobile-link italic text-light-on-surface group-hover:translate-x-2 transition-transform duration-500 relative whitespace-normal sm:whitespace-nowrap break-words">
                     {link.name}
                     <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-terracotta-accent transition-all duration-500 group-hover:w-full" />
                   </h3>
@@ -338,18 +376,18 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
           </div>
           
           {/* Decorative Stitch Image Accents - Positioned to balance the layout in landscape */}
-          <div className="h-32 flex-shrink-0 flex items-center justify-between max-md:landscape:h-20">
-            <div className="flex items-center gap-3 opacity-80">
+          <div className="site-mobile-spacer-bottom flex-shrink-0 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 opacity-80 min-w-0">
               {hasOpenedMenu && (
                 <img
                   src={getThemeAsset('markdownPage', theme)}
                   alt=""
                   aria-hidden="true"
                   decoding="async"
-                  className="w-6 h-6 object-contain pointer-events-none select-none"
+                  className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 object-contain pointer-events-none select-none"
                 />
               )}
-              <span className="font-label text-[9px] uppercase tracking-[0.4em] font-medium text-light-on-surface-variant">Navigation</span>
+              <span className="font-label text-[10px] sm:text-[11px] uppercase tracking-[0.28em] sm:tracking-[0.35em] font-medium text-light-on-surface-variant truncate">Navigation</span>
             </div>
             {hasOpenedMenu && (
               <img
@@ -357,7 +395,7 @@ const Navbar: React.FC<NavbarProps> = ({ isHidden }) => {
                 alt=""
                 aria-hidden="true"
                 decoding="async"
-                className="w-20 sm:w-24 max-md:landscape:w-16 h-auto object-contain opacity-80 pointer-events-none select-none mix-blend-multiply"
+                className="w-16 sm:w-24 max-md:landscape:w-14 h-auto shrink-0 object-contain opacity-80 pointer-events-none select-none mix-blend-multiply"
               />
             )}
           </div>

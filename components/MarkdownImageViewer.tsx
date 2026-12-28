@@ -128,8 +128,15 @@ const MarkdownImageViewer: React.FC<MarkdownImageViewerProps> = ({ src, alt, onC
       }}
     >
       {/* Top toolbar */}
-      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/10 bg-[#181715]/90 text-[#E9E0D4] shrink-0">
-        <span className="font-label text-xs uppercase tracking-wider text-[#BDB1A2] truncate max-w-[45vw]">
+      <div
+        className="flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 py-2.5 sm:py-3 border-b border-white/10 bg-[#181715]/90 text-[#E9E0D4] shrink-0"
+        style={{
+          paddingTop: 'max(0.6rem, env(safe-area-inset-top, 0px))',
+          paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
+        }}
+      >
+        <span className="font-label text-xs uppercase tracking-wider text-[#BDB1A2] truncate min-w-0">
           {alt || 'Image preview'}
         </span>
 
@@ -144,7 +151,7 @@ const MarkdownImageViewer: React.FC<MarkdownImageViewerProps> = ({ src, alt, onC
             <ZoomOut size={16} />
           </button>
 
-          <span className="font-label text-xs tabular-nums w-12 text-center text-[#E9E0D4]">
+          <span className="hidden min-[340px]:inline-block font-label text-xs tabular-nums w-10 sm:w-12 text-center text-[#E9E0D4]">
             {Math.round(scale * 100)}%
           </span>
 
@@ -200,19 +207,23 @@ const MarkdownImageViewer: React.FC<MarkdownImageViewerProps> = ({ src, alt, onC
           src={src}
           alt={alt}
           draggable={false}
+          decoding="async"
           style={{
             transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
             transformOrigin: 'center center',
             transition: isDragging ? 'none' : 'transform 160ms ease-out',
             maxWidth: '94vw',
-            maxHeight: '82vh',
+            maxHeight: '78dvh',
           }}
           className="object-contain rounded-sm shadow-2xl pointer-events-none"
         />
       </div>
 
       {/* Subtle hint bar */}
-      <div className="px-4 py-2 text-center font-label text-[11px] uppercase tracking-widest text-[#92877B] border-t border-white/10 bg-[#181715]/90 shrink-0">
+      <div
+        className="px-3 sm:px-4 py-2 text-center font-label text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest text-[#92877B] border-t border-white/10 bg-[#181715]/90 shrink-0"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
+      >
         Scroll or +/- to zoom · Drag to pan · Double-click to toggle · Esc to close
       </div>
     </div>

@@ -75,15 +75,31 @@ const TracedDoodle: React.FC<TracedDoodleProps> = ({
         );
       }
 
-      // Gentle ambient floating drift for line doodles
-      gsap.to(svg, {
-        y: -6,
-        rotation: reverse ? -1.5 : 1.5,
-        duration: 3.4,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
+      // Gentle ambient floating drift for line doodles (only while visible on screen)
+      const isRendered =
+        typeof window !== 'undefined' && window.getComputedStyle(svg).display !== 'none';
+      if (isRendered) {
+        const floatTween = gsap.to(svg, {
+          y: -6,
+          rotation: reverse ? -1.5 : 1.5,
+          duration: 3.4,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          paused: true,
+        });
+        gsap.timeline({
+          scrollTrigger: {
+            trigger: svg,
+            start: 'top bottom',
+            end: 'bottom top',
+            onToggle: (self) => {
+              if (self.isActive) floatTween.play();
+              else floatTween.pause();
+            },
+          },
+        });
+      }
     }, svgRef);
 
     return () => ctx.revert();

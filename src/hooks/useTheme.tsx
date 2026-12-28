@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ThemeMode } from '../data/themeAssets';
 
 const STORAGE_KEY = 'portfolio-theme';
@@ -13,9 +13,11 @@ export type ThemeTransitionPhase =
 
 export interface ThemeTransitionState {
   active: boolean;
+  operationId: number;
   fromTheme: ThemeMode;
   toTheme: ThemeMode;
   phase: ThemeTransitionPhase;
+  readinessState?: 'pending' | 'ready' | 'degraded-ready' | 'failed';
 }
 
 /**
@@ -48,29 +50,45 @@ function syncRootTheme(next: ThemeMode) {
   root.style.backgroundColor = next === 'dark' ? '#181715' : '#FBF9F4';
 }
 
-interface ThemeContextValue {
+interface ThemeStateContextValue {
   theme: ThemeMode;
   isDark: boolean;
-  isSwitching: boolean;
-  transition: ThemeTransitionState;
   setTheme: (next: ThemeMode) => void;
   toggleTheme: () => void;
-  setTransitionPhase: (phase: ThemeTransitionPhase) => void;
-  commitTransitionTheme: () => void;
-  finishTransition: () => void;
+}
+
+interface ThemeTransitionContextValue {
+  isSwitching: boolean;
+  transition: ThemeTransitionState;
+  setTransitionPhase: (
+    phase: ThemeTransitionPhase,
+    operationId?: number,
+    readinessState?: ThemeTransitionState['readinessState'],
+  ) => void;
+  commitTransitionTheme: (operationId?: number) => boolean;
+  finishTransition: (operationId?: number) => void;
 }
 
 const initialFallback: ThemeMode = 'light';
 
-const ThemeContext = createContext<ThemeContextValue>({
+const ThemeStateContext = createContext<ThemeStateContextValue>({
   theme: initialFallback,
   isDark: false,
-  isSwitching: false,
-  transition: { active: false, fromTheme: initialFallback, toTheme: initialFallback, phase: 'idle' },
   setTheme: () => {},
   toggleTheme: () => {},
+});
+
+const ThemeTransitionContext = createContext<ThemeTransitionContextValue>({
+  isSwitching: false,
+  transition: {
+    active: false,
+    operationId: 0,
+    fromTheme: initialFallback,
+    toTheme: initialFallback,
+    phase: 'idle',
+  },
   setTransitionPhase: () => {},
-  commitTransitionTheme: () => {},
+  commitTransitionTheme: () => false,
   finishTransition: () => {},
 });
 
@@ -78,24 +96,26 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [theme, setThemeState] = useState<ThemeMode>(resolveInitialTheme);
   const [transition, setTransition] = useState<ThemeTransitionState>(() => {
     const resolved = resolveInitialTheme();
-    return { active: false, fromTheme: resolved, toTheme: resolved, phase: 'idle' };
+    return { active: false, operationId: 0, fromTheme: resolved, toTheme: resolved, phase: 'idle' };
   });
 
   const themeRef = useRef<ThemeMode>(theme);
+  const opIdRef = useRef(0);
   const switchingRef = useRef(false);
-  const pendingRef = useRef<{ from: ThemeMode; to: ThemeMode; persist: boolean } | null>(null);
+  const activeTargetRef = useRef<ThemeMode>(theme);
+  const pendingRef = useRef<{ operationId: number; from: ThemeMode; to: ThemeMode; persist: boolean } | null>(null);
   const failsafeRef = useRef<number | null>(null);
 
   useEffect(() => {
     themeRef.current = theme;
   }, [theme]);
 
-  const clearFailsafe = () => {
+  const clearFailsafe = useCallback(() => {
     if (failsafeRef.current !== null) {
       window.clearTimeout(failsafeRef.current);
       failsafeRef.current = null;
     }
-  };
+  }, []);
 
   const applyThemeImmediate = useCallback((next: ThemeMode, persist: boolean) => {
     syncRootTheme(next);
@@ -110,68 +130,130 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, []);
 
-  const setTransitionPhase = useCallback((phase: ThemeTransitionPhase) => {
-    setTransition((prev) => (prev.active && prev.phase !== phase ? { ...prev, phase } : prev));
-  }, []);
+  const setTransitionPhase = useCallback(
+    (
+      phase: ThemeTransitionPhase,
+      operationId?: number,
+      readinessState?: ThemeTransitionState['readinessState'],
+    ) => {
+      if (operationId !== undefined && operationId !== opIdRef.current) return;
+      setTransition((prev) => {
+        if (!prev.active) return prev;
+        if (operationId !== undefined && prev.operationId !== operationId) return prev;
+        const nextReadiness = readinessState ?? prev.readinessState;
+        if (prev.phase === phase && prev.readinessState === nextReadiness) return prev;
+        return { ...prev, phase, readinessState: nextReadiness };
+      });
+    },
+    [],
+  );
 
-  const commitTransitionTheme = useCallback(() => {
-    const pending = pendingRef.current;
-    if (!pending) return;
-    pendingRef.current = null;
-    applyThemeImmediate(pending.to, pending.persist);
-  }, [applyThemeImmediate]);
-
-  const finishTransition = useCallback(() => {
-    clearFailsafe();
-    let finalTheme = themeRef.current;
-    if (pendingRef.current) {
+  const commitTransitionTheme = useCallback(
+    (operationId?: number): boolean => {
+      if (operationId !== undefined && operationId !== opIdRef.current) return false;
       const pending = pendingRef.current;
+      if (!pending) return true;
+      if (operationId !== undefined && pending.operationId !== operationId) return false;
       pendingRef.current = null;
-      finalTheme = pending.to;
       applyThemeImmediate(pending.to, pending.persist);
-    }
-    switchingRef.current = false;
-    document.documentElement.classList.remove('theme-switching');
-    setTransition({ active: false, fromTheme: finalTheme, toTheme: finalTheme, phase: 'idle' });
-  }, [applyThemeImmediate]);
+      return true;
+    },
+    [applyThemeImmediate],
+  );
+
+  const finishTransition = useCallback(
+    (operationId?: number) => {
+      if (operationId !== undefined && operationId !== opIdRef.current) return;
+      clearFailsafe();
+      let finalTheme = themeRef.current;
+      const pending = pendingRef.current;
+      if (pending && (operationId === undefined || pending.operationId === operationId)) {
+        pendingRef.current = null;
+        finalTheme = pending.to;
+        applyThemeImmediate(pending.to, pending.persist);
+      }
+      switchingRef.current = false;
+      activeTargetRef.current = finalTheme;
+      document.documentElement.classList.remove('theme-switching');
+      setTransition((prev) => ({
+        active: false,
+        operationId: prev.operationId,
+        fromTheme: finalTheme,
+        toTheme: finalTheme,
+        phase: 'idle',
+        readinessState: prev.readinessState,
+      }));
+    },
+    [applyThemeImmediate, clearFailsafe],
+  );
 
   const startThemeChange = useCallback(
     (next: ThemeMode, persist: boolean) => {
-      const from = themeRef.current;
-      if (next === from || switchingRef.current) return;
+      const committed = themeRef.current;
+
+      // Ignore redundant request if already settled on `next`, or already transitioning to `next`
+      if (!switchingRef.current && next === committed) return;
+      if (switchingRef.current && next === activeTargetRef.current) return;
 
       const prefersReduced =
         typeof window !== 'undefined' &&
         window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+      // Bump monotonic operation ID so any previous in-flight transition is cleanly superseded
+      const nextOpId = ++opIdRef.current;
+      activeTargetRef.current = next;
+
       if (prefersReduced) {
+        clearFailsafe();
+        pendingRef.current = null;
+        switchingRef.current = false;
+        document.documentElement.classList.remove('theme-switching');
         applyThemeImmediate(next, persist);
+        setTransition({
+          active: false,
+          operationId: nextOpId,
+          fromTheme: committed,
+          toTheme: next,
+          phase: 'idle',
+          readinessState: 'ready',
+        });
         return;
       }
 
+      // If rapid switch flips back to the currently committed theme mid-flight,
+      // still run the latest transition cleanly with the new operationId.
       switchingRef.current = true;
-      pendingRef.current = { from, to: next, persist };
+      pendingRef.current = { operationId: nextOpId, from: committed, to: next, persist };
       document.documentElement.classList.add('theme-switching');
-      setTransition({ active: true, fromTheme: from, toTheme: next, phase: 'covering' });
+      setTransition({
+        active: true,
+        operationId: nextOpId,
+        fromTheme: committed,
+        toTheme: next,
+        phase: 'covering',
+        readinessState: 'pending',
+      });
 
-      // Hard failsafe so the overlay can never stay stuck if an animation callback is interrupted
+      // Bounded safety net strictly scoped to this operationId
       clearFailsafe();
       failsafeRef.current = window.setTimeout(() => {
-        finishTransition();
-      }, 2200);
+        if (opIdRef.current !== nextOpId) return;
+        setTransitionPhase('complete', nextOpId, 'degraded-ready');
+        finishTransition(nextOpId);
+      }, 3200);
     },
-    [applyThemeImmediate, finishTransition],
+    [applyThemeImmediate, clearFailsafe, finishTransition, setTransitionPhase],
   );
 
   const setTheme = useCallback((next: ThemeMode) => startThemeChange(next, true), [startThemeChange]);
 
   const toggleTheme = useCallback(() => {
-    const current = themeRef.current;
-    startThemeChange(current === 'dark' ? 'light' : 'dark', true);
+    const base = switchingRef.current ? activeTargetRef.current : themeRef.current;
+    startThemeChange(base === 'dark' ? 'light' : 'dark', true);
   }, [startThemeChange]);
 
-  // Keep root attributes strictly synced with resolved theme on mount (no entrance replay)
+  // Keep root attributes strictly synced with committed theme on mount (no entrance replay)
   useEffect(() => {
     syncRootTheme(theme);
   }, [theme]);
@@ -182,27 +264,51 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       clearFailsafe();
       document.documentElement.classList.remove('theme-switching');
     };
-  }, []);
+  }, [clearFailsafe]);
+
+  // Memoized split contexts: changing transition phase NEVER re-renders portfolio sections
+  const stateValue = useMemo<ThemeStateContextValue>(
+    () => ({
+      theme,
+      isDark: theme === 'dark',
+      setTheme,
+      toggleTheme,
+    }),
+    [theme, setTheme, toggleTheme],
+  );
+
+  const transitionValue = useMemo<ThemeTransitionContextValue>(
+    () => ({
+      isSwitching: transition.active,
+      transition,
+      setTransitionPhase,
+      commitTransitionTheme,
+      finishTransition,
+    }),
+    [transition, setTransitionPhase, commitTransitionTheme, finishTransition],
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        isDark: theme === 'dark',
-        isSwitching: transition.active,
-        transition,
-        setTheme,
-        toggleTheme,
-        setTransitionPhase,
-        commitTransitionTheme,
-        finishTransition,
-      }}
-    >
-      {children}
-    </ThemeContext.Provider>
+    <ThemeStateContext.Provider value={stateValue}>
+      <ThemeTransitionContext.Provider value={transitionValue}>
+        {children}
+      </ThemeTransitionContext.Provider>
+    </ThemeStateContext.Provider>
   );
 };
 
-export function useTheme(): ThemeContextValue {
-  return useContext(ThemeContext);
+/**
+ * Subscribe only to committed theme state (`theme`, `isDark`, `setTheme`, `toggleTheme`).
+ * Does NOT re-render during intermediate transition veil phases.
+ */
+export function useTheme(): ThemeStateContextValue {
+  return useContext(ThemeStateContext);
+}
+
+/**
+ * Subscribe to active theme-transition lifecycle & operation controls.
+ * Used exclusively by `ThemeTransitionOverlay` and transition-aware chrome.
+ */
+export function useThemeTransition(): ThemeTransitionContextValue {
+  return useContext(ThemeTransitionContext);
 }

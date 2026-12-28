@@ -46,8 +46,14 @@ const StitchNoteModal: React.FC<StitchNoteModalProps> = ({ activeNoteKey, onClos
   return (
     <div
       id="note-modal"
-      className="fixed inset-0 z-[120] flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(16, 15, 14, 0.65)' }}
+      className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4"
+      style={{
+        backgroundColor: 'rgba(16, 15, 14, 0.65)',
+        paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))',
+        paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))',
+        paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
+        paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="note-modal-title"
@@ -55,13 +61,13 @@ const StitchNoteModal: React.FC<StitchNoteModalProps> = ({ activeNoteKey, onClos
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded max-w-lg w-full p-6 md:p-8 flex flex-col gap-4 shadow-lg">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <span id="note-modal-eyebrow" className="font-label text-label-sm uppercase tracking-wider text-light-secondary">
+      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded max-w-lg w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto portfolio-card-feature flex flex-col gap-3 sm:gap-4 shadow-lg">
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
+          <div className="flex flex-col gap-1 min-w-0">
+            <span id="note-modal-eyebrow" className="font-label type-label-sm uppercase tracking-wider text-light-secondary">
               {note.eyebrow}
             </span>
-            <h3 id="note-modal-title" className="font-headline text-headline-md text-light-on-surface">
+            <h3 id="note-modal-title" className="font-headline type-headline-md text-light-on-surface">
               {note.title}
             </h3>
           </div>
@@ -70,12 +76,12 @@ const StitchNoteModal: React.FC<StitchNoteModalProps> = ({ activeNoteKey, onClos
             type="button"
             aria-label="Close note"
             onClick={onClose}
-            className="w-8 h-8 rounded-full border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface"
+            className="w-8 h-8 shrink-0 rounded-full border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface"
           >
             <span className="material-symbols-outlined text-body-md">close</span>
           </button>
         </div>
-        <p id="note-modal-body" className="font-body text-body-md text-light-on-surface-variant text-pretty">
+        <p id="note-modal-body" className="font-body type-body-md text-light-on-surface-variant text-pretty">
           {note.body}
         </p>
       </div>
