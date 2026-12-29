@@ -71,7 +71,7 @@ I led with **HisabPro** because it is real-world work with the most depth. Small
 ![Vyxen experimental dark feature card](images/sec-projects-vyxen-dark-1440.webp)
 *Vyxen stands apart visually to signal an in-progress experiment (`components/SectionProjects.tsx`).*
 
-What it cost me is media weight: the GIF demos inside the HisabPro gallery modal add up to ~118.6 MB on disk. They only load when the modal opens, but converting them to MP4/WebM is the biggest asset cleanup left.
+The HisabPro gallery now uses one clear static WebP screenshot per workflow instead of animated demos. The five gallery images total about 580 KB, down from ~118.6 MB.
 
 ---
 
@@ -137,6 +137,6 @@ The full animation tables, colour tokens, breakpoint rules, and benchmark number
 
 - **Real devices:** Everything was tested in Chromium on one Windows laptop (Intel i3, 4 GB RAM, Intel UHD Graphics). Real phones, Safari/iOS WebKit, and Firefox still need physical testing.
 - **Accessibility:** Reduced motion, keyboard dismissal (`Esc`), `:focus-visible` outlines, and core ARIA attributes are in place, but I have not yet done a full screen-reader pass or automated WCAG contrast check.
-- **Biggest remaining debt:** Convert the ~118.6 MB of HisabPro gallery GIFs to video, extract inline base64 illustrations out of the JS bundle, and remove the unused `gs` dependency.
+- **Biggest remaining debt:** Extract inline base64 illustrations out of the JS bundle and remove the unused `gs` dependency.
 - **A few unrecorded decisions:** Some smaller choices—the exact crop on the Tumkur photo, why Park Here sits right above Root Analyser, and the placement of Focus—do not have a recorded design reason beyond how they looked when I arranged them.
 - **Main lesson:** Dropping the runtime Tailwind Play CDN beat every small animation tweak for first paint, and testing in a real browser caught issues I would never have seen from reading code alone.

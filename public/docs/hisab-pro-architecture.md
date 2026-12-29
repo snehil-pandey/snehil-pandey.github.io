@@ -34,7 +34,7 @@ flowchart TD
     subgraph Storage_Layer ["Persistence & Storage Layer"]
         Repo["SQLAlchemy 2.0 Repositories"]
         SQLite[("Local SQLite Database\n(WAL Mode + ACID Invariants)")]
-        LocalFiles["Rendered Thermal / PDF Spooler\n(Local Disk Cache)"]
+        LocalFiles["Rendered Invoice Preview\n(Local Disk Cache)"]
     end
 
     POS --> SessionHelper
@@ -109,7 +109,7 @@ sequenceDiagram
     DB-->>Repo: Commit Success
     InvSvc->>Bus: Emit InvoiceSavedEvent & StockChangedEvent
     Bus-->>UI: Update Live Register & Balance
-    UI-->>Cashier: Spool Thermal Print / PDF Preview
+    UI-->>Cashier: Display Invoice Preview
 ```
 
 ---
@@ -119,7 +119,6 @@ sequenceDiagram
 ### 3.1 POS Billing & High-Speed Checkout
 - **Instant Search & Barcode Lookup**: Optimized search queries using SQLite indexing over product titles, barcodes, and HSN codes.
 - **Multiple Tender Types**: Mixed settlement supporting simultaneous Cash, UPI QR code generation, Bank Transfer, and Credit (Udhaar).
-- **Thermal Receipt Spooling**: Direct printer commands sent via hardware drivers for instantaneous 2-inch and 3-inch slip generation.
 
 ### 3.2 Inventory Management & Stock Journals
 - **SKU Batch & Expiry Tracking**: Inventory decrements tracked by batch creation dates with FIFO allocation.
@@ -131,7 +130,7 @@ sequenceDiagram
 
 ### 3.4 Declarative Invoice Template Designer
 - **JSON Schema Layouts**: Invoices are structured as declarative JSON nodes specifying column widths, typography sizing, QR placement, and logo anchors.
-- **Preview Canvas**: Dynamic rendering engine converting declarative layouts into standard A4, A5, and thermal prints without modifying application source code.
+- **Preview Canvas**: Dynamic rendering engine converting declarative layouts into standard A4 and A5 invoice previews without modifying application source code.
 
 ### 3.5 Automated Statutory GST Reporting
 - **GSTR-1 Format Outward Supplies**: Automated grouping of B2B (with GSTIN) and B2C transactions with HSN summary tables.

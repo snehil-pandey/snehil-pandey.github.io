@@ -124,7 +124,6 @@ On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd`.
 - **Device coverage:** Verified in Chromium desktop/emulated viewports (`360–1920px`) on one Windows laptop (Intel i3, 4 GB RAM, Intel UHD GPU). Real phones, Safari/iOS WebKit, and Firefox still need physical testing.
 - **Accessibility audit:** Full screen-reader testing (NVDA/VoiceOver) and automated WCAG contrast verification across all tags and muted dark-mode captions have not yet been run.
 - **Remaining technical debt:**
-  - `public/projects/hisab-pro/*.gif` (~118.6 MB combined in the gallery modal) could be converted to MP4/WebM.
   - Inline base64 SVG/PNG data URIs in section components inflate `index.js` (`~1.6 MB` raw).
   - `gs` in `package.json` appears unused and awaits approval to remove.
   - GSAP ambient floats in `TracedDoodle.tsx` and `App.tsx` are not yet tied into the `.washes-animating` CSS gate.

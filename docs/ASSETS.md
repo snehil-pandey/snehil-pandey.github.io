@@ -132,7 +132,7 @@ Active theme selects files via `src/data/themeAssets.ts` so only the active them
 
 | Project | Key Files |
 | :--- | :--- |
-| **`hisab-pro/`** | `main.png` (140.6 KB), plus gallery GIFs: `checkout_invoice.gif`, `gst_report.gif`, `inventory_management.gif`, `invoice_designer.gif`, `money_ledger.gif` (~118.6 MB combined, loaded only inside the gallery modal) |
+| **`hisab-pro/`** | `main.png` (140.6 KB), plus static gallery snapshots: `checkout_invoice.webp` (79.7 KB), `inventory_management.webp` (120.3 KB), `money_ledger.webp` (97.0 KB), `invoice_designer.webp` (164.0 KB), and `gst_report.webp` (118.6 KB), about 580 KB combined |
 | **`park-here/`** | `hardware_sensor_setup.webp` (203.2 KB, displayed on the page), `hardware_sensor_setup.png` (1,301.2 KB, kept for gallery), `occupancy_flow_1.jpg` (96.0 KB), `occupancy_flow_2.jpg` (107.9 KB), `stream_overview.jpg` (88.4 KB) |
 | **`root-analyser/`** | `preview.png` (98.8 KB), `snap_1.jpg` (113.1 KB), `snap_2.jpg` (135.0 KB) |
 | **`vyxen/`** | `icon.png` (349.3 KB), `vyxen_architecture.png` (136.4 KB) |
