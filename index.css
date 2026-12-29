@@ -326,6 +326,14 @@
 .theme-switching .hover-float-slow {
   animation-play-state: paused !important;
 }
+/* Subtle breathing pulse on theme veil hairline while cold destination assets finish loading */
+@keyframes themeVeilPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.theme-veil-loading {
+  animation: themeVeilPulse 1.15s ease-in-out infinite;
+}
 .glow-layer {
   display: none;
   mix-blend-mode: screen;
@@ -434,6 +442,11 @@ body,
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Legacy Edge / IE */
+}
+
+/* Disable smooth scrolling during ScrollTrigger refresh or orientation-change scroll restore */
+.portfolio-scroll-container.orientation-restoring {
+  scroll-behavior: auto !important;
 }
 
 .portfolio-scroll-container::-webkit-scrollbar {

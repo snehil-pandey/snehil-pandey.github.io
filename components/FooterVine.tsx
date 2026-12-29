@@ -4,6 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DESKTOP_MQ } from '../src/constants/breakpoints';
 import { isPageVisible, subscribeVisibility } from '../src/utils/visibility';
 import { loadImageCached } from '../src/utils/imageCache';
+import {
+  registerSurfaceTarget,
+  updateSurfaceTarget,
+  unregisterSurfaceTarget,
+} from '../src/utils/readinessCoordinator';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -133,6 +138,8 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
     const g = canvas?.getContext('2d');
     if (!footer || !art || !canvas || !g) return;
 
+    registerSurfaceTarget('footer-vine', canvas, theme);
+
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const desktopMedia = window.matchMedia(DESKTOP_MQ);
     let sprites: Sprites | undefined;
@@ -150,6 +157,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
         g.clearRect(0, 0, canvas.width, canvas.height);
         art.style.opacity = String(imageOpacity * 0.75);
         art.style.transform = 'scale(1)';
+        updateSurfaceTarget('footer-vine', theme, true, false);
         return;
       }
       if (!sprites || !art.naturalWidth) return;
@@ -639,6 +647,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
       lastW = W;
       lastH = H;
       render(true);
+      updateSurfaceTarget('footer-vine', theme, true, false);
     };
 
     const schedule = (force = false) => {
@@ -670,6 +679,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
         .catch((err) => {
           spritesLoading = false;
           console.error(err);
+          updateSurfaceTarget('footer-vine', theme, false, true);
           if (alive && art) {
             art.style.opacity = String(imageOpacity);
             art.style.transform = 'scale(1)';
@@ -707,6 +717,7 @@ export default function FooterVine({ footerRef, imageRef, imageOpacity = 0.75, t
       desktopMedia.removeEventListener('change', onMediaChange);
       ctx?.revert();
       g.clearRect(0, 0, canvas.width, canvas.height);
+      unregisterSurfaceTarget('footer-vine');
     };
   }, [footerRef, imageRef, imageOpacity, theme]);
 

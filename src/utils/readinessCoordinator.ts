@@ -229,25 +229,66 @@ interface WashRegistryEntry {
   src: string;
   immediate: boolean;
   ready: boolean;
+  rendered: boolean;
   failed: boolean;
 }
 
 const washRegistry = new Map<string, WashRegistryEntry>();
 
 export function registerWashTarget(id: string, el: Element, src: string, immediate: boolean) {
-  washRegistry.set(id, { el, src, immediate, ready: false, failed: false });
+  washRegistry.set(id, { el, src, immediate, ready: false, rendered: false, failed: false });
 }
 
-export function updateWashTarget(id: string, src: string, ready: boolean, failed = false) {
+export function updateWashTarget(
+  id: string,
+  src: string,
+  ready: boolean,
+  failed = false,
+  rendered = false,
+) {
   const entry = washRegistry.get(id);
   if (!entry) return;
   entry.src = src;
   entry.ready = ready;
   entry.failed = failed;
+  entry.rendered = rendered;
 }
 
 export function unregisterWashTarget(id: string) {
   washRegistry.delete(id);
+}
+
+// ---------------------------------------------------------------------------
+// Generic canvas surface readiness registry (e.g. FooterVine theme sprites)
+// ---------------------------------------------------------------------------
+
+interface SurfaceRegistryEntry {
+  el: Element;
+  theme: string;
+  ready: boolean;
+  failed: boolean;
+}
+
+const surfaceRegistry = new Map<string, SurfaceRegistryEntry>();
+
+export function registerSurfaceTarget(id: string, el: Element, theme: string) {
+  surfaceRegistry.set(id, { el, theme, ready: false, failed: false });
+}
+
+export function updateSurfaceTarget(id: string, theme: string, ready: boolean, failed = false) {
+  const entry = surfaceRegistry.get(id);
+  if (!entry) return;
+  entry.theme = theme;
+  entry.ready = ready;
+  entry.failed = failed;
+}
+
+export function unregisterSurfaceTarget(id: string) {
+  surfaceRegistry.delete(id);
+}
+
+export function getSurfaceTargetState(id: string): SurfaceRegistryEntry | null {
+  return surfaceRegistry.get(id) ?? null;
 }
 
 function isRectInViewport(el: Element): boolean {
@@ -282,6 +323,28 @@ export function getVisibleWashUrls(): string[] {
   return Array.from(urls);
 }
 
+export function getVisibleWashEntries(): Array<{
+  id: string;
+  src: string;
+  ready: boolean;
+  rendered: boolean;
+  failed: boolean;
+}> {
+  const entries: Array<{ id: string; src: string; ready: boolean; rendered: boolean; failed: boolean }> = [];
+  washRegistry.forEach((entry, id) => {
+    if (entry.src && isRectInViewport(entry.el)) {
+      entries.push({
+        id,
+        src: entry.src,
+        ready: entry.ready,
+        rendered: entry.rendered,
+        failed: entry.failed,
+      });
+    }
+  });
+  return entries;
+}
+
 export function getRecentReadinessSnapshots(): ReadinessSnapshot[] {
   return recentSnapshots.slice();
 }
@@ -296,6 +359,15 @@ if (isDev && typeof window !== 'undefined') {
         id,
         src: e.src,
         immediate: e.immediate,
+        ready: e.ready,
+        rendered: e.rendered,
+        failed: e.failed,
+        inViewport: isRectInViewport(e.el),
+      })),
+    getSurfaceTargets: () =>
+      Array.from(surfaceRegistry.entries()).map(([id, e]) => ({
+        id,
+        theme: e.theme,
         ready: e.ready,
         failed: e.failed,
         inViewport: isRectInViewport(e.el),

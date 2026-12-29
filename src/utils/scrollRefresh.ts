@@ -9,6 +9,21 @@ export function requestRefresh(): void {
   if (typeof window === 'undefined' || pendingRafId !== null) return;
   pendingRafId = window.requestAnimationFrame(() => {
     pendingRafId = null;
+    const scroller = document.getElementById('portfolio-scroll-container');
+    if (scroller) {
+      const prevBehavior = scroller.style.scrollBehavior;
+      scroller.style.scrollBehavior = 'auto';
+      try {
+        ScrollTrigger.refresh();
+      } finally {
+        window.requestAnimationFrame(() => {
+          if (!scroller.classList.contains('orientation-restoring')) {
+            scroller.style.scrollBehavior = prevBehavior;
+          }
+        });
+      }
+      return;
+    }
     ScrollTrigger.refresh();
   });
 }

@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { useThemeTransition } from '../src/hooks/useTheme';
 import { createReadinessScope } from '../src/utils/readinessCoordinator';
 import { waitForThemeReadiness } from '../src/utils/themeReadiness';
+import { loadImageCached } from '../src/utils/imageCache';
 import { DOODLES } from '../constants';
 
 /**
@@ -40,6 +41,13 @@ const ThemeTransitionOverlay: React.FC = () => {
       return;
     }
 
+    // Warm the destination veil grain texture immediately while covering
+    const veilGrainPath =
+      targetTheme === 'dark'
+        ? '/assets/dark/textures/light/ivory-grain.webp'
+        : '/assets/textures/ivory-paper-grain.png';
+    void loadImageCached(veilGrainPath, { timeoutMs: 10000, signal: scope.signal });
+
     let revealTl: gsap.core.Timeline | null = null;
 
     const coverTl = gsap.timeline({
@@ -51,9 +59,9 @@ const ThemeTransitionOverlay: React.FC = () => {
         const committed = commitTransitionTheme(myOpId);
         if (!committed || isStale()) return;
 
-        // Stage D — Wait for genuine destination readiness (root token commit, visible <img>s & visible WatercolorWash targets)
+        // Stage D — Wait for genuine destination readiness (root tokens, theme-matched <img>/<picture>, CSS textures, rendered WatercolorWash canvases & FooterVine)
         setTransitionPhase('waiting-for-readiness', myOpId, 'pending');
-        const result = await waitForThemeReadiness(targetTheme, 2000, scope);
+        const result = await waitForThemeReadiness(targetTheme, 10000, scope);
 
         if (isStale()) return;
 
@@ -118,6 +126,7 @@ const ThemeTransitionOverlay: React.FC = () => {
 
   const isLightToDark = transition.fromTheme === 'light' && transition.toTheme === 'dark';
   const isToDark = transition.toTheme === 'dark';
+  const isWaiting = transition.phase === 'waiting-for-readiness';
   const bgColor = isToDark ? '#181715' : '#FBF9F4';
   const inkColor = isToDark ? '#E9E0D4' : '#1B1C19';
   const accentColor = isToDark ? '#B77B62' : '#8A4F3B';
@@ -155,7 +164,7 @@ const ThemeTransitionOverlay: React.FC = () => {
         </div>
         <div
           ref={lineRef}
-          className="h-[1.5px] w-16 origin-center"
+          className={`h-[1.5px] w-16 origin-center ${isWaiting ? 'theme-veil-loading' : ''}`}
           style={{ backgroundColor: accentColor, transform: 'scaleX(0)' }}
         />
         <span

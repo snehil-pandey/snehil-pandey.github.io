@@ -169,8 +169,8 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       }
     };
 
-    const renderAt = (elapsed: number, preserveSettledFloor = false) => {
-      if (!img || !img.naturalWidth || !alive) return;
+    const renderAt = (elapsed: number, preserveSettledFloor = false): boolean => {
+      if (!img || !img.naturalWidth || !alive) return false;
       let { w, h } = getWashDimensions(img.naturalWidth, img.naturalHeight, window.innerWidth);
       if (preserveSettledFloor && settledSizeRef.current) {
         w = Math.min(img.naturalWidth, Math.max(w, settledSizeRef.current.w));
@@ -194,6 +194,7 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
           onCompleteRef.current?.();
         }
       }
+      return ok;
     };
 
     // If this wash already finished blooming once (e.g. theme changed, context restored),
@@ -204,14 +205,14 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
       const loadSettled = () => {
         if (settledLoaded || !alive) return;
         settledLoaded = true;
-        loadImageCached(src, { signal: abortController.signal }).then((res) => {
+        loadImageCached(src, { signal: abortController.signal, timeoutMs: 10000 }).then((res) => {
           if (!alive || res.status === 'aborted') return;
           if (res.ok && res.img) {
             img = res.img;
-            updateWashTarget(targetId, src, true, false);
-            renderAt(duration, true);
+            const rendered = renderAt(duration, true);
+            updateWashTarget(targetId, src, rendered, !rendered, rendered);
           } else {
-            updateWashTarget(targetId, src, false, true);
+            updateWashTarget(targetId, src, false, true, false);
             setFallback(true);
           }
         });
@@ -249,6 +250,11 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
         unsubResize?.();
         unregisterWashTarget(targetId);
       };
+    }
+
+    // Clear stale pixels from a previous theme while an uncompleted wash reloads
+    if (canvas.width > 0 && canvas.height > 0) {
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
     }
 
     washId = registerWash(canvas, 'pending');
@@ -325,18 +331,21 @@ const WatercolorWash: React.FC<WatercolorWashProps> = ({
     const loadImage = () => {
       if (loaded || !alive) return;
       loaded = true;
-      loadImageCached(src, { signal: abortController.signal }).then((res) => {
+      loadImageCached(src, { signal: abortController.signal, timeoutMs: 10000 }).then((res) => {
         if (!alive || res.status === 'aborted') return;
         if (res.ok && res.img) {
           img = res.img;
-          updateWashTarget(targetId, src, true, false);
           if (immediate) {
             if (active) startBloom();
+            updateWashTarget(targetId, src, true, false, true);
           } else if (inView) {
             startBloom();
+            updateWashTarget(targetId, src, true, false, true);
+          } else {
+            updateWashTarget(targetId, src, true, false, false);
           }
         } else {
-          updateWashTarget(targetId, src, false, true);
+          updateWashTarget(targetId, src, false, true, false);
           setFallback(true);
           markComplete();
         }

@@ -235,13 +235,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         readinessState: 'pending',
       });
 
-      // Bounded safety net strictly scoped to this operationId
+      // Bounded safety net strictly scoped to this operationId (well above the 10s readiness budget)
       clearFailsafe();
       failsafeRef.current = window.setTimeout(() => {
         if (opIdRef.current !== nextOpId) return;
         setTransitionPhase('complete', nextOpId, 'degraded-ready');
         finishTransition(nextOpId);
-      }, 3200);
+      }, 14000);
     },
     [applyThemeImmediate, clearFailsafe, finishTransition, setTransitionPhase],
   );
