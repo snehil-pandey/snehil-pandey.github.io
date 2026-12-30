@@ -107,9 +107,13 @@ npm run preview   # Serve dist/ locally
 
 On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd`.
 
+## 9. Deploy to GitHub Pages
+
+The `main` branch is built and deployed by [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). To enable deployment, set the repository's **Settings → Pages → Build and deployment** source to **GitHub Actions**. The workflow can also be run manually from the Actions tab.
+
 ---
 
-## 9. Credits
+## 10. Credits
 
 - **Concept, content, code & photography:** Snehil Pandey (portrait and SIT Tumkur campus photo; project screenshots and hardware media from own projects).
 - **Artwork & textures:** Custom-supplied washes, doodles, botanical artwork, vine sprites, writing covers, paper grain, and masking-tape textures.
@@ -119,7 +123,7 @@ On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd`.
 
 ---
 
-## 10. Limitations & Next Steps
+## 11. Limitations & Next Steps
 
 - **Device coverage:** Verified in Chromium desktop/emulated viewports (`360–1920px`) on one Windows laptop (Intel i3, 4 GB RAM, Intel UHD GPU). Real phones, Safari/iOS WebKit, and Firefox still need physical testing.
 - **Accessibility audit:** Full screen-reader testing (NVDA/VoiceOver) and automated WCAG contrast verification across all tags and muted dark-mode captions have not yet been run.
